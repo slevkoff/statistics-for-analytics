@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 1: Presenting Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, and Unit 1 ---------- */
+canvas.short{height:150px;}
+.legend i.mean.solid{border-top:3px solid var(--mean);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.dot.ambdot{background:var(--mean);}
+.legend i.dot.truthdot{background:var(--truth);}
+.controls select{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);}
+.stat .v.small{font-size:1rem;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+table.cmp.levels{max-width:900px;margin:6px 0 14px;}
+table.cmp.levels td,table.cmp.levels th{text-align:left;}
+table.cmp.small{max-width:900px;margin:6px 0 14px;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.types td,table.cmp.types th{text-align:left;}
+table.cmp.types select{min-width:104px;font:inherit;font-size:.88rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:5px 6px;max-width:100%;}
+table.cmp.types select.ok{border-color:var(--const);box-shadow:0 0 0 2px color-mix(in srgb,var(--const) 30%,transparent);}
+table.cmp.types select.bad{border-color:var(--truth);box-shadow:0 0 0 2px color-mix(in srgb,var(--truth) 30%,transparent);}
+table.cmp.freq td:first-child,table.cmp.xtab td:first-child{white-space:nowrap;}
+table.cmp.freq{width:100%;}
+table.cmp.freq tr.tot td,table.cmp.xtab tr.tot td,table.cmp.xtab td.tot{font-weight:600;border-top:2px solid var(--rule);}
+table.cmp.xtab td.tot{border-top:0;}
+table.cmp.xtab td.cell{cursor:pointer;}
+table.cmp.xtab td.cell:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);}
+table.cmp.xtab td.cell.on{background:color-mix(in srgb,var(--accent) 22%,transparent);font-weight:600;}
+.seg.four button{padding-left:6px;padding-right:6px;font-size:.82rem;}
+#g-plot{width:100%;height:300px;display:block;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U01%20-%20Presenting%20Data.pptx" download>Download the Unit 1 slides</a></p>
+<h1>Presenting data: tables, charts and how they mislead</h1>
+<p class="lede">A file of raw numbers answers no questions until it is organised. This lab takes one file from raw rows to tables and charts: what kind of data each column holds, how a frequency distribution is built and what its shape says, how two variables are shown together, and how a chart of honest numbers can still send a false message.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: what kind of data is it?</a></li>
+  <li><a href="#part2">Part 2: from raw data to a frequency distribution</a></li>
+  <li><a href="#part3">Part 3: the shape of a distribution</a></li>
+  <li><a href="#part4">Part 4: two variables at once</a></li>
+  <li><a href="#part5">Part 5: the same data, two messages</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned.</p>
+<p>The main data set is <code>SALES.csv</code>: one row for each day of 2018 at one store, with the date, the day of the week, the month, whether a promotion was running, the day's sales, the price charged, the advertising spend and the number of advertising impressions. Part 3 also uses the test scores from the experiment of the opening case study.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>What kind of data is it?</h2>
+<p><strong>Data</strong> are facts and figures collected, analysed and summarised for presentation and interpretation. Before choosing a table or a chart, ask what kind of data a column holds, because that decides what can be done with it.</p>
+<div class="cmp-wrap"><table class="cmp levels">
+  <thead><tr><th>Kind</th><th>What it is</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td>Qualitative (categorical)</td><td>Labels or names that put like items into categories</td><td>Eye colour, political party, bond rating</td></tr>
+    <tr><td>Quantitative (numerical), discrete</td><td>Numbers whose possible values can be counted</td><td>Number of siblings, customers in an hour</td></tr>
+    <tr><td>Quantitative (numerical), continuous</td><td>Numbers that can take any value in an interval: measurements</td><td>Weight, time, the amount of soda in a bottle</td></tr>
+  </tbody>
+</table></div>
+<p>The <strong>scale</strong> of measurement refines this. It says what comparisons between two values mean.</p>
+<div class="cmp-wrap"><table class="cmp levels">
+  <thead><tr><th>Scale</th><th>Kind of data</th><th>What you can say about two values</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Nominal</td><td>Qualitative</td><td>Same or different</td><td>Eye colour, zip code</td></tr>
+    <tr><td>Ordinal</td><td>Qualitative</td><td>Same or different, and which ranks higher. The gaps between ranks need not be equal</td><td>Bond ratings, small/medium/large</td></tr>
+    <tr><td>Interval</td><td>Quantitative</td><td>How far apart. Zero is arbitrary, so ratios mean nothing</td><td>Temperature in °F: 80° is not "twice as hot" as 40°</td></tr>
+    <tr><td>Ratio</td><td>Quantitative</td><td>How far apart and how many times larger. Zero means none</td><td>A bank balance: $0 means no money</td></tr>
+  </tbody>
+</table></div>
+<p>Two more distinctions describe a whole data set. A <strong>population</strong> is the group of all items of interest; a <strong>sample</strong> is a subset of it, used because measuring everything is expensive, slow or impossible. And a data set is <strong>cross-sectional</strong> if it records many units at one point in time, a <strong>time series</strong> if it records one unit at many points in time, and <strong>panel</strong> data if it follows many units over time.</p>
+
+<section class="lab" id="lab-types" aria-label="Interactive: classify the columns of the sales file">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The columns of SALES.csv</span>
+      <div class="hint">365 rows, one for each day of 2018. The Date column labels the rows and puts them in order; classify the other seven.</div>
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="y-check">Check my answers</button>
+    </div>
+    <div class="ctl">
+      <label class="check"><input type="checkbox" id="y-codesbox"> Treat every column as a number and average it</label>
+    </div>
+    <div class="statusline" id="y-status">Choose an answer in every cell, then press Check my answers.</div>
+    <div class="resetrow"><button class="b link" type="button" id="y-reset">Clear my answers</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Seven columns, three questions each</h3>
+      <div class="cmp-wrap"><table class="cmp coef types" id="y-table"></table></div>
+      <div class="status three">
+        <div class="stat"><div class="k">Cells answered correctly</div><div class="v" id="ys-score">–</div></div>
+      </div>
+    </div>
+    <div class="panel" id="y-codeswrap" hidden>
+      <h3>Every column treated as a number</h3>
+      <div class="cmp-wrap"><table class="cmp coef" id="y-codes"></table></div>
+      <p class="cap">Software will average any column of numbers you give it. Whether the result means anything is your call.</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Classify the columns <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>seven columns</span><button class="b link" data-lab="types" data-load='{}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>For each of the seven columns choose whether it is qualitative or quantitative, whether it is discrete or continuous (or neither), and its scale. Press Check my answers and revise until all 21 cells are right. Then say how many observations and how many variables the file has.</p><details class="sol"><summary>Solution</summary><p>Day, Month and Promo are qualitative, so "discrete or continuous" does not apply. Promo is nominal. Day and Month are accepted as nominal or ordinal: they have a calendar order, but no day is "more" than another.</p><p>Sales, Price, AdSpend and Impressions are quantitative and on a ratio scale: zero means none, and "twice as much" makes sense. Price and AdSpend are continuous. Impressions is a count, so discrete. Sales is recorded in whole numbers, so it is strictly discrete, and the panel accepts either answer: with values this large it is handled as if continuous.</p><p>The file has 365 observations (rows) and 8 variables (columns): Date and the seven above.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Qualitative data can be counted by category. Quantitative data can be added, averaged and measured for spread. The kind of data decides which table and which chart are available.</p><details class="sol"><summary>Solution</summary><p>For Day, Month and Promo the useful summary is a count: how many days fall in each category, shown as a frequency table, a column chart or a pie chart. For Sales, Price, AdSpend and Impressions there are far too many distinct values to count one by one (362 different values of Sales in 365 days), so the values are grouped into classes and shown as a histogram, and they can be averaged. The rest of the lab follows this split.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Is <code>SALES.csv</code> cross-sectional, time-series or panel data? Are its 365 days a population or a sample?</p><details class="sol"><summary>Solution</summary><p>It is a time series: one store followed day by day, and the order of the rows matters. The experiment file of the opening case study is a cross-section: 4,841 students, each recorded once.</p><p>Population or sample depends on the question. If the question is "what happened at this store in 2018?", the 365 days are the whole population and nothing needs to be inferred. If the question is "how do this store's sales behave in general?", 2018 is one year's sample from a longer process, and next year's numbers will differ. Most business questions are of the second kind, which is why the second half of the course is about inference.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. A code is not a quantity <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>every column averaged</span><button class="b link" data-lab="types" data-load='{"fill":true,"codes":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The second table codes Day as 1 to 7 and Month as 1 to 12, leaves Promo as the 0 or 1 in the file, and averages every column. Read the seven averages. Which of them mean something?</p><details class="sol"><summary>Solution</summary><p>Day averages 3.99 and Month averages 6.53. Neither means anything: there is no "day 3.99", and the numbers only record that the days and months are almost evenly represented. Sales (50,830.6), Price (14.89), AdSpend (2,037.32) and Impressions (5,235.7) are true averages of quantities.</p><p>Promo averages 0.0986, and that one does mean something: it is the share of days with a promotion, 36 of 365, or 9.86%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Coding a category as a number does not make it quantitative. The exception is a 0-or-1 code, whose average is the proportion of ones.</p><details class="sol"><summary>Solution</summary><p>The codes 1 to 7 for the days are labels in disguise. Recode Sunday as 1 instead of Monday and the "average day" changes, although nothing about the store has. An average is meaningful only when the distances between the numbers are. For a 0-or-1 variable the sum counts the ones, so the mean is a proportion, whichever category was called 1. That is why Promo will be usable in the regressions of Units 13 and 14 as a dummy variable, while Day will need a different treatment.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Zip codes, product numbers, account numbers and jersey numbers are all written in digits and are all qualitative. Ask what a difference of one would mean before treating a column as a number.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>From raw data to a frequency distribution</h2>
+<p>Data in raw form are hard to use. Sorting them shows the smallest and the largest value and may reveal unusual ones, but for more than a few dozen observations a sorted list is still a list. A <strong>frequency distribution</strong> is a table that shows how many observations fall in each of a set of categories or classes.</p>
+<div class="formula">
+  <p><span class="r">relative frequency of a class</span> <span class="math">= f<sub>i</sub> / n</span> &nbsp;&nbsp; <span class="r">the proportion of the n observations that are in it</span></p>
+  <p><span class="r">cumulative frequency: the number of observations in this class and all the classes below it. Cumulative relative frequency: the same as a proportion.</span></p>
+</div>
+<p>With discrete data that take few values, each value is its own class. With continuous data the classes have to be made, in four steps.</p>
+<div class="formula">
+  <p><span class="r">1. Sort the data. 2. Choose the number of classes:</span> <span class="math">k = 1 + 3.3 log<sub>10</sub>(n)</span><span class="r">, rounded up.</span></p>
+  <p><span class="r">3. Set the class width:</span> <span class="math">(largest − smallest) / k</span><span class="r">, rounded up to a convenient number.</span></p>
+  <p><span class="r">4. Set the class limits. Classes have equal width, do not overlap, and together contain every value. A class includes its lower limit and excludes its upper limit.</span></p>
+</div>
+<p>A <strong>histogram</strong> draws the frequency distribution of a quantitative variable: one bar for each class, with no gaps between the bars, because the classes run on without a break. For discrete data and for categories the bars are drawn apart, and the chart is called a column chart.</p>
+
+<section class="lab" id="lab-hist" aria-label="Interactive: build a frequency distribution and its histogram">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="h-data">Data</label>
+      <select id="h-data">
+        <option value="tablets">Tablets sold per day (50 days)</option>
+        <option value="margins">Net profit margins (30 companies)</option>
+        <option value="Sales" selected>SALES: daily sales</option>
+        <option value="Price">SALES: price</option>
+        <option value="AdSpend">SALES: advertising spend</option>
+        <option value="Impressions">SALES: impressions</option>
+        <option value="scores">Experiment: test scores</option>
+        <option value="bell">Simulated: bell-shaped</option>
+        <option value="right">Simulated: positively skewed</option>
+        <option value="left">Simulated: negatively skewed</option>
+        <option value="bimodal">Simulated: bimodal</option>
+        <option value="uniform">Simulated: flat</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="h-k">Number of classes to aim for</label>
+      <input type="range" id="h-k" min="2" max="30" step="1" value="10" aria-label="Number of classes to aim for">
+      <div class="hint">k = <span id="h-k-v">10</span>. The slider sets the width by step 3 and the first lower limit by step 4. You can also type them.</div>
+    </div>
+    <div class="ctl">
+      <div class="params">
+        <div class="g"><span>first lower limit</span><input type="number" id="h-start" value="32000" step="any" aria-label="Lower limit of the first class"></div>
+        <div class="g"><span>class width</span><input type="number" id="h-width" value="4000" step="any" min="0" aria-label="Class width"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">The bars show</span>
+      <div class="seg" role="group" aria-label="What the bars show" id="h-view">
+        <button type="button" data-view="freq" aria-pressed="true">Frequency</button>
+        <button type="button" data-view="rel">Relative</button>
+        <button type="button" data-view="cum">Cumulative</button>
+      </div>
+    </div>
+    <div id="h-simwrap" hidden>
+      <div class="ctl">
+        <label class="t" for="h-seed">Random seed</label>
+        <div class="seedbox">
+          <input type="number" id="h-seed" min="0" max="999999999" step="1" value="123">
+          <label class="check"><input type="checkbox" id="h-lock"> Lock seed</label>
+        </div>
+      </div>
+      <div class="btns one"><button class="b primary" type="button" id="h-new">Draw a new sample of 400</button></div>
+    </div>
+    <div class="statusline" id="h-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="h-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="h-title">Daily sales, 365 days</h3>
+      <canvas id="h-plot" class="hero" role="img" aria-label="Histogram of the chosen data with the chosen classes"></canvas>
+      <div class="status">
+        <div class="stat"><div class="k">Observations, n</div><div class="v" id="hs-n">–</div></div>
+        <div class="stat"><div class="k">Smallest</div><div class="v" id="hs-lo">–</div></div>
+        <div class="stat"><div class="k">Largest</div><div class="v" id="hs-hi">–</div></div>
+        <div class="stat"><div class="k">Range</div><div class="v" id="hs-range">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Step 2. Number of classes, 1 + 3.3 log n</div><div class="v small" id="hs-rule">–</div></div>
+        <div class="stat"><div class="k">Step 3. Range divided by that number</div><div class="v small" id="hs-w">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Classes in the table now</div><div class="v small" id="hs-m">–</div></div>
+        <div class="stat"><div class="k">The class with the most observations</div><div class="v small" id="hs-modal">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The frequency distribution</h3>
+      <div class="cmp-wrap"><table class="cmp coef freq" id="h-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp3">
+  <h3>3. Discrete data: tablets sold per day <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>tablets sold on each of 50 days</span><span>each value its own class</span><button class="b link" data-lab="hist" data-load='{"data":"tablets","view":"freq"}' type="button">Load these settings</button></div>
+  <p>A store manager recorded the number of tablets sold on each of 50 days: 4, 2, 3, 2, 5, 2, 3, 0, 1, 1 and so on. The values run only from 0 to 5.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the frequency of each value. Switch the bars to Relative and to Cumulative. On what proportion of days were exactly 2 tablets sold? On what proportion were 2 or fewer sold? On how many days were more than 3 sold?</p><details class="sol"><summary>Solution</summary><p>The frequencies for 0 to 5 tablets are 5, 8, 14, 13, 6 and 4, which add to 50. Exactly 2: 14/50 = 0.280. Two or fewer: the cumulative relative frequency at 2, (5 + 8 + 14)/50 = 0.540. More than 3: 6 + 4 = 10 days, or 50 less the cumulative frequency at 3, 50 − 40 = 10.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The frequencies add to n and the relative frequencies add to 1. A cumulative frequency answers "how many at or below this value?", and its complement answers "how many above?"</p><details class="sol"><summary>Solution</summary><p>Fifty raw numbers have become six rows, and nothing about the count of each value has been lost. The relative frequencies are the ones to use when comparing with another store or another period that has a different number of days. The bars are drawn apart because nothing lies between 2 tablets and 3.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. Continuous data: thirty profit margins <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>net profit margins of 30 large companies, in %</span><span>classes by the four steps</span><button class="b link" data-lab="hist" data-load='{"data":"margins","view":"freq"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The smallest margin is 0.30 and the largest 23.03. Work the four steps by hand: the number of classes, the width and the limits. Then compare with the panel, and read the frequency, cumulative frequency and relative frequency of each class.</p><details class="sol"><summary>Solution</summary><p>Step 2: 1 + 3.3 log<sub>10</sub>(30) = 5.87, rounded up to 6 classes. Step 3: (23.03 − 0.30)/6 = 3.788, rounded up to 4. Step 4: start at 0, so the classes are 0 to &lt; 4, 4 to &lt; 8, up to 20 to &lt; 24.</p>
+    <div class="cmp-wrap"><table class="cmp small">
+      <thead><tr><th>Class</th><th>Frequency</th><th>Cumulative frequency</th><th>Relative frequency</th><th>Cumulative relative frequency</th></tr></thead>
+      <tbody><tr><td>0 to &lt; 4</td><td>4</td><td>4</td><td>0.133</td><td>0.133</td></tr><tr><td>4 to &lt; 8</td><td>5</td><td>9</td><td>0.167</td><td>0.300</td></tr><tr><td>8 to &lt; 12</td><td>6</td><td>15</td><td>0.200</td><td>0.500</td></tr><tr><td>12 to &lt; 16</td><td>8</td><td>23</td><td>0.267</td><td>0.767</td></tr><tr><td>16 to &lt; 20</td><td>3</td><td>26</td><td>0.100</td><td>0.867</td></tr><tr><td>20 to &lt; 24</td><td>4</td><td>30</td><td>0.133</td><td>1.000</td></tr></tbody>
+    </table></div></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Half of the companies have a margin below 12%. The most common class is 12 to under 16, with 26.7% of the companies. Only 13.3% have a margin of 20% or more.</p><details class="sol"><summary>Solution</summary><p>Each statement is read from one column. "Below 12%" is the cumulative relative frequency of the third class, 0.500. The most common class is the one with the largest frequency, 8 of 30. "20% or more" is the last class's relative frequency, 0.133, or 1 − 0.867 from the cumulative column. None of this could be seen in the list of thirty numbers.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why must the classes not overlap, and why must they have equal width?</p><details class="sol"><summary>Solution</summary><p>If classes overlapped, a margin of exactly 8.00 could be counted twice or argued over; the rule "include the lower limit, exclude the upper" gives every value one home. If the widths differed, a wide class would collect more observations just by being wide, and its tall bar would suggest a concentration that is not there. With equal widths the heights of the bars can be compared directly.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. How many classes? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>daily sales, 365 days</span><span>10 classes, then 3, then 30</span><button class="b link" data-lab="hist" data-load='{"data":"Sales","k":10,"view":"freq"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read what the rule gives for 365 days, and the width and limits the panel sets. Which class has the most days? Then move the slider to 3, and to 30. What do you gain and lose each time?</p><details class="sol"><summary>Solution</summary><p>The rule gives 1 + 3.3 log<sub>10</sub>(365) = 9.46, rounded up to 10. The range is 39,321, so the width is 3,932.1, rounded up to 4,000, and the first class starts at 32,000. Because the largest value, 72,162, is just past 72,000, the table needs an eleventh class. The class with the most days is 48,000 to &lt; 52,000, with 73.</p><p>With 3 classes (width 15,000) the table reads 87, 239 and 39 days: all you learn is that most days are in the middle. With 30 (width 1,500) there are 28 classes, some with 0 or 1 day, and the outline is jagged: neighbouring bars differ by chance.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Too few classes hide the shape. Too many show noise. The rule is a starting point, and convenient limits matter more than hitting the number exactly.</p><details class="sol"><summary>Solution</summary><p>A frequency distribution trades detail for clarity, and the number of classes sets the exchange rate. General guidance: 5 to 7 classes for under 50 observations, 6 to 10 for 50 to 100, 7 to 12 for 100 to 250, and 10 to 20 for more. Larger data sets can afford narrower classes because there are enough observations to fill them. Limits such as 32,000 and 36,000 are easier to read and to explain than 32,841 and 36,773.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>The shape of a distribution</h2>
+<p>A histogram is read for its shape before anything else. Three questions cover most of what there is to see.</p>
+<div class="cmp-wrap"><table class="cmp levels">
+  <thead><tr><th>Question</th><th>Answers</th><th>What it looks like</th></tr></thead>
+  <tbody>
+    <tr><td>Is it symmetric?</td><td>Symmetric; bell-shaped if it also peaks in the middle and falls away on both sides</td><td>The left half mirrors the right half</td></tr>
+    <tr><td>If not, which way is it skewed?</td><td>Positively skewed (to the right) or negatively skewed (to the left)</td><td>A long tail on one side. The direction of the skew is the direction of the tail</td></tr>
+    <tr><td>How many peaks?</td><td>Unimodal (one) or bimodal (two)</td><td>The modal class is the class with the most observations. Two separated peaks often mean two groups have been mixed</td></tr>
+  </tbody>
+</table></div>
+<p>This part uses the panel of Part 2. Its last five data sets are simulated, 400 values each, so that you can see each shape in a clean form before looking for it in real data.</p>
+
+<div class="exp" id="exp6">
+  <h3>6. Five shapes <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>simulated data, n = 400</span><span>five shapes in turn</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="hist" data-load='{"data":"bell","view":"freq","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Choose each of the five simulated data sets in turn. For each, name the shape, give the modal class, and say on which side the tail is, if there is one. Then unlock the seed and draw a few new samples of the bell shape.</p><details class="sol"><summary>Solution</summary><p>Seed 123.</p><p>Bell-shaped: symmetric with one peak; modal class 48 to &lt; 56, with 117 of 400. Positively skewed: the tallest bar is the first, 20 to &lt; 30 with 214, and the tail runs out to the right, past 110. Negatively skewed: the mirror image; modal class 90 to &lt; 100 with 210, and the tail runs to the left. Bimodal: two peaks, at 32 to &lt; 40 (88) and 64 to &lt; 72 (80), with a dip to 12 between them. Flat: every full class holds between 33 and 52 values, with no peak.</p><p>New samples of the bell shape keep the shape but not the heights: the modal class can move by one, and the bars are never perfectly symmetric.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Skewness is named for the tail, not for the peak. A sample never reproduces its shape exactly, so read a histogram for its broad outline and not for the height of any one bar.</p><details class="sol"><summary>Solution</summary><p>"Positively skewed" data have most values low and a few very high: incomes, house prices, waiting times. "Negatively skewed" data have most values high and a few very low: scores on an easy test, age at retirement. A common mistake is to name the side where the bars are tall. The redrawn bell-shaped samples show how much of what a histogram displays is chance: with 400 values a class expected to hold 100 will often hold 90 or 110.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. Which one looks least like the others? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>Sales, then Price, then AdSpend</span><span>classes by the rule</span><button class="b link" data-lab="hist" data-load='{"data":"Sales","view":"freq"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Look at the histograms of daily sales, price and advertising spend, each with the classes the rule gives. Describe the shape of each. Which looks least like the other two?</p><details class="sol"><summary>Solution</summary><p>Sales: one peak near the middle (48,000 to &lt; 52,000, 73 days), falling away on both sides: close to bell-shaped. Advertising spend: one peak at 2,000 to &lt; 2,200 (108 days), roughly bell-shaped, with a slightly longer tail to the right. Price: no peak at all. With classes one dollar wide from 10 to 20, every class holds between 23 and 49 days, and one day has a price of exactly 20.00 in a class of its own. Price is the odd one out.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Sales and advertising spend pile up around a typical value. Price is spread evenly over its range, from about 10 to 20: every price in the range is about as common as any other.</p><details class="sol"><summary>Solution</summary><p>A bell shape is what you expect of a quantity that is the sum of many small influences, and day-to-day sales and spending look like that. A flat shape is what you would see if the price were set anew each day with no value favoured. Whatever the reason, the shapes say different things about what "typical" means: a typical day's sales is a useful idea, and a typical price much less so. Unit 2 turns "typical" and "spread out" into numbers.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The upper limit of a class is excluded. The one day with a price of exactly 20.00 does not belong to "19 to &lt; 20", so it gets a class to itself, which looks odd. Checking how boundary values are counted is part of reading any frequency table.</p></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. The spike at zero <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>test scores, 4,841 students</span><span>classes 10 points wide</span><span>then 50, then 5</span><button class="b link" data-lab="hist" data-load='{"data":"scores","start":0,"width":10,"view":"freq"}' type="button">Load these settings</button></div>
+  <p>These are the test scores from the experiment of the opening case study, out of 100. A student who withdrew from the course never took the test, and the study records a zero for that student instead of leaving them out.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Describe the shape with classes 10 points wide. How many students are in the first class? Set the class width to 50 and describe the shape again. Then set it to 5 and read the first two classes.</p><details class="sol"><summary>Solution</summary><p>With a width of 10 there are two separate parts: 1,159 students in 0 to &lt; 10, almost nobody from 10 to 30, and then a hump that rises to its peak at 80 to &lt; 90 (829 students) and falls. The 57 students who scored exactly 100 are in a class of their own.</p><p>With a width of 50 the table reads 1,560, 3,224 and 57. The picture is of scores that are mostly high with some low ones; the two parts have merged and the gap has gone.</p><p>With a width of 5 the first class, 0 to &lt; 5, holds 1,159 and the second, 5 to &lt; 10, holds none. Every one of the 1,159 is a score of exactly zero.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The scores are bimodal, and the two peaks are two different groups: students who did not take the test, recorded as zero, and students who did. Wide classes hide this completely.</p><details class="sol"><summary>Solution</summary><p>About 24% of the students have a zero (1,159 of 4,841). Among those who took the test the scores are negatively skewed, with a peak in the 80s. No single description, "symmetric" or "skewed", fits the whole column, and any average of it will mix the two groups; Unit 2 comes back to that. The lesson for presenting data is that the choice of classes can decide whether the most important feature of a data set is visible. Try more than one width before settling.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Would it be better to leave the zeros out and draw the histogram for the students who took the test?</p><details class="sol"><summary>Solution</summary><p>It depends on the question. To describe how test-takers scored, yes. To compare the two arms of the experiment, no: whether a student stays in the course is itself something the incentive may change, and dropping the students who left would compare only the survivors in each arm. That is the survivorship problem of the opening case study, and it is why the study keeps the zeros. Whichever you draw, the chart has to say which students are in it.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Two variables at once</h2>
+<p>A histogram shows one variable. Most questions involve two: do sales rise with advertising? Did sales change over the year? Do people with more education earn more? The display depends on the kinds of data.</p>
+<div class="cmp-wrap"><table class="cmp levels">
+  <thead><tr><th>The two variables</th><th>Display</th><th>What to look for</th></tr></thead>
+  <tbody>
+    <tr><td>Two quantitative variables</td><td>Scatter diagram: one point for each observation</td><td>Direction (positive or negative), form (linear or curved), strength (tight or loose), or no relationship</td></tr>
+    <tr><td>One quantitative variable and time</td><td>Line chart: time on the horizontal axis, points joined in order</td><td>Trend, repeating patterns, sudden changes</td></tr>
+    <tr><td>Two qualitative variables</td><td>Cross-tabulation (pivot table): a count for each combination of categories</td><td>Whether the pattern in one variable changes across the categories of the other</td></tr>
+  </tbody>
+</table></div>
+
+<section class="lab" id="lab-two" aria-label="Interactive: a scatter diagram and a line chart from the sales file">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Chart</span>
+      <div class="seg" role="group" aria-label="Type of chart" id="t-mode">
+        <button type="button" data-mode="scatter" aria-pressed="true">Scatter</button>
+        <button type="button" data-mode="line">Line chart</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="t-y">Vertical axis</label>
+      <select id="t-y"><option value="Sales">Sales</option><option value="Price">Price</option><option value="AdSpend">AdSpend</option><option value="Impressions">Impressions</option></select>
+    </div>
+    <div id="t-scatterwrap">
+      <div class="ctl">
+        <label class="t" for="t-x">Horizontal axis</label>
+        <select id="t-x"><option value="AdSpend">AdSpend</option><option value="Price">Price</option><option value="Sales">Sales</option><option value="Impressions">Impressions</option></select>
+      </div>
+      <div class="ctl"><label class="check"><input type="checkbox" id="t-promo"> Mark the promotion days</label></div>
+    </div>
+    <div id="t-linewrap" hidden>
+      <div class="ctl">
+        <span class="t">Join the values of</span>
+        <div class="seg" role="group" aria-label="What the line joins" id="t-group">
+          <button type="button" data-group="day" aria-pressed="true">Each day</button>
+          <button type="button" data-group="week">Weeks</button>
+          <button type="button" data-group="month">Months</button>
+        </div>
+        <div class="hint">Weeks and Months join the mean of each week or month.</div>
+      </div>
+    </div>
+    <div class="statusline" id="t-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="t-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="t-title">Scatter diagram</h3>
+      <canvas id="t-plot" class="hero" role="img" aria-label="A scatter diagram of two columns of the sales file, or a line chart of one column over the year"></canvas>
+      <div class="legend"><span><i class="dot"></i>one day</span><span><i class="dot ambdot"></i>a promotion day, when marked</span><span><i class="fit"></i>the line of a line chart</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp9">
+  <h3>9. A scatter diagram and a line chart <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>Sales against AdSpend</span><span>then Price against Sales</span><span>then Sales over time</span><button class="b link" data-lab="two" data-load='{"mode":"scatter","x":"AdSpend","y":"Sales","promo":false,"group":"day"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Describe the relationship between daily sales and advertising spend: direction, form and strength. Put Price on the vertical axis and Sales on the horizontal axis and describe that one. Then switch to a line chart of Sales, joining each day, then weeks, then months.</p><details class="sol"><summary>Solution</summary><p>Sales against AdSpend: positive, roughly linear, moderately strong. Days with more advertising tend to have higher sales, with a good deal of scatter around the trend.</p><p>Price against Sales: no visible relationship. The points fill the plot from a price of 10 to 20 at every level of sales.</p><p>The daily line chart is a jagged band between about 33,000 and 72,000 with no obvious trend. Weekly means run between about 44,500 and 60,700 and monthly means between 49,432 (July) and 53,512 (December): the line gets smoother at each step, and a mild rise at the end of the year shows.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A scatter diagram shows whether, and how, two quantitative variables move together. A line chart shows how one variable moves through time, and averaging over longer periods trades detail for a clearer trend.</p><details class="sol"><summary>Solution</summary><p>The economics would suggest that a higher price means lower sales, yet the scatter shows nothing. That is a finding, not a failure of the chart: over this range the price did not move sales visibly, or other things that moved at the same time hid it. Unit 3 measures the strength of a relationship with one number, and Units 12 to 14 ask what holding other factors fixed would show. Averaging by week or month is the same trade as choosing wider classes in Part 2: less noise, less detail.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A scatter diagram shows association, not cause. Tick "Mark the promotion days" on the first chart: the promotion days sit to the right, where advertising is high. The store advertised more when it ran promotions, so advertising, promotions and sales are tangled together.</p></div>
+</div>
+
+<section class="lab" id="lab-tab" aria-label="Interactive: a cross-tabulation of two categorical variables">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="x-data">Data</label>
+      <select id="x-data">
+        <option value="survey">Survey: income by years of college</option>
+        <option value="month">SALES: month by promotion</option>
+        <option value="day">SALES: day of the week by promotion</option>
+        <option value="dept">Experiment: department by arm</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">Show each cell as</span>
+      <div class="seg four" role="group" aria-label="What each cell shows" id="x-show">
+        <button type="button" data-show="count" aria-pressed="true">Count</button>
+        <button type="button" data-show="total">% of all</button>
+        <button type="button" data-show="row">% of row</button>
+        <button type="button" data-show="col">% of col</button>
+      </div>
+    </div>
+    <div class="statusline" id="x-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="x-clear">Clear the selection</button> &nbsp; <button class="b link" type="button" id="x-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="x-title">Cross-tabulation</h3>
+      <div class="cmp-wrap"><table class="cmp coef xtab" id="x-table"></table></div>
+      <p class="cap" id="x-cap"></p>
+      <div class="status">
+        <div class="stat"><div class="k">Observations in the selected cells</div><div class="v" id="xs-sum">–</div></div>
+        <div class="stat"><div class="k">As a share of everyone</div><div class="v small" id="xs-all">–</div></div>
+        <div class="stat"><div class="k">As a share of their row, if all are in one row</div><div class="v small" id="xs-row">–</div></div>
+        <div class="stat"><div class="k">As a share of their column, if all are in one column</div><div class="v small" id="xs-col">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The same counts as a column chart</h3>
+      <canvas id="x-plot" class="mid" role="img" aria-label="Clustered column chart of the counts in the cross-tabulation"></canvas>
+      <div class="legend" id="x-legend"></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp10">
+  <h3>10. A cross-tabulation <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a survey of 349 people</span><span>income by years of college</span><button class="b link" data-lab="tab" data-load='{"data":"survey","show":"count","sel":[]}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Click cells to add them up. Find the proportion of all 349 people who (a) did not go to college and earn at least $70,000; (b) earn at least $70,000 and have more than four years of college; (c) have at least five years of college and earn at least $50,000. Then show the cells as % of column and compare the "None" column with the "5–6" column.</p><details class="sol"><summary>Solution</summary><p>(a) One cell: 3/349 = 0.86%. (b) Two cells in the top income row, 13 + 6 = 19: 19/349 = 5.44%. (c) Four cells, 46 + 9 + 13 + 6 = 74: 74/349 = 21.20%.</p><p>As percentages of each column: of the 50 people with no college, 32.0% earn under $30,000, 44.0% earn $30,000 to under $50,000, 18.0% earn $50,000 to under $70,000 and 6.0% earn $70,000 or more. Of the 91 with five or six years, the figures are 6.6%, 28.6%, 50.5% and 14.3%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The counts in the body of the table are joint frequencies; the totals in the margins are the frequency distributions of each variable alone. To compare groups of different sizes, turn the counts into percentages of the row or of the column.</p><details class="sol"><summary>Solution</summary><p>The raw counts mislead because the columns have different totals: 50 people with no college and 106 with three or four years. Column percentages put every education group on the same footing, and the pattern is plain: the share earning $50,000 or more is 24.0% with no college and 64.8% with five or six years. Which percentage to use follows from the question. "Of those with no college, what share earn at least $70,000?" divides by the column total: 3/50 = 6.0%. "Of those earning at least $70,000, what share have no college?" divides by the row total: 3/42 = 7.1%. Part (a) above divides by everyone: 0.86%. Three different questions, one cell.</p></details></div>
+  <div class="block think"><p class="tag">Think about it <span class="tag-ext">Extension</span></p><p>Choose "SALES: day of the week by promotion". Were promotions spread evenly over the days of the week?</p><details class="sol"><summary>Solution</summary><p>Not quite. Of the 36 promotion days, 8 fell on a Friday and 7 on a Tuesday, against 4 on each of Monday, Wednesday, Saturday and Sunday and 5 on a Thursday. As a share of each day: 15.4% of Fridays and 13.5% of Tuesdays had a promotion, against 7.5% to 9.6% of the other days. With only 36 promotion days the differences are small counts, and Unit 11 will ask how to tell a pattern from chance.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>The same data, two messages</h2>
+<p>A chart succeeds when a large set of numbers is shown concisely, the message is clear, comparisons are easy, the data and not the decoration are what the eye sees, and nothing is distorted. A chart can be accurate in every number and still mislead, through the way it is drawn.</p>
+<div class="formula">
+  <p><span class="r">Common distortions: a vertical axis that does not start at zero; an axis that is compressed or stretched; no basis for comparison between groups; three-dimensional effects; a title that tells the reader what to conclude.</span></p>
+  <p><span class="r">One measure of distortion:</span> <span class="math">lie factor = (size of the effect shown in the chart) / (size of the effect in the data)</span><span class="r">. An honest chart has a lie factor of 1.</span></p>
+</div>
+<p>The panel draws the mean daily sales in each month of 2018. July has the lowest mean, 49,432, and December the highest, 53,512: December is 8.3% above July. The controls change nothing about the numbers, only how they are drawn.</p>
+
+<section class="lab" id="lab-lie" aria-label="Interactive: the same monthly sales drawn honestly and misleadingly">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Chart type</span>
+      <div class="seg" role="group" aria-label="Chart type" id="g-type">
+        <button type="button" data-type="col" aria-pressed="true">Columns</button>
+        <button type="button" data-type="line">Line</button>
+        <button type="button" data-type="pie">Pie</button>
+      </div>
+    </div>
+    <div id="g-axiswrap">
+      <div class="ctl">
+        <label class="t" for="g-a">The vertical axis starts at</label>
+        <input type="range" id="g-a" min="0" max="49000" step="1000" value="0" aria-label="Value at which the vertical axis starts">
+        <div class="hint"><span id="g-a-v">0</span>. Zero is the honest starting point for a column chart.</div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-h">Height of the chart</label>
+      <input type="range" id="g-h" min="140" max="460" step="10" value="300" aria-label="Height of the chart in pixels">
+      <div class="hint"><span id="g-h-v">300 pixels</span>. A short, wide chart flattens a change; a tall, narrow one steepens it.</div>
+    </div>
+    <div class="ctl">
+      <label class="check"><input type="checkbox" id="g-d3"> Draw it in three dimensions</label>
+      <span id="g-twowrap"><label class="check"><input type="checkbox" id="g-two"> Show only the lowest and the highest month</label></span>
+    </div>
+    <div class="statusline" id="g-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="g-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="g-title">Mean daily sales by month</h3>
+      <canvas id="g-plot" role="img" aria-label="Mean daily sales by month, drawn as columns, a line or a pie, with the axis and the proportions set by the controls"></canvas>
+      <div class="status three">
+        <div class="stat"><div class="k">In the data: highest month against lowest</div><div class="v small" id="gs-data">–</div></div>
+        <div class="stat"><div class="k">As drawn: highest against lowest</div><div class="v small" id="gs-drawn">–</div></div>
+        <div class="stat"><div class="k">Lie factor</div><div class="v" id="gs-lie">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. Where the axis starts <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>mean daily sales by month</span><span>columns</span><span>axis from 0, then 40,000, then 48,000</span><button class="b link" data-lab="lie" data-load='{"type":"col","a":0,"h":300,"d3":false,"two":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the axis starting at zero, how different do the months look? Move the start of the axis to 40,000 and then to 48,000, reading the three numbers under the chart each time. Then tick "Show only the lowest and the highest month" and write the headline that someone could put over the chart.</p><details class="sol"><summary>Solution</summary><p>From zero, the twelve columns are almost the same height: December is drawn 1.08 times as tall as July, which is what the data say, and the lie factor is 1.0.</p><p>Axis from 40,000: December is drawn 1.43 times as tall as July; lie factor 5.2. Axis from 48,000: 3.85 times as tall; lie factor 34.5.</p><p>With only July and December shown and the axis from 48,000, the chart supports a headline such as "Sales soar in December", for a difference of 8.3%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In a column chart the eye compares heights, so the heights have to be proportional to the numbers. That requires an axis that starts at zero. Cutting the axis turns an 8% difference into a column almost four times as tall.</p><details class="sol"><summary>Solution</summary><p>The lie factor compares what the chart shows with what the data hold. Drawn from 48,000, July's column is 1,432 units tall and December's is 5,512, a difference of 285%, against 8.3% in the data: 285/8.3 is about 34. The numbers on the axis are all correct, and a careful reader who checks them will not be fooled; most readers look at the columns. Leaving out the other ten months removes the basis for comparison: the reader cannot see that April was almost as high as December.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Switch to a line chart. Is starting the axis above zero as misleading there?</p><details class="sol"><summary>Solution</summary><p>Less so. In a line chart the eye follows position and slope, not the height of a filled shape, so an axis that starts near the data is common and often right: it lets small movements be seen. What can still mislead is the scale: starting at 48,000 makes the year look like a roller coaster. The honest practice is to choose a range that shows the variation that matters for the decision, label it clearly, and say in words how large the change is. Change the height of the chart as well: the same line looks calm when the chart is short and dramatic when it is tall.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Three dimensions and twelve slices <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>columns in three dimensions</span><span>then a pie of the year's sales by month</span><button class="b link" data-lab="lie" data-load='{"type":"col","a":0,"h":300,"d3":true,"two":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the columns in three dimensions, try to read December's value from the axis. Then switch to Pie, and untick the three-dimensions box to see it flat as well. Which month has the largest share of the year's sales, and can you see that in the pie?</p><details class="sol"><summary>Solution</summary><p>In three dimensions each column has a front edge and a back edge at different heights, and it is not clear which one to read against the axis: December could be taken for about 53,500 or for noticeably more.</p><p>The pie has twelve slices between 7.5% (February, the shortest month) and 8.9% (December) of the year's sales. The slices cannot be ranked by eye. In three dimensions the slices at the front look larger than equal slices at the back.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Three-dimensional effects add nothing to the data and make values harder to read. A pie chart works for a handful of categories that are parts of a whole, and fails when there are many slices or the slices are close in size.</p><details class="sol"><summary>Solution</summary><p>The eye judges lengths along a common scale well, and angles and areas poorly. A column chart of the twelve shares would let you rank them at once; the pie does not. Tilting the pie makes it worse, because the slices nearest the viewer get more area on the page than the same share at the back. A useful test for any chart: remove an effect, and if no information is lost, it should not have been there. Depth, shadows and pictures usually fail that test.</p></details></div>
+</div>
+
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, classify Promo, Price and Impressions (qualitative or quantitative; discrete or continuous; scale). Then explain why the average of the Day codes means nothing while the average of Promo does.<details class="sol"><summary>Solution</summary><p>Promo: qualitative, nominal. Price: quantitative, continuous, ratio. Impressions: quantitative, discrete, ratio. The Day codes 1 to 7 are labels, so their average, 3.99, depends on which day was called 1 and describes nothing. Promo is coded 0 or 1, so its sum counts the promotion days and its average, 0.0986, is the proportion of days with a promotion: 36 of 365.</p></details></li>
+  <li>From experiment 4, show the four steps for the thirty profit margins and give the frequency distribution. State two things the table shows that the raw list did not.<details class="sol"><summary>Solution</summary><p>Sort; k = 1 + 3.3 log<sub>10</sub>(30) = 5.87, so 6 classes; width (23.03 − 0.30)/6 = 3.788, rounded up to 4; classes from 0 to &lt; 4 up to 20 to &lt; 24. Frequencies 4, 5, 6, 8, 3, 4; relative frequencies 0.133, 0.167, 0.200, 0.267, 0.100, 0.133. Two readings: half of the companies have a margin below 12%, and the most common class is 12 to under 16, with 26.7% of them.</p></details></li>
+  <li>From experiment 5, report the number of classes, the width and the first lower limit the rule gives for daily sales, and the modal class. Describe what happens with 3 classes and with 30.<details class="sol"><summary>Solution</summary><p>Ten classes by the rule (9.46 rounded up), a width of 4,000 (3,932.1 rounded up) and a first lower limit of 32,000; the rounded limits need 11 classes to reach the largest value. The modal class is 48,000 to &lt; 52,000, with 73 days. Three classes show only that most days are in the middle; thirty show a jagged outline in which neighbouring bars differ by chance.</p></details></li>
+  <li>From experiments 7 and 8, describe the shape of the histograms of Sales, Price, AdSpend and the test scores, using the words symmetric, skewed, unimodal and bimodal where they apply.<details class="sol"><summary>Solution</summary><p>Sales: unimodal and close to symmetric, roughly bell-shaped. AdSpend: unimodal, roughly bell-shaped with a slightly longer right tail. Price: flat from about 10 to 20, with no modal class that stands out. Test scores: bimodal, with a spike of 1,159 zeros and a negatively skewed hump of scores that peaks in the 80s.</p></details></li>
+  <li>From experiments 9 and 10, describe the scatter of Sales against AdSpend and of Price against Sales. Then, from the survey table, give the share of people with no college who earn at least $70,000, and the share of people earning at least $70,000 who have no college.<details class="sol"><summary>Solution</summary><p>Sales against AdSpend: positive, roughly linear, moderately strong. Price against Sales: no visible relationship. Of those with no college, 3/50 = 6.0% earn at least $70,000. Of those earning at least $70,000, 3/42 = 7.1% have no college. The same cell divided by two different totals answers two different questions.</p></details></li>
+  <li>From experiments 11 and 12, give the lie factor of the column chart with the axis starting at 48,000 and explain what it measures. Then state two rules you would follow when drawing a chart for a report.<details class="sol"><summary>Solution</summary><p>The lie factor is 34.5: the chart shows December 285% taller than July when it is 8.3% higher. It is the size of the effect as drawn divided by its size in the data, and an honest chart scores 1. Rules, any two of: start the axis of a column chart at zero; keep a basis for comparison in view; avoid three-dimensional effects; use a pie only for a few parts of a whole; write a title that describes the data and does not tell the reader what to conclude; label the axes and give the units.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>For every frequency distribution: the number of classes, the class width and the first lower limit.</li>
+  <li>One screenshot of a histogram from Part 3 with a one-sentence description of its shape.</li>
+  <li>One screenshot from Part 5 of the same data drawn honestly and misleadingly, with the lie factor of each.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints. Frequencies add to n and relative frequencies to 1. Each proportion from a cross-tabulation is divided by the right total.</td></tr>
+    <tr><td>Reasoning</td><td>Chooses the table or chart from the kind of data. Names skewness by the tail. Says what a choice of classes shows and what it hides.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: limits, frequencies, the modal class, the numbers under the chart.</td></tr>
+    <tr><td>Communication</td><td>Describes each chart in a sentence a manager could act on, with units, and does not claim a cause from a scatter diagram.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: the structure of the file, the frequency distributions with the rule for the number of classes, the histograms, the scatter diagram and line chart, the cross-tabulation, and the honest and the misleading chart. Everything computed from data matches the page exactly; the simulated shapes of experiment 6 match in behavior, not digit for digit, because the random generators differ.</p>
+<p>The data. <code>SALES.csv</code> and <code>instructor_incentives_RCT.csv</code> are in the class data repository; the scripts read them from the folder they are run in, or from the repository if they are not there. The two small examples, the tablets and the profit margins, are typed into the scripts.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U01_presenting_data.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 1 LAB: PRESENTING DATA                                       ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+repo &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+get_csv &lt;- function(name) if (file.exists(name)) read.csv(name, strip.white = TRUE) else read.csv(paste0(repo, name), strip.white = TRUE)
+
+sales &lt;- get_csv("SALES.csv")                         #ONE ROW FOR EACH DAY OF 2018
+rct &lt;- get_csv("instructor_incentives_RCT.csv")       #THE EXPERIMENT OF THE OPENING CASE STUDY
+
+###########################################################################
+##STEP 1 (PART 1): WHAT KIND OF DATA IS IT?                              ##
+###########################################################################
+
+dim(sales)                                            #EXPERIMENT 1: 365 OBSERVATIONS (ROWS) AND 8 VARIABLES (COLUMNS)
+str(sales)                                            #chr IS TEXT, int IS A WHOLE NUMBER, num IS A NUMBER WITH DECIMALS
+head(sales)
+sapply(sales, function(v) length(unique(v)))          #DISTINCT VALUES: 7 DAYS, 12 MONTHS, 2 FOR Promo, 362 FOR Sales
+
+#EXPERIMENT 2: A CODE IS NOT A QUANTITY
+days &lt;- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+sales$Day &lt;- factor(sales$Day, levels = days); sales$Month &lt;- factor(sales$Month, levels = month.name)
+mean(as.integer(sales$Day))                           #3.99: THE "AVERAGE DAY" MEANS NOTHING
+mean(as.integer(sales$Month))                         #6.53: NEITHER DOES THE "AVERAGE MONTH"
+mean(sales$Promo); sum(sales$Promo)                   #0.0986: THE SHARE OF DAYS WITH A PROMOTION, 36 OF 365
+colMeans(sales[, c("Sales", "Price", "AdSpend", "Impressions")])   #50,830.6; 14.89; 2,037.32; 5,235.7
+
+###########################################################################
+##STEP 2 (PART 2): FROM RAW DATA TO A FREQUENCY DISTRIBUTION.            ##
+###########################################################################
+
+#EXPERIMENT 3: DISCRETE DATA. EACH VALUE IS ITS OWN CLASS
+tablets &lt;- c(4,2,3,2,5,2,3,0,1,1, 5,1,3,3,2,0,3,4,1,2, 3,2,2,3,2,0,3,2,4,4, 2,2,3,0,1,3,2,4,0,3, 3,1,1,5,4,2,2,3,1,5)
+sort(tablets)                                         #SORTING SHOWS THE RANGE: 0 TO 5
+f &lt;- table(tablets)
+cbind(frequency = f, cumulative = cumsum(f), relative = f / length(tablets), cumulative_relative = cumsum(f) / length(tablets))
+barplot(f, xlab = "tablets sold in a day", ylab = "frequency")    #A COLUMN CHART: THE BARS ARE APART
+
+#EXPERIMENT 4: CONTINUOUS DATA. CLASSES IN FOUR STEPS
+margins &lt;- c(9.01,15.34,20.03,22.73,13.18,13.29,8.84,7.52,3.52,9.03,10.37,13.47,17.10,14.62,12.85,
+             23.03,8.67,18.34,4.21,5.71,0.30,20.33,6.62,13.93,16.14,3.48,11.55,5.75,2.53,15.76)
+nice_up &lt;- function(v) { m &lt;- 10^floor(log10(v)); cand &lt;- c(1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) * m; min(cand[cand &gt;= v * (1 - 1e-9)]) }
+classes &lt;- function(x, k = ceiling(1 + 3.3 * log10(length(x)) - 1e-9)) {    #STEPS 2 TO 4
+  width &lt;- nice_up((max(x) - min(x)) / k)             #STEP 3: THE WIDTH, ROUNDED UP TO A CONVENIENT NUMBER
+  c(k = k, width = width, start = floor(min(x) / width + 1e-9) * width)     #STEP 4: THE FIRST LOWER LIMIT
+}
+freq &lt;- function(x, start, width) {                   #A CLASS INCLUDES ITS LOWER LIMIT AND EXCLUDES ITS UPPER LIMIT
+  breaks &lt;- seq(start, by = width, length.out = floor((max(x) - start) / width + 1e-9) + 2)
+  f &lt;- table(cut(x, breaks, right = FALSE, dig.lab = 6))
+  data.frame(class = names(f), frequency = as.vector(f), cumulative = cumsum(as.vector(f)),
+             relative = round(as.vector(f) / length(x), 3), cumulative_relative = round(cumsum(as.vector(f)) / length(x), 3))
+}
+1 + 3.3 * log10(30)                                   #STEP 2: 5.87, ROUNDED UP TO 6 CLASSES
+(max(margins) - min(margins)) / 6                     #STEP 3: 3.788, ROUNDED UP TO 4
+classes(margins)                                      #k = 6, WIDTH 4, START 0
+freq(margins, 0, 4)                                   #FREQUENCIES 4, 5, 6, 8, 3, 4; HALF THE COMPANIES ARE BELOW 12%
+hist(margins, breaks = seq(0, 24, 4), right = FALSE, main = "", xlab = "net profit margin (%)")   #A HISTOGRAM: NO GAPS
+
+#EXPERIMENT 5: HOW MANY CLASSES FOR 365 DAYS OF SALES?
+classes(sales$Sales)                                  #k = 10, WIDTH 4,000, START 32,000
+freq(sales$Sales, 32000, 4000)                        #11 CLASSES IN THE END; THE MOST DAYS, 73, ARE IN 48,000 TO &lt; 52,000
+classes(sales$Sales, 3); freq(sales$Sales, 30000, 15000)          #3 CLASSES: 87, 239, 39. THE SHAPE IS HIDDEN
+classes(sales$Sales, 30); nrow(freq(sales$Sales, 31500, 1500))    #30 ASKED FOR, 28 MADE: A JAGGED OUTLINE
+
+###########################################################################
+##STEP 3 (PART 3): THE SHAPE OF A DISTRIBUTION.                          ##
+###########################################################################
+
+#EXPERIMENT 6: FIVE SHAPES, 400 SIMULATED VALUES EACH
+set.seed(123)
+shapes &lt;- list(bell = rnorm(400, 55, 10), positively_skewed = 20 + 14 * rexp(400), negatively_skewed = 100 - 14 * rexp(400),
+               bimodal = ifelse(runif(400) &lt; 0.5, 35, 68) + rnorm(400, 0, 7), flat = runif(400, 20, 80))
+op &lt;- par(mfrow = c(2, 3)); for (s in names(shapes)) hist(shapes[[s]], main = s, xlab = ""); par(op)
+sapply(shapes, function(x) round(c(mean = mean(x), median = median(x)), 1))   #SKEW PULLS THE MEAN TOWARDS THE TAIL (UNIT 2)
+
+#EXPERIMENT 7: WHICH OF THE THREE LOOKS LEAST LIKE THE OTHERS?
+op &lt;- par(mfrow = c(1, 3))
+for (v in c("Sales", "Price", "AdSpend")) { cl &lt;- classes(sales[[v]]); print(freq(sales[[v]], cl["start"], cl["width"]))
+  hist(sales[[v]], breaks = seq(cl["start"], by = cl["width"], length.out = 13), right = FALSE, main = v, xlab = "") }
+par(op)                                               #SALES AND AdSpend ARE BELL-SHAPED; Price IS FLAT FROM 10 TO 20
+
+#EXPERIMENT 8: THE SPIKE AT ZERO IN THE TEST SCORES
+freq(rct$Score, 0, 10)                                #1,159 IN 0 TO &lt; 10, THEN A HUMP THAT PEAKS AT 80 TO &lt; 90 (829)
+freq(rct$Score, 0, 50)                                #1,560, 3,224 AND 57: THE TWO GROUPS HAVE MERGED
+head(freq(rct$Score, 0, 5), 2)                        #1,159 AND 0: EVERY ONE OF THEM IS EXACTLY ZERO
+sum(rct$Score == 0); mean(rct$Score == 0)             #1,159 STUDENTS, 23.9%
+hist(rct$Score, breaks = seq(0, 110, 10), right = FALSE, main = "", xlab = "test score")
+
+###########################################################################
+##STEP 4 (PART 4): TWO VARIABLES AT ONCE.                                ##
+###########################################################################
+
+#EXPERIMENT 9: A SCATTER DIAGRAM AND A LINE CHART
+plot(sales$AdSpend, sales$Sales, xlab = "advertising spend", ylab = "daily sales")   #POSITIVE, ROUGHLY LINEAR
+plot(sales$Sales, sales$Price, xlab = "daily sales", ylab = "price")                 #NO VISIBLE RELATIONSHIP
+plot(sales$Sales, type = "l", xlab = "day of the year", ylab = "daily sales")        #EACH DAY: A JAGGED BAND
+week &lt;- (seq_len(nrow(sales)) - 1) %/% 7
+range(tapply(sales$Sales, week, mean))                #WEEKLY MEANS RUN FROM 44,457 TO 60,657
+monthly &lt;- tapply(sales$Sales, sales$Month, mean)
+round(monthly)                                        #MONTHLY MEANS: LOWEST 49,432 (JULY), HIGHEST 53,512 (DECEMBER)
+plot(monthly, type = "b", xaxt = "n", xlab = "", ylab = "mean daily sales"); axis(1, at = 1:12, labels = month.abb)
+
+#EXPERIMENT 10: A CROSS-TABULATION
+survey &lt;- matrix(c(16, 33, 30, 6, 4,  22, 28, 40, 26, 5,  9, 12, 21, 46, 9,  3, 5, 15, 13, 6), nrow = 4, byrow = TRUE,
+                 dimnames = list(Income = c("&lt;30", "30 to &lt;50", "50 to &lt;70", "&gt;=70"), College = c("None", "1-2", "3-4", "5-6", "&gt;6")))
+addmargins(survey)                                    #THE COUNTS WITH THEIR ROW AND COLUMN TOTALS: 349 PEOPLE
+round(100 * survey[4, 1] / sum(survey), 2)            #(a) NO COLLEGE AND AT LEAST $70,000: 0.86% OF EVERYONE
+round(100 * sum(survey[4, 4:5]) / sum(survey), 2)     #(b) AT LEAST $70,000 AND MORE THAN FOUR YEARS: 5.44%
+round(100 * sum(survey[3:4, 4:5]) / sum(survey), 2)   #(c) AT LEAST FIVE YEARS AND AT LEAST $50,000: 21.20%
+round(100 * prop.table(survey, 2), 1)                 #PERCENT OF EACH COLUMN: 6.0% OF THOSE WITH NO COLLEGE EARN &gt;= $70,000
+round(100 * prop.table(survey, 1), 1)                 #PERCENT OF EACH ROW: 7.1% OF THOSE EARNING &gt;= $70,000 HAVE NO COLLEGE
+barplot(survey, beside = TRUE, legend.text = TRUE, xlab = "years of college")
+table(sales$Day, sales$Promo)                         #FROM THE DATA: 8 PROMOTIONS ON FRIDAYS, 7 ON TUESDAYS, 4 OR 5 ELSEWHERE
+
+###########################################################################
+##STEP 5 (PART 5): THE SAME DATA, TWO MESSAGES.                          ##
+###########################################################################
+
+#EXPERIMENT 11: WHERE THE AXIS STARTS
+max(monthly) / min(monthly)                           #DECEMBER IS 1.083 TIMES JULY: 8.3% HIGHER
+lie &lt;- function(a) { h &lt;- monthly - a; c(drawn_ratio = max(h) / min(h), lie_factor = (max(h) / min(h) - 1) / (max(monthly) / min(monthly) - 1)) }
+round(sapply(c(0, 40000, 48000), lie), 2)             #DRAWN 1.08, 1.43 AND 3.85 TIMES AS TALL; LIE FACTORS 1.0, 5.2 AND 34.5
+op &lt;- par(mfrow = c(1, 2))
+barplot(monthly, names.arg = month.abb, las = 2, main = "Axis from zero")
+barplot(monthly - 48000, names.arg = month.abb, las = 2, offset = 48000, main = "Axis from 48,000")
+par(op)
+
+#EXPERIMENT 12: TWELVE SLICES
+share &lt;- tapply(sales$Sales, sales$Month, sum) / sum(sales$Sales)
+round(100 * share, 1)                                 #FROM 7.5% (FEBRUARY) TO 8.9% (DECEMBER): TOO CLOSE TO RANK BY EYE
+pie(share, labels = month.abb)
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U01_presenting_data.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 1 LAB: PRESENTING DATA                                       ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+REPO = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+
+def get_csv(name):
+    df = pd.read_csv(name if os.path.exists(name) else REPO + name, skipinitialspace=True)
+    df.columns = df.columns.str.strip()                           #ONE FILE HAS A SPACE AFTER A COLUMN NAME
+    return df
+
+sales = get_csv("SALES.csv")                                      #ONE ROW FOR EACH DAY OF 2018
+rct = get_csv("instructor_incentives_RCT.csv")                    #THE EXPERIMENT OF THE OPENING CASE STUDY
+
+###########################################################################
+##STEP 1 (PART 1): WHAT KIND OF DATA IS IT?                              ##
+###########################################################################
+
+print(sales.shape)                                                #EXPERIMENT 1: 365 OBSERVATIONS (ROWS) AND 8 VARIABLES (COLUMNS)
+print(sales.dtypes)                                               #object IS TEXT, int64 IS A WHOLE NUMBER, float64 HAS DECIMALS
+print(sales.head())
+print(sales.nunique())                                            #DISTINCT VALUES: 7 DAYS, 12 MONTHS, 2 FOR Promo, 362 FOR Sales
+
+#EXPERIMENT 2: A CODE IS NOT A QUANTITY
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+print(round(sales["Day"].map({d: i + 1 for i, d in enumerate(DAYS)}).mean(), 2))        #3.99: THE "AVERAGE DAY" MEANS NOTHING
+print(round(sales["Month"].map({m: i + 1 for i, m in enumerate(MONTHS)}).mean(), 2))    #6.53: NEITHER DOES THE "AVERAGE MONTH"
+print(round(sales["Promo"].mean(), 4), int(sales["Promo"].sum()))                       #0.0986: THE SHARE OF DAYS WITH A PROMOTION, 36 OF 365
+print(sales[["Sales", "Price", "AdSpend", "Impressions"]].mean().round(2))              #50,830.6; 14.89; 2,037.32; 5,235.7
+
+###########################################################################
+##STEP 2 (PART 2): FROM RAW DATA TO A FREQUENCY DISTRIBUTION.            ##
+###########################################################################
+
+#EXPERIMENT 3: DISCRETE DATA. EACH VALUE IS ITS OWN CLASS
+tablets = pd.Series([4,2,3,2,5,2,3,0,1,1, 5,1,3,3,2,0,3,4,1,2, 3,2,2,3,2,0,3,2,4,4, 2,2,3,0,1,3,2,4,0,3, 3,1,1,5,4,2,2,3,1,5])
+f = tablets.value_counts().sort_index()
+print(pd.DataFrame({"frequency": f, "cumulative": f.cumsum(), "relative": f / len(tablets), "cumulative_relative": f.cumsum() / len(tablets)}))
+f.plot.bar(xlabel="tablets sold in a day", ylabel="frequency"); plt.show()               #A COLUMN CHART: THE BARS ARE APART
+
+#EXPERIMENT 4: CONTINUOUS DATA. CLASSES IN FOUR STEPS
+margins = np.array([9.01,15.34,20.03,22.73,13.18,13.29,8.84,7.52,3.52,9.03,10.37,13.47,17.10,14.62,12.85,
+                    23.03,8.67,18.34,4.21,5.71,0.30,20.33,6.62,13.93,16.14,3.48,11.55,5.75,2.53,15.76])
+
+def nice_up(v):
+    m = 10 ** np.floor(np.log10(v))
+    return float(min(c * m for c in (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if c * m &gt;= v * (1 - 1e-9)))
+
+def classes(x, k=None):                                           #STEPS 2 TO 4
+    x = np.asarray(x, dtype=float)
+    k = int(np.ceil(1 + 3.3 * np.log10(len(x)) - 1e-9)) if k is None else k
+    width = nice_up((x.max() - x.min()) / k)                      #STEP 3: THE WIDTH, ROUNDED UP TO A CONVENIENT NUMBER
+    return {"k": k, "width": width, "start": float(np.floor(x.min() / width + 1e-9) * width)}   #STEP 4: THE FIRST LOWER LIMIT
+
+def freq(x, start, width):                                        #A CLASS INCLUDES ITS LOWER LIMIT AND EXCLUDES ITS UPPER LIMIT
+    x = np.asarray(x, dtype=float)
+    m = int(np.floor((x.max() - start) / width + 1e-9)) + 1
+    f = np.bincount(np.floor((x - start) / width + 1e-9).astype(int), minlength=m)
+    lo = start + width * np.arange(m)
+    return pd.DataFrame({"class": [f"{a:g} to &lt; {a + width:g}" for a in lo], "frequency": f, "cumulative": f.cumsum(),
+                         "relative": (f / len(x)).round(3), "cumulative_relative": (f.cumsum() / len(x)).round(3)})
+
+print(round(1 + 3.3 * np.log10(30), 2))                           #STEP 2: 5.87, ROUNDED UP TO 6 CLASSES
+print(round((margins.max() - margins.min()) / 6, 3))              #STEP 3: 3.788, ROUNDED UP TO 4
+print(classes(margins))                                           #k = 6, WIDTH 4, START 0
+print(freq(margins, 0, 4))                                        #FREQUENCIES 4, 5, 6, 8, 3, 4; HALF THE COMPANIES ARE BELOW 12%
+plt.hist(margins, bins=np.arange(0, 25, 4), edgecolor="white"); plt.xlabel("net profit margin (%)"); plt.show()   #A HISTOGRAM: NO GAPS
+
+#EXPERIMENT 5: HOW MANY CLASSES FOR 365 DAYS OF SALES?
+print(classes(sales["Sales"]))                                    #k = 10, WIDTH 4,000, START 32,000
+print(freq(sales["Sales"], 32000, 4000))                          #11 CLASSES IN THE END; THE MOST DAYS, 73, ARE IN 48,000 TO &lt; 52,000
+print(classes(sales["Sales"], 3)); print(freq(sales["Sales"], 30000, 15000))             #3 CLASSES: 87, 239, 39. THE SHAPE IS HIDDEN
+print(classes(sales["Sales"], 30), len(freq(sales["Sales"], 31500, 1500)))               #30 ASKED FOR, 28 MADE: A JAGGED OUTLINE
+
+###########################################################################
+##STEP 3 (PART 3): THE SHAPE OF A DISTRIBUTION.                          ##
+###########################################################################
+
+#EXPERIMENT 6: FIVE SHAPES, 400 SIMULATED VALUES EACH
+rng = np.random.default_rng(123)
+shapes = {"bell": rng.normal(55, 10, 400), "positively skewed": 20 + 14 * rng.exponential(size=400), "negatively skewed": 100 - 14 * rng.exponential(size=400),
+          "bimodal": np.where(rng.random(400) &lt; 0.5, 35, 68) + rng.normal(0, 7, 400), "flat": rng.uniform(20, 80, 400)}
+fig, axes = plt.subplots(2, 3, figsize=(10, 6))
+for ax, (name, x) in zip(axes.ravel(), shapes.items()):
+    ax.hist(x, bins=10, edgecolor="white"); ax.set_title(name)
+axes.ravel()[-1].axis("off"); plt.show()
+print({name: (round(float(x.mean()), 1), round(float(np.median(x)), 1)) for name, x in shapes.items()})   #SKEW PULLS THE MEAN TOWARDS THE TAIL (UNIT 2)
+
+#EXPERIMENT 7: WHICH OF THE THREE LOOKS LEAST LIKE THE OTHERS?
+fig, axes = plt.subplots(1, 3, figsize=(12, 3.5))
+for ax, v in zip(axes, ["Sales", "Price", "AdSpend"]):
+    cl = classes(sales[v]); table = freq(sales[v], cl["start"], cl["width"]); print(v); print(table)
+    ax.hist(sales[v], bins=cl["start"] + cl["width"] * np.arange(len(table) + 1), edgecolor="white"); ax.set_title(v)
+plt.show()                                                        #SALES AND AdSpend ARE BELL-SHAPED; Price IS FLAT FROM 10 TO 20
+
+#EXPERIMENT 8: THE SPIKE AT ZERO IN THE TEST SCORES
+print(freq(rct["Score"], 0, 10))                                  #1,159 IN 0 TO &lt; 10, THEN A HUMP THAT PEAKS AT 80 TO &lt; 90 (829)
+print(freq(rct["Score"], 0, 50))                                  #1,560, 3,224 AND 57: THE TWO GROUPS HAVE MERGED
+print(freq(rct["Score"], 0, 5).head(2))                           #1,159 AND 0: EVERY ONE OF THEM IS EXACTLY ZERO
+print(int((rct["Score"] == 0).sum()), round(float((rct["Score"] == 0).mean()), 3))       #1,159 STUDENTS, 23.9%
+plt.hist(rct["Score"], bins=np.arange(0, 111, 10), edgecolor="white"); plt.xlabel("test score"); plt.show()
+
+###########################################################################
+##STEP 4 (PART 4): TWO VARIABLES AT ONCE.                                ##
+###########################################################################
+
+#EXPERIMENT 9: A SCATTER DIAGRAM AND A LINE CHART
+sales.plot.scatter(x="AdSpend", y="Sales"); plt.show()            #POSITIVE, ROUGHLY LINEAR
+sales.plot.scatter(x="Sales", y="Price"); plt.show()              #NO VISIBLE RELATIONSHIP
+sales["Sales"].plot(xlabel="day of the year", ylabel="daily sales"); plt.show()          #EACH DAY: A JAGGED BAND
+weekly = sales["Sales"].groupby(np.arange(len(sales)) // 7).mean()
+print(round(weekly.min()), round(weekly.max()))                   #WEEKLY MEANS RUN FROM 44,457 TO 60,657
+monthly = sales.groupby("Month")["Sales"].mean().reindex(MONTHS)
+print(monthly.round())                                            #MONTHLY MEANS: LOWEST 49,432 (JULY), HIGHEST 53,512 (DECEMBER)
+monthly.plot(marker="o", ylabel="mean daily sales"); plt.show()
+
+#EXPERIMENT 10: A CROSS-TABULATION
+survey = pd.DataFrame([[16, 33, 30, 6, 4], [22, 28, 40, 26, 5], [9, 12, 21, 46, 9], [3, 5, 15, 13, 6]],
+                      index=["&lt;30", "30 to &lt;50", "50 to &lt;70", "&gt;=70"], columns=["None", "1-2", "3-4", "5-6", "&gt;6"])
+n = survey.to_numpy().sum()
+print(survey.assign(Total=survey.sum(axis=1)), survey.sum().tolist(), n)                 #THE COUNTS WITH THEIR TOTALS: 349 PEOPLE
+print(round(100 * survey.loc["&gt;=70", "None"] / n, 2))             #(a) NO COLLEGE AND AT LEAST $70,000: 0.86% OF EVERYONE
+print(round(100 * survey.loc["&gt;=70", ["5-6", "&gt;6"]].sum() / n, 2))                       #(b) AT LEAST $70,000 AND MORE THAN FOUR YEARS: 5.44%
+print(round(100 * survey.loc[["50 to &lt;70", "&gt;=70"], ["5-6", "&gt;6"]].to_numpy().sum() / n, 2))   #(c) 21.20%
+print((100 * survey / survey.sum()).round(1))                     #PERCENT OF EACH COLUMN: 6.0% OF THOSE WITH NO COLLEGE EARN &gt;= $70,000
+print((100 * survey.div(survey.sum(axis=1), axis=0)).round(1))    #PERCENT OF EACH ROW: 7.1% OF THOSE EARNING &gt;= $70,000 HAVE NO COLLEGE
+survey.T.plot.bar(xlabel="years of college"); plt.show()
+print(pd.crosstab(sales["Day"], sales["Promo"]).reindex(DAYS))    #FROM THE DATA: 8 PROMOTIONS ON FRIDAYS, 7 ON TUESDAYS, 4 OR 5 ELSEWHERE
+
+###########################################################################
+##STEP 5 (PART 5): THE SAME DATA, TWO MESSAGES.                          ##
+###########################################################################
+
+#EXPERIMENT 11: WHERE THE AXIS STARTS
+print(round(monthly.max() / monthly.min(), 3))                    #DECEMBER IS 1.083 TIMES JULY: 8.3% HIGHER
+
+def lie(a):
+    h = monthly - a
+    return round(float(h.max() / h.min()), 2), round(float((h.max() / h.min() - 1) / (monthly.max() / monthly.min() - 1)), 1)
+
+print([lie(a) for a in (0, 40000, 48000)])                        #DRAWN 1.08, 1.43 AND 3.85 TIMES AS TALL; LIE FACTORS 1.0, 5.2 AND 34.5
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+monthly.plot.bar(ax=axes[0], title="Axis from zero")
+monthly.plot.bar(ax=axes[1], title="Axis from 48,000"); axes[1].set_ylim(48000, 54000)
+plt.show()
+
+#EXPERIMENT 12: TWELVE SLICES
+share = sales.groupby("Month")["Sales"].sum().reindex(MONTHS) / sales["Sales"].sum()
+print((100 * share).round(1))                                     #FROM 7.5% (FEBRUARY) TO 8.9% (DECEMBER): TOO CLOSE TO RANK BY EYE
+share.plot.pie(ylabel=""); plt.show()
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions, charts and a PivotTable; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Open <code>SALES.csv</code>. The columns are Date (A), Day (B), Month (C), Promo (D), Sales (E), Price (F), AdSpend (G) and Impressions (H), with headings in row 1 and the 365 days in rows 2 to 366.</p>
+    <h4>A. What kind of data (Part 1)</h4>
+    <ol>
+      <li>Rows and columns: <code>=COUNTA(A2:A366)</code> gives 365 observations; the headings in row 1 give 8 variables.</li>
+      <li>Distinct values of a column, in a current version of Excel: <code>=COUNTA(UNIQUE(B2:B366))</code> gives 7 for Day and <code>=COUNTA(UNIQUE(E2:E366))</code> gives 362 for Sales.</li>
+      <li>The average of a 0-or-1 column is a proportion: <code>=AVERAGE(D2:D366)</code> gives 0.0986 and <code>=SUM(D2:D366)</code> gives 36.</li>
+    </ol>
+    <h4>B. A frequency distribution for discrete data (experiment 3)</h4>
+    <ol>
+      <li>Type the 50 tablet counts into one column of a new sheet, say A2:A51, and the values 0 to 5 into C2:C7.</li>
+      <li>Frequency in D2: <code>=COUNTIF($A$2:$A$51,C2)</code>, filled down: 5, 8, 14, 13, 6, 4.</li>
+      <li>Relative frequency in E2: <code>=D2/SUM($D$2:$D$7)</code>. Cumulative frequency in F2: <code>=SUM($D$2:D2)</code>. Fill both down.</li>
+      <li>Select C1:D7 and insert a clustered column chart.</li>
+    </ol>
+    <h4>C. Classes for continuous data (experiments 4 and 5)</h4>
+    <ol>
+      <li>Number of classes: <code>=ROUNDUP(1+3.3*LOG10(COUNT(E2:E366)),0)</code> gives 10 for Sales. Width before rounding: <code>=(MAX(E2:E366)-MIN(E2:E366))/10</code> gives 3,932.1; use 4,000.</li>
+      <li>Type the lower limits 32000, 36000, up to 72000 in a column, say K2:K12.</li>
+      <li>Frequency of the first class, in L2: <code>=COUNTIFS($E$2:$E$366,"&gt;="&amp;K2,$E$2:$E$366,"&lt;"&amp;K2+4000)</code>, filled down: 5, 23, 34, 71, 73, 69, 51, 25, 11, 1, 2. This includes the lower limit and excludes the upper limit, as the page does. Excel's FREQUENCY function and its Histogram chart include the upper limit instead, so a value that sits exactly on a limit can land in the neighbouring class.</li>
+      <li>For a histogram, select K1:L12, insert a clustered column chart, and set the gap width of the series to 0%. Excel prints each lower limit under the middle of its column, not at its left edge.</li>
+    </ol>
+    <h4>D. Scatter diagram and line chart (experiment 9)</h4>
+    <ol>
+      <li>Excel puts the left-hand column of a selection on the horizontal axis, and Sales (E) is to the left of AdSpend (G). To put AdSpend on the horizontal axis, as the page does, copy the Sales column into column I. Then select columns G and I (hold Ctrl to select the second) and insert a Scatter chart.</li>
+      <li>Select the Sales column and insert a Line chart for the daily series.</li>
+      <li>Monthly means: <code>=AVERAGEIF($C$2:$C$366,"July",$E$2:$E$366)</code> gives 49,432 and the same with "December" gives 53,512.</li>
+    </ol>
+    <h4>E. A cross-tabulation with a PivotTable (experiment 10)</h4>
+    <ol>
+      <li>Click any cell of the data, then Insert, PivotTable. Drag Day to Rows, Promo to Columns and Date to Values (it will count). The table is the day-by-promotion counts: 8 promotions on Fridays and 7 on Tuesdays.</li>
+      <li>To show percentages, right-click a value, Show Values As, and choose % of Grand Total, % of Row Total or % of Column Total.</li>
+      <li>The survey table of experiment 10 is typed in as it stands; the three proportions are <code>=3/349</code>, <code>=(13+6)/349</code> and <code>=(46+9+13+6)/349</code>.</li>
+    </ol>
+    <h4>F. The same data, two messages (experiment 11)</h4>
+    <ol>
+      <li>Make the twelve monthly means with AVERAGEIF as in section D and insert a column chart.</li>
+      <li>Right-click the vertical axis, Format Axis, and set the Minimum to 48000. December's column is now drawn 3.85 times as tall as July's. Set the Minimum to 0 for the honest chart: December's column is then 1.08 times as tall. Excel does not start this axis at zero by itself; for these means it chose 47,000.</li>
+      <li>Lie factor, with the two means in cells: <code>=((dec-48000)/(jul-48000)-1)/(dec/jul-1)</code> gives 34.5.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 1 core: frequency distributions, the rule for the number of classes, cross-tabulations, simulated shapes and the arithmetic of a distorted chart (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+function normals(u){return()=>{const u1=1-u(),u2=u();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);};}
+/* the rule for the number of classes: k = 1 + 3.3 log10(n), rounded up */
+function sturges(n){return 1+3.3*Math.log10(n);}
+/* round a class width up to a convenient number: 3.79 becomes 4, 3,932 becomes 4,000 */
+function niceUp(v){const m=Math.pow(10,Math.floor(Math.log10(v)));for(const c of [1,1.5,2,2.5,3,4,5,6,8,10]){if(c*m>=v*(1-1e-9))return +(c*m).toPrecision(12);}return 10*m;}
+function classRule(x,k){let lo=Infinity,hi=-Infinity;for(const v of x){if(v<lo)lo=v;if(v>hi)hi=v;}const w=niceUp((hi-lo)/k);return{width:w,start:+(Math.floor(lo/w+1e-9)*w).toPrecision(12),lo,hi};}
+/* a frequency distribution with equal-width classes. A class includes its lower limit and excludes its upper limit */
+function freqTable(x,start,width){let hi=-Infinity;for(const v of x)if(v>hi)hi=v;const m=Math.min(400,Math.max(1,Math.floor((hi-start)/width+1e-9)+1));const f=new Array(m).fill(0);let below=0;
+  for(const v of x){const j=Math.floor((v-start)/width+1e-9);if(j<0)below++;else if(j<m)f[j]++;}
+  const n=x.length;let c=0;return{n,below,rows:f.map((fi,j)=>{c+=fi;return{lo:+(start+j*width).toPrecision(12),hi:+(start+(j+1)*width).toPrecision(12),f:fi,cum:c,rel:fi/n,cumrel:c/n};})};}
+function crosstab(rc,cc,nr,nc){const t=[];for(let i=0;i<nr;i++)t.push(new Array(nc).fill(0));for(let i=0;i<rc.length;i++)t[rc[i]][cc[i]]++;return t;}
+/* n values with a chosen shape, for the gallery of Part 3 */
+function simShape(kind,n,seed){const u=mulberry32(seed),z=normals(u),x=[];
+  for(let i=0;i<n;i++){let v;
+    if(kind==='right')v=20+14*(-Math.log(1-u()));
+    else if(kind==='left')v=100-14*(-Math.log(1-u()));
+    else if(kind==='bimodal')v=(u()<0.5?35:68)+7*z();
+    else if(kind==='uniform')v=20+60*u();
+    else v=55+10*z();
+    x.push(Math.round(v*10)/10);}
+  return x;}
+/* a column chart whose vertical axis starts at a instead of at zero */
+function lieStats(vals,a){const mx=Math.max(...vals),mn=Math.min(...vals);const hmax=mx-a,hmin=mn-a;return{max:mx,min:mn,dataRatio:mx/mn,dataPct:(mx-mn)/mn,drawnRatio:hmax/hmin,drawnPct:(hmax-hmin)/hmin,lie:((hmax-hmin)/hmin)/((mx-mn)/mn)};}
+const DATA={"sales":{"Sales":[56199,58000,44754,50303,50835,45594,48085,55418,49774,50692,57991,62964,43140,43776,53455,55951,51558,56520,66536,46137,48995,52163,60140,43982,44255,42349,51890,46204,40913,59333,57394,46307,39193,37955,45807,46916,42475,55474,49457,58915,72162,45969,43592,45913,55495,49798,52641,47164,51691,46994,56839,49173,53583,54514,59516,47356,44091,48958,37199,53505,49019,56130,52165,44097,54723,39953,47201,52665,53658,59622,36843,58638,60137,42993,38865,48236,40763,52358,52533,64193,58449,44388,44448,55941,47755,44692,44887,50003,58263,53925,47054,45888,51992,50100,70135,63451,48257,67715,52555,54057,55264,48192,39045,35397,62126,57235,51545,47998,53419,59757,48377,49854,54696,50500,54860,58175,54910,53290,49919,48503,47428,50807,45886,49514,59344,57276,51620,56088,44718,50598,53978,42114,59270,51084,37303,45815,44705,60325,55857,53521,45282,53263,53692,50057,41696,36559,45193,56842,57519,46377,45141,46869,52434,60222,56815,48308,36654,41954,47718,42443,64078,51876,46378,55397,51062,56712,53163,44917,45741,56841,58044,47923,50320,52352,46033,54458,44723,44715,64129,56000,39921,36722,55509,59090,36552,60557,51691,46937,46354,49978,59601,52475,44307,40405,52958,43372,44875,63370,50581,61542,42342,40688,59559,44776,47435,56247,51397,50510,35677,61679,36127,49079,57048,72038,56890,49255,47812,64413,56190,43824,42308,54149,52486,58587,62834,60968,62766,43704,44318,44186,50045,42775,39558,55503,51608,41659,32841,50985,43697,43304,48106,53029,56901,54758,44415,60061,53563,39379,43756,47163,47315,46671,55847,47039,48897,35508,49094,44839,47128,44733,44443,54186,60790,50032,60029,50250,55730,59728,52336,55519,53511,52241,50401,55620,57890,41926,49304,62389,42488,50004,49844,34795,57954,54266,57938,54475,59608,44625,59974,42308,57933,58030,48048,55296,55938,38937,42746,50100,39922,47501,36052,45367,39784,44479,55267,65923,48856,61148,51720,54189,50318,39984,47956,48553,51818,50969,52128,45101,64237,54234,53501,37412,43241,50255,58056,60404,55209,45463,43188,55666,48975,38903,50371,57350,51159,62751,45978,53519,52470,49671,64974,46183,43435,40010,49648,64857,44842,41757,54451,56417,47727,61395,57935,51216,48128,48816,54680,58255,49297,62418,56214,60066,52623,67318,60657],"Price":[10.66,10.16,12.77,11.68,16.1,17.66,13.2,16.76,18.86,15.52,13.18,10.53,14.35,10.74,18.65,12.31,19.25,19.67,14.52,15.69,18.1,17.78,18.32,16.0,17.77,11.95,17.89,14.67,13.5,19.08,13.46,14.8,11.36,13.39,19.17,14.52,19.03,14.22,10.11,17.07,12.77,17.01,12.82,12.57,12.0,16.99,19.64,19.21,14.12,11.59,18.23,19.22,12.35,16.1,10.63,13.06,18.44,15.05,13.69,16.42,16.46,20.0,18.03,16.39,11.34,12.78,10.74,18.05,10.56,14.31,11.87,14.35,11.03,19.94,10.18,19.42,12.66,12.03,10.46,17.78,11.88,10.63,18.51,16.87,16.85,10.27,16.23,15.13,11.91,18.92,17.09,13.28,16.92,18.32,16.86,17.57,19.56,10.13,12.44,10.39,17.32,11.54,18.65,11.4,10.29,15.77,12.84,17.26,19.52,12.3,17.44,10.97,13.0,15.52,15.4,15.92,19.79,19.81,15.0,16.32,19.64,15.56,19.02,13.28,18.11,16.17,12.72,11.86,11.41,19.72,17.21,13.56,13.07,16.4,13.66,18.43,17.69,16.75,10.58,13.75,16.66,10.18,17.58,10.09,15.38,13.05,15.18,14.37,11.05,19.64,10.24,15.42,12.31,14.76,11.33,14.82,15.52,17.75,15.28,19.65,17.26,17.83,19.92,13.22,12.29,19.87,11.81,16.25,11.53,15.27,10.96,13.87,15.76,16.95,12.63,16.47,11.82,18.47,13.35,15.47,17.32,19.23,12.29,17.79,10.06,16.88,18.63,18.24,10.95,13.6,18.03,10.16,10.2,18.18,16.5,18.39,17.48,19.22,14.65,11.26,17.66,12.15,17.24,19.37,16.16,12.86,13.9,16.73,12.73,10.87,19.86,18.79,10.79,12.4,11.15,16.95,14.55,19.94,15.81,18.02,18.09,12.22,13.14,13.44,18.93,15.66,10.28,15.48,19.02,10.69,15.27,10.3,19.01,10.41,14.03,17.24,12.36,12.23,15.33,18.69,13.69,17.3,16.62,18.58,11.6,12.2,16.4,12.42,11.51,15.79,12.37,13.41,17.6,10.53,18.16,13.66,19.88,14.62,13.63,17.95,16.75,12.2,14.38,16.74,13.94,16.2,10.59,18.64,15.52,12.87,12.83,14.34,14.01,10.64,18.22,11.41,10.46,11.91,17.2,17.76,16.22,12.29,18.35,16.09,11.48,10.05,10.83,16.55,10.75,10.62,17.03,12.55,11.86,16.59,17.57,11.68,15.29,15.46,11.72,10.79,12.31,18.41,11.95,17.16,13.91,14.24,13.87,18.1,15.63,18.32,18.35,16.86,16.63,19.27,17.81,12.66,10.62,15.19,12.42,12.07,12.67,15.64,14.45,13.25,16.4,13.65,16.38,18.04,18.86,13.4,18.3,15.92,13.01,11.98,10.36,10.55,19.48,10.92,10.05,15.14,15.63,14.38,10.96,10.42,17.72,12.59,16.92,16.92,13.8,19.39,16.14,14.88,13.39,19.75,15.23,11.57,18.66,17.39,10.51,19.72,10.37,11.26,17.08,17.17,12.07],"AdSpend":[1785.85,2549.9,2089.87,2443.31,1931.54,2149.91,2273.17,2100.67,2074.9,1907.92,2231.48,2083.77,1806.33,1963.04,2009.35,2053.65,1891.17,2095.76,2478.67,1788.51,1786.71,2524.28,2045.31,1911.98,1788.02,1832.87,2061.92,1905.45,1484.26,1950.47,2461.33,2020.82,1503.94,1814.34,2002.01,1694.84,1810.82,2260.46,1830.73,2225.72,2868.06,1701.38,1855.81,1886.45,2364.09,1980.43,2147.61,1647.05,2033.87,2186.19,2131.7,1933.86,1828.67,2088.84,2493.44,1910.38,1837.38,2289.24,1388.57,2472.39,1828.88,2095.87,2167.16,2049.11,2329.91,1731.61,2056.15,2309.92,2169.02,2609.47,1283.19,2030.91,2081.42,2107.76,1927.59,2028.45,1701.41,1881.48,2069.54,2332.74,2219.38,1887.71,1592.49,1824.47,1939.48,1723.04,1383.22,2008.15,2225.96,2159.74,1842.02,2070.66,1995.16,2177.42,3010.43,2664.91,1755.99,2414.17,1762.42,1841.79,1956.69,1896.43,1994.72,1603.45,2452.27,2390.8,1783.14,1839.26,2369.58,2501.66,1991.65,1927.6,2077.34,1887.37,2020.88,2158.96,2079.61,2042.94,2460.18,2266.47,1820.59,2090.18,2087.05,1866.66,2092.81,2300.9,1813.94,2098.73,1540.02,2034.05,1632.42,1554.49,2384.05,1715.07,1675.84,1989.95,1699.54,2374.68,2181.8,2194.69,1777.64,2395.93,2161.26,1701.41,1903.84,1636.43,1537.11,1893.22,2305.64,2010.31,1667.79,2050.92,1882.03,2108.8,2385.44,1886.64,1719.33,1827.34,1821.14,1965.82,2336.88,2101.14,2068.97,2140.17,2240.8,1924.41,2115.53,1679.65,1952.55,2144.85,2475.66,2185.8,1873.6,2133.25,2026.5,2146.26,1819.88,1789.29,2141.16,2202.16,1829.78,1735.9,1925.27,2110.13,1617.48,2156.95,2124.39,2027.62,1993.13,1916.27,2497.09,2153.17,1652.13,1520.96,2158.65,1650.91,1802.36,2029.55,1905.55,2380.44,1616.88,1541.44,2180.24,1852.18,1690.27,2471.83,1912.82,1908.34,1714.79,2338.91,1683.29,1959.13,2100.39,2707.46,2120.54,1981.57,2014.03,2095.76,2198.88,1804.85,1643.42,2235.69,2331.96,2212.09,2598.39,2119.33,2448.78,2200.07,2164.35,2088.53,1844.7,1883.89,1944.41,2382.24,2077.49,1878.22,1588.18,1892.91,1756.5,1897.84,1905.07,2066.71,2152.85,2268.36,1806.07,2131.06,1819.26,1667.2,1951.59,1942.66,2060.98,2249.57,2735.01,1649.09,1908.03,1681.7,1967.68,2233.8,1917.8,2118.39,1950.03,2395.96,2513.04,1731.9,2569.48,1699.08,2167.95,2280.76,2439.35,2288.42,2163.62,2072.66,2191.81,2208.23,2330.06,1670.02,2463.25,2400.81,1859.55,2108.65,1773.08,1474.95,2312.79,2265.25,2492.42,2069.79,2282.47,1913.05,2103.44,1736.67,2104.9,2226.0,1695.61,2071.96,2754.37,1599.19,1693.25,1736.18,1469.54,1839.87,1757.1,2076.58,1806.68,1904.59,1974.62,2850.51,1553.3,2099.92,1927.25,2063.23,2104.0,1856.79,1784.12,2326.46,2252.12,2108.56,1926.46,1885.5,2589.54,2432.61,2050.96,1428.11,1644.91,2221.98,2001.63,2323.82,2126.08,2180.64,2001.61,2241.68,1874.14,1622.69,2280.21,2287.0,2164.57,2612.07,1766.79,1838.74,2149.36,2404.4,2453.22,2142.19,1850.65,2057.85,2388.56,2920.5,1796.39,1701.27,2269.0,2170.13,1827.83,1776.58,1968.44,1871.53,2022.33,1837.74,2184.66,2326.18,2157.43,2171.68,2141.72,2357.77,2241.21,2687.57,2228.64],"Impressions":[4200,5891,7133,6028,4863,6231,6043,4067,4433,6670,4153,5400,3872,5849,5743,7622,4628,5048,7025,4574,2714,6616,5602,6376,5808,4459,4340,7301,2876,7142,7190,5213,4955,5353,3527,4698,5900,5538,5525,4689,8320,4854,6523,5590,5645,5808,5561,6235,5198,6249,7907,5625,4166,4719,5143,3705,5295,4957,5113,7495,5082,4012,5254,4040,6237,3676,5724,7836,5550,6818,5574,4377,5714,4149,4327,4401,5005,5580,5371,4691,4084,6737,5245,5838,5450,6071,5189,7155,4121,4142,5146,5071,4285,7165,6722,6478,3706,6479,4093,3766,5486,5152,4654,3261,4244,4439,5146,6004,6462,7475,4118,5670,5129,4596,3621,4517,5564,3902,3351,7636,3477,4662,3376,6991,4712,3906,5054,4042,7753,4112,5140,3942,3227,5741,5210,6053,5088,5062,7036,5579,6852,4347,5509,5052,4947,4919,6128,3410,5900,5998,4681,5130,5765,4116,3922,5797,5765,3807,3920,4706,7110,5832,4686,3997,5139,2558,5418,4868,4737,5998,5511,4631,3638,4367,4966,5271,6997,4475,3615,2475,4468,5909,5817,5981,5924,4371,6084,3107,4054,6086,8542,4444,4980,2938,5119,4868,5077,5104,5664,7403,6943,4488,4497,4755,4570,7057,3821,5407,4035,5571,5670,5446,3525,5369,4414,5485,6085,6250,6084,7080,5049,2388,7828,4997,8108,6361,4893,5315,3532,5297,4453,4528,3782,4354,6480,5877,3694,5641,6790,4849,5703,5501,4972,4172,5216,4888,6175,6154,5267,4684,5700,5556,7254,4791,5342,4687,4765,4739,5487,4243,6277,6215,8230,5382,7753,6042,6093,7184,5376,6049,3207,5449,5732,5360,7733,6591,3837,4263,5716,6345,3807,3837,5027,6125,5483,5023,3798,5429,4115,5610,2950,4640,8037,3676,7304,5907,4777,4337,4462,5575,5384,5408,5455,4160,5148,6491,2955,4969,5486,4924,6622,3382,4394,2785,6871,4640,6029,4210,5751,4563,3400,4669,5242,4123,6002,4797,5307,5229,4776,3786,5742,5091,4059,4061,3628,7928,4408,4148,4303,5257,7153,5000,4977,6990,8404,5897,4165,5729,3688,5006,6538,5326,4867,4571,4623,5466,3372,4963,7394,5971,5581,7975,3515,5214,4999],"Promo":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0],"Day":[0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0],"Month":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11]},"scores":[1159,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,4,2,1,3,1,0,1,6,4,1,6,3,7,18,12,0,24,11,23,3,30,8,17,34,37,14,27,36,54,12,50,17,77,43,44,30,89,37,51,26,138,27,64,37,109,32,57,71,136,58,81,55,126,72,67,21,151,66,83,49,177,27,77,58,149,38,47,87,132,37,66,45,95,42,31,16,86,27,18,5,57],"depts":["ACCT","APHY","ARTH","BIOL","BOAT","BUSN","COMM","CRIM","ENGL","HLHS","MATH","NRSG","PSYC","SCIN","SDEV","SOCI"],"deptTab":[[55,133],[347,173],[101,44],[73,16],[56,51],[173,168],[294,255],[26,49],[549,473],[140,149],[386,254],[37,61],[170,265],[0,28],[43,12],[260,0]]};
+const S=DATA.sales;const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SCORES=[];DATA.scores.forEach((c,v)=>{for(let i=0;i<c;i++)SCORES.push(v);});
+const TABLETS=[4,2,3,2,5,2,3,0,1,1,5,1,3,3,2,0,3,4,1,2,3,2,2,3,2,0,3,2,4,4,2,2,3,0,1,3,2,4,0,3,3,1,1,5,4,2,2,3,1,5];
+const MARGINS=[9.01,15.34,20.03,22.73,13.18,13.29,8.84,7.52,3.52,9.03,10.37,13.47,17.10,14.62,12.85,23.03,8.67,18.34,4.21,5.71,0.30,20.33,6.62,13.93,16.14,3.48,11.55,5.75,2.53,15.76];
+const SURVEY={rows:['< $30,000','$30,000 to < $50,000','$50,000 to < $70,000','≥ $70,000'],cols:['None','1–2','3–4','5–6','> 6'],t:[[16,33,30,6,4],[22,28,40,26,5],[9,12,21,46,9],[3,5,15,13,6]]};
+function monthStat(v,how){const s=new Array(12).fill(0),c=new Array(12).fill(0);if(S.Month)S.Month.forEach((m,i)=>{s[m]+=S[v][i];c[m]++;});return how==='sum'?s:s.map((t,i)=>t/c[i]);}
+if(typeof module!=='undefined')module.exports={mulberry32,sturges,niceUp,classRule,freqTable,crosstab,simShape,lieStats,monthStat,DATA,S,SCORES,TABLETS,MARGINS,SURVEY,DAYS,MONTHS};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const pct=(x,d)=>Number.isFinite(x)?(100*x).toFixed(d==null?1:d)+'%':'–';
+const val=id=>{const s=$(id).value.trim();if(s==='')return NaN;return parseFloat(s);};
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+const SERIES=['fit','mean','constc','truth','dots'];const SERIES_VAR=['--fit','--mean','--const','--truth','--dots'];
+
+/* ============================================================ Part 1: what kind of data is each column? */
+const VARS=[
+  {v:'Day',show:'Monday, Tuesday, Wednesday, …',kind:'qual',dc:['na'],scale:['nominal','ordinal']},
+  {v:'Month',show:'January, January, January, …',kind:'qual',dc:['na'],scale:['nominal','ordinal']},
+  {v:'Promo',show:'0, 0, 0, 0, 0, 1, …',kind:'qual',dc:['na'],scale:['nominal']},
+  {v:'Sales',show:'56,199 · 58,000 · 44,754 · …',kind:'quant',dc:['discrete','continuous'],scale:['ratio']},
+  {v:'Price',show:'10.66 · 10.16 · 12.77 · …',kind:'quant',dc:['continuous'],scale:['ratio']},
+  {v:'AdSpend',show:'1,785.85 · 2,549.90 · 2,089.87 · …',kind:'quant',dc:['continuous'],scale:['ratio']},
+  {v:'Impressions',show:'4,200 · 5,891 · 7,133 · …',kind:'quant',dc:['discrete'],scale:['ratio']}];
+const Y={codes:false};
+function yBuild(){const sel=(id,opts)=>`<select id="${id}" aria-label="${id}"><option value="">choose</option>${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+  $('y-table').innerHTML='<thead><tr><th>Column</th><th>First values</th><th>Qualitative or quantitative?</th><th>Discrete or continuous?</th><th>Scale</th></tr></thead><tbody>'+
+    VARS.map((r,i)=>`<tr><td><strong>${r.v}</strong></td><td>${r.show}</td><td>${sel('y-k-'+i,[['qual','Qualitative'],['quant','Quantitative']])}</td><td>${sel('y-d-'+i,[['na','Does not apply'],['discrete','Discrete'],['continuous','Continuous']])}</td><td>${sel('y-s-'+i,[['nominal','Nominal'],['ordinal','Ordinal'],['interval','Interval'],['ratio','Ratio']])}</td></tr>`).join('')+'</tbody>';
+  $('y-table').addEventListener('change',()=>{$('y-table').querySelectorAll('select').forEach(s=>s.classList.remove('ok','bad'));$('y-status').textContent='Choose an answer in every cell, then press Check my answers.';});}
+function yCheck(){let right=0,done=0;VARS.forEach((r,i)=>{[['k',[r.kind]],['d',r.dc],['s',r.scale]].forEach(([c,key])=>{const el=$('y-'+c+'-'+i);el.classList.remove('ok','bad');if(!el.value)return;done++;if(key.includes(el.value)){right++;el.classList.add('ok');}else el.classList.add('bad');});});
+  $('ys-score').textContent=`${right} of 21`;$('y-status').textContent=done<21?`${right} right of the ${done} answered. ${21-done} cells are still blank.`:right===21?'All 21 are right.':`${right} of 21 are right. The cells marked in red need another look.`;}
+function yCodes(){const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;const rows=[['Day','coded 1 for Monday to 7 for Sunday',fix(mean(S.Day)+1,2)],['Month','coded 1 for January to 12 for December',fix(mean(S.Month)+1,2)],['Promo','0 or 1, as in the file',fix(mean(S.Promo),4)],
+    ['Sales','as in the file',num(mean(S.Sales),1)],['Price','as in the file',fix(mean(S.Price),2)],['AdSpend','as in the file',num(mean(S.AdSpend),2)],['Impressions','as in the file',num(mean(S.Impressions),1)]];
+  $('y-codes').innerHTML=Y.codes?'<thead><tr><th>Column</th><th>Treated as a number</th><th>Its average over the 365 days</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody>':'';
+  $('y-codeswrap').hidden=!Y.codes;}
+function yApply(s){$('y-table').querySelectorAll('select').forEach(el=>{el.value='';el.classList.remove('ok','bad');});
+  if(s.fill)VARS.forEach((r,i)=>{$('y-k-'+i).value=r.kind;$('y-d-'+i).value=r.dc[0];$('y-s-'+i).value=r.scale[0];});
+  Y.codes=!!s.codes;$('y-codesbox').checked=Y.codes;yCodes();$('ys-score').textContent='–';$('y-status').textContent='Choose an answer in every cell, then press Check my answers.';if(s.fill)yCheck();}
+yBuild();yCodes();
+$('y-check').addEventListener('click',yCheck);$('y-codesbox').addEventListener('change',()=>{Y.codes=$('y-codesbox').checked;yCodes();});
+$('y-reset').addEventListener('click',()=>yApply({}));
+
+/* ============================================================ Parts 2 and 3: from raw data to a frequency distribution, and its shape */
+const H_DATA={
+  tablets:{name:'Tablets sold per day, 50 days',x:()=>TABLETS,xlabel:'tablets sold in a day',dec:0,discrete:true},
+  margins:{name:'Net profit margins of 30 large companies',x:()=>MARGINS,xlabel:'net profit margin (%)',dec:2},
+  Sales:{name:'Daily sales, 365 days',x:()=>S.Sales,xlabel:'daily sales',dec:0},
+  Price:{name:'Price, 365 days',x:()=>S.Price,xlabel:'price (dollars)',dec:2},
+  AdSpend:{name:'Advertising spend, 365 days',x:()=>S.AdSpend,xlabel:'advertising spend (dollars a day)',dec:2},
+  Impressions:{name:'Impressions, 365 days',x:()=>S.Impressions,xlabel:'impressions in a day',dec:0},
+  scores:{name:'Test scores, 4,841 students in the experiment',x:()=>SCORES,xlabel:'test score',dec:0},
+  bell:{sim:true,name:'Simulated: symmetric and bell-shaped'},right:{sim:true,name:'Simulated: positively skewed'},left:{sim:true,name:'Simulated: negatively skewed'},bimodal:{sim:true,name:'Simulated: bimodal'},uniform:{sim:true,name:'Simulated: flat'}};
+const H={data:'Sales',k:10,start:32000,width:4000,view:'freq',seed:123,lock:false};
+function hX(){const d=H_DATA[H.data];return d.sim?simShape(H.data,400,H.seed):d.x();}
+function hRule(){const x=hX();const r=classRule(x,H.k);H.start=r.start;H.width=r.width;$('h-start').value=H.start;$('h-width').value=H.width;}
+function hLim(v,dec){return dec>0&&!Number.isInteger(v)?num(v,dec):num(v,Number.isInteger(v)?0:dec);}
+function hDraw(){const d=H_DATA[H.data],x=hX(),n=x.length;$('h-k-v').textContent=H.k;$('h-simwrap').hidden=!d.sim;
+  if(!(H.width>0)||!Number.isFinite(H.start)){$('h-status').textContent='Check the inputs: the class width has to be a positive number.';return;}
+  const ft=freqTable(x,H.start,H.width),rows=ft.rows,m=rows.length;const single=d.discrete&&H.width===1&&Number.isInteger(H.start);
+  const yv=r=>H.view==='freq'?r.f:H.view==='rel'?r.rel:r.cumrel;const ymax=H.view==='cum'?1.04:1.12*Math.max(...rows.map(yv));
+  const xlab=d.sim?'value':d.xlabel;const lims=[...rows.map(r=>r.lo),rows[m-1].hi];const ticks=single?[]:m<=8?lims:m<=24?lims.filter((_,i)=>i%2===0):undefined;
+  const F=frame($('h-plot'),{xmin:H.start,xmax:rows[m-1].hi,ymin:0,ymax:ymax||1,xlabel:xlab,ylabel:H.view==='freq'?'frequency':H.view==='rel'?'relative frequency':'cumulative relative frequency',left:54,right:30,xticks:ticks});const ctx=F.ctx;
+  if(single){ctx.fillStyle=F.th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';rows.forEach(r=>ctx.fillText(String(r.lo),F.X(r.lo+0.5),F.T+F.ph+4));}
+  F.clip();rows.forEach(r=>{const g=single?0.16*(F.X(r.hi)-F.X(r.lo)):0.5;const y=yv(r);ctx.fillStyle=F.th.bar;ctx.fillRect(F.X(r.lo)+g,F.Y(y),F.X(r.hi)-F.X(r.lo)-2*g,F.Y(0)-F.Y(y));ctx.strokeStyle=F.th.fit;ctx.lineWidth=1;ctx.strokeRect(F.X(r.lo)+g,F.Y(y),F.X(r.hi)-F.X(r.lo)-2*g,F.Y(0)-F.Y(y));});F.unclip();
+  const lab=r=>single?String(r.lo):`${hLim(r.lo,d.dec)} to < ${hLim(r.hi,d.dec)}`;
+  $('h-table').innerHTML='<thead><tr><th>Class</th><th>Frequency</th><th>Cumulative frequency</th><th>Relative frequency</th><th>Cumulative relative frequency</th></tr></thead><tbody>'+
+    rows.map(r=>`<tr><td>${lab(r)}</td><td>${fmtN(r.f)}</td><td>${fmtN(r.cum)}</td><td>${fix(r.rel,3)}</td><td>${fix(r.cumrel,3)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td>${fmtN(n-ft.below)}</td><td></td><td>${fix((n-ft.below)/n,3)}</td><td></td></tr></tbody>`;
+  let lo=Infinity,hi=-Infinity;for(const v of x){if(v<lo)lo=v;if(v>hi)hi=v;}const st=sturges(n),kr=Math.ceil(st-1e-9);const modal=rows.reduce((a,r)=>r.f>a.f?r:a,rows[0]);
+  $('hs-n').textContent=fmtN(n);$('hs-lo').textContent=num(lo,d.dec||1);$('hs-hi').textContent=num(hi,d.dec||1);$('hs-range').textContent=num(hi-lo,d.dec||1);
+  $('hs-rule').textContent=single?'not needed: each value is its own class':`${fix(st,2)}, rounded up to ${kr}`;$('hs-w').textContent=single?'–':`${num((hi-lo)/kr,3)}, rounded up to ${num(niceUp((hi-lo)/kr),3)}`;$('hs-m').textContent=`${m} of width ${num(H.width,3)}`;$('hs-modal').textContent=`${lab(modal)} (${fmtN(modal.f)})`;
+  $('h-title').textContent=d.name;
+  $('h-status').textContent=`${m} classes of width ${num(H.width,3)}, starting at ${num(H.start,3)}. The class with the most observations is ${lab(modal)}, with ${fmtN(modal.f)} of the ${fmtN(n)}.`+(ft.below?` ${ft.below} observations are below the first class and are not counted.`:'')+(d.sim?` Seed ${fmtN(H.seed)} (${H.lock?'locked':'unlocked'}).`:'');}
+function hSetData(k){H.data=k;$('h-data').value=k;const d=H_DATA[k];if(d.discrete){H.start=0;H.width=1;$('h-start').value=0;$('h-width').value=1;}else{H.k=Math.ceil(sturges(hX().length)-1e-9);$('h-k').value=H.k;hRule();}}
+function hApply(s){if(s.seed!=null){H.seed=s.seed;$('h-seed').value=s.seed;}if(s.lock!=null){H.lock=!!s.lock;$('h-lock').checked=H.lock;}if(s.data)hSetData(s.data);
+  if(s.k!=null){H.k=s.k;$('h-k').value=s.k;hRule();}if(s.start!=null){H.start=s.start;$('h-start').value=s.start;}if(s.width!=null){H.width=s.width;$('h-width').value=s.width;}
+  if(s.view){H.view=s.view;segSet($('h-view'),'view',s.view);}hDraw();}
+$('h-data').addEventListener('change',()=>{hSetData($('h-data').value);hDraw();});
+$('h-k').addEventListener('input',()=>{H.k=+$('h-k').value;hRule();hDraw();});
+$('h-start').addEventListener('input',()=>{H.start=val('h-start');hDraw();});$('h-width').addEventListener('input',()=>{H.width=val('h-width');hDraw();});
+$('h-view').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;H.view=b.dataset.view;segSet($('h-view'),'view',H.view);hDraw();});
+$('h-seed').addEventListener('change',()=>{const v=parseInt($('h-seed').value,10);if(Number.isFinite(v)){H.seed=Math.max(0,v);$('h-seed').value=H.seed;hRule();hDraw();}});
+$('h-lock').addEventListener('change',()=>{H.lock=$('h-lock').checked;});
+$('h-new').addEventListener('click',()=>{if(!H.lock){H.seed=newSeed();$('h-seed').value=H.seed;}hRule();hDraw();});
+$('h-reset').addEventListener('click',()=>hApply({data:'Sales',view:'freq',seed:123,lock:false}));
+hApply({data:'Sales',view:'freq'});onResize([$('h-plot')],hDraw);redrawAll.push(hDraw);
+
+/* ============================================================ Part 4, first panel: two numerical variables, and one variable over time */
+const NUMV=['Sales','Price','AdSpend','Impressions'];const NLAB={Sales:'daily sales',Price:'price (dollars)',AdSpend:'advertising spend (dollars a day)',Impressions:'impressions in a day'};
+const T2={mode:'scatter',x:'AdSpend',y:'Sales',promo:false,group:'day'};
+function tDraw(){const pad=a=>{let lo=Math.min(...a),hi=Math.max(...a);const p=(hi-lo)*0.06;return[lo-p,hi+p];};$('t-scatterwrap').hidden=T2.mode!=='scatter';$('t-linewrap').hidden=T2.mode!=='line';
+  if(T2.mode==='scatter'){const x=S[T2.x],y=S[T2.y],[xl,xh]=pad(x),[yl,yh]=pad(y);const F=frame($('t-plot'),{xmin:xl,xmax:xh,ymin:yl,ymax:yh,xlabel:NLAB[T2.x],ylabel:NLAB[T2.y],left:62});const ctx=F.ctx;F.clip();
+    for(let i=0;i<x.length;i++){const p=T2.promo&&S.Promo[i];ctx.fillStyle=p?F.th.mean:alpha(F.th.dots,.6);ctx.beginPath();ctx.arc(F.X(x[i]),F.Y(y[i]),p?3.8:2.5,0,2*Math.PI);ctx.fill();}F.unclip();
+    $('t-title').textContent=`Scatter diagram: ${T2.y} against ${T2.x}, 365 days`;$('t-status').textContent=`Each point is one day: its ${T2.x} across and its ${T2.y} up.`+(T2.promo?' The 36 promotion days are marked.':'');}
+  else{const v=S[T2.y];let xs=[],ys=[];
+    if(T2.group==='day'){xs=v.map((_,i)=>i+1);ys=v;}
+    else if(T2.group==='week'){for(let i=0;i<v.length;i+=7){const part=v.slice(i,i+7);xs.push(i+Math.min(7,part.length)/2+0.5);ys.push(part.reduce((a,b)=>a+b,0)/part.length);}}
+    else{const ms=monthStat(T2.y,'mean');let start=0;for(let m=0;m<12;m++){const c=S.Month.filter(q=>q===m).length;xs.push(start+c/2+0.5);ys.push(ms[m]);start+=c;}}
+    const[yl,yh]=pad(v);const mt=[];let st=1;for(let m=0;m<12;m++){mt.push(st);st+=S.Month.filter(q=>q===m).length;}
+    const F=frame($('t-plot'),{xmin:1,xmax:365,ymin:yl,ymax:yh,xlabel:'day of the year, 2018 (ticks at the first of each month)',ylabel:NLAB[T2.y],left:62,xticks:mt});const ctx=F.ctx;F.clip();
+    ctx.strokeStyle=F.th.fit;ctx.lineWidth=T2.group==='day'?1.2:2.4;ctx.beginPath();xs.forEach((xv,i)=>{i?ctx.lineTo(F.X(xv),F.Y(ys[i])):ctx.moveTo(F.X(xv),F.Y(ys[i]));});ctx.stroke();
+    if(T2.group!=='day'){ctx.fillStyle=F.th.fit;xs.forEach((xv,i)=>{ctx.beginPath();ctx.arc(F.X(xv),F.Y(ys[i]),3,0,2*Math.PI);ctx.fill();});}F.unclip();
+    const g={day:'each day',week:'the mean of each week',month:'the mean of each month'}[T2.group];$('t-title').textContent=`Line chart: ${T2.y} over the year, ${g}`;
+    $('t-status').textContent=`A line chart puts time on the horizontal axis and joins the values in order. ${ys.length} points are joined. Lowest ${num(Math.min(...ys),T2.y==='Price'?2:0)}, highest ${num(Math.max(...ys),T2.y==='Price'?2:0)}.`;}}
+function tApply(s){['mode','x','y','group'].forEach(k=>{if(s[k]!=null)T2[k]=s[k];});if(s.promo!=null)T2.promo=!!s.promo;segSet($('t-mode'),'mode',T2.mode);segSet($('t-group'),'group',T2.group);$('t-x').value=T2.x;$('t-y').value=T2.y;$('t-promo').checked=T2.promo;tDraw();}
+$('t-mode').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;T2.mode=b.dataset.mode;segSet($('t-mode'),'mode',T2.mode);tDraw();});
+$('t-group').addEventListener('click',e=>{const b=e.target.closest('button[data-group]');if(!b)return;T2.group=b.dataset.group;segSet($('t-group'),'group',T2.group);tDraw();});
+$('t-x').addEventListener('change',()=>{T2.x=$('t-x').value;tDraw();});$('t-y').addEventListener('change',()=>{T2.y=$('t-y').value;tDraw();});$('t-promo').addEventListener('change',()=>{T2.promo=$('t-promo').checked;tDraw();});
+$('t-reset').addEventListener('click',()=>tApply({mode:'scatter',x:'AdSpend',y:'Sales',promo:false,group:'day'}));
+tApply({});onResize([$('t-plot')],tDraw);redrawAll.push(tDraw);
+
+/* ============================================================ Part 4, second panel: a cross-tabulation of two categorical variables */
+const X_DATA={
+  survey:{name:'Income by years of college, a survey of 349 people',rowname:'Income',colname:'Years of college',rows:SURVEY.rows,cols:SURVEY.cols,t:SURVEY.t},
+  month:{name:'Days of 2018 by month and promotion',rowname:'Month',colname:'Promotion',rows:MONTHS,cols:['No promotion','Promotion'],t:crosstab(S.Month,S.Promo,12,2)},
+  day:{name:'Days of 2018 by day of the week and promotion',rowname:'Day',colname:'Promotion',rows:DAYS,cols:['No promotion','Promotion'],t:crosstab(S.Day,S.Promo,7,2)},
+  dept:{name:'Students in the experiment by department and arm',rowname:'Department',colname:'Arm',rows:DATA.depts,cols:['Control','Instructor incentives'],t:DATA.deptTab}};
+const Xt={data:'survey',show:'count',sel:{}};
+function xDraw(){const d=X_DATA[Xt.data],t=d.t,nr=d.rows.length,nc=d.cols.length;const rt=t.map(r=>r.reduce((a,b)=>a+b,0)),ct=d.cols.map((_,j)=>t.reduce((a,r)=>a+r[j],0)),N=rt.reduce((a,b)=>a+b,0);
+  const cell=(v,i,j)=>Xt.show==='count'?fmtN(v):Xt.show==='total'?pct(v/N):Xt.show==='row'?pct(v/(i==null?N:rt[i])):pct(v/(j==null?N:ct[j]));
+  let h=`<thead><tr><th>${d.rowname}</th>${d.cols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr></thead><tbody>`;
+  t.forEach((r,i)=>{h+=`<tr><td>${d.rows[i]}</td>`+r.map((v,j)=>`<td class="cell${Xt.sel[i+'-'+j]?' on':''}" data-i="${i}" data-j="${j}" tabindex="0">${cell(v,i,j)}</td>`).join('')+`<td class="tot">${Xt.show==='col'?pct(rt[i]/N):cell(rt[i],i,null)}</td></tr>`;});
+  h+=`<tr class="tot"><td>Total</td>${ct.map((v,j)=>`<td>${Xt.show==='row'?pct(v/N):cell(v,null,j)}</td>`).join('')}<td>${Xt.show==='count'?fmtN(N):'100.0%'}</td></tr></tbody>`;$('x-table').innerHTML=h;
+  const keys=Object.keys(Xt.sel).filter(k=>Xt.sel[k]);let sum=0;const ri=new Set(),ci=new Set();keys.forEach(k=>{const[i,j]=k.split('-').map(Number);sum+=t[i][j];ri.add(i);ci.add(j);});
+  $('xs-sum').textContent=keys.length?fmtN(sum):'–';$('xs-all').textContent=keys.length?`${fmtN(sum)} / ${fmtN(N)} = ${pct(sum/N,2)}`:'–';
+  $('xs-row').textContent=keys.length&&ri.size===1?`${fmtN(sum)} / ${fmtN(rt[[...ri][0]])} = ${pct(sum/rt[[...ri][0]],2)}`:'–';$('xs-col').textContent=keys.length&&ci.size===1?`${fmtN(sum)} / ${fmtN(ct[[...ci][0]])} = ${pct(sum/ct[[...ci][0]],2)}`:'–';
+  $('x-title').textContent=d.name;$('x-cap').textContent={count:'Counts. The margins are the row and column totals.',total:'Each cell as a percentage of all observations. The cells add to 100%.',row:'Each cell as a percentage of its row. Every row adds to 100%.',col:'Each cell as a percentage of its column. Every column adds to 100%.'}[Xt.show];
+  $('x-status').textContent=keys.length?`${keys.length} cell${keys.length>1?'s':''} selected, holding ${fmtN(sum)} of the ${fmtN(N)} observations.`:'Click cells to select them and add them up. Click a cell again to drop it.';
+  /* clustered columns: one cluster for each level of the variable with more levels */
+  const byRow=nr>nc;const cats=byRow?d.rows:d.cols,ser=byRow?d.cols:d.rows;const v=(c,s)=>byRow?t[c][s]:t[s][c];let mx=0;for(let c=0;c<cats.length;c++)for(let s=0;s<ser.length;s++)mx=Math.max(mx,v(c,s));
+  const F=frame($('x-plot'),{xmin:0,xmax:cats.length,ymin:0,ymax:mx*1.1,xticks:[],ylabel:'count',left:50,bottom:26});const ctx=F.ctx;ctx.fillStyle=F.th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+  cats.forEach((c,i)=>ctx.fillText(cats.length>8?String(c).slice(0,4):String(c),F.X(i+0.5),F.T+F.ph+5));F.clip();
+  const bw=0.8/ser.length;for(let c=0;c<cats.length;c++)for(let s=0;s<ser.length;s++){ctx.fillStyle=F.th[SERIES[s%SERIES.length]];const x0=F.X(c+0.1+s*bw);ctx.fillRect(x0,F.Y(v(c,s)),F.X(c+0.1+(s+1)*bw)-x0-1,F.Y(0)-F.Y(v(c,s)));}F.unclip();
+  $('x-legend').innerHTML=ser.map((s,i)=>`<span><i class="bar" style="background:var(${SERIES_VAR[i%SERIES_VAR.length]})"></i>${s}</span>`).join('')+`<span>${byRow?d.colname:d.rowname} within each ${(byRow?d.rowname:d.colname).toLowerCase()}</span>`;}
+function xApply(s){if(s.data){Xt.data=s.data;$('x-data').value=s.data;Xt.sel={};}if(s.show){Xt.show=s.show;segSet($('x-show'),'show',s.show);}if(s.sel){Xt.sel={};s.sel.forEach(k=>{Xt.sel[k]=true;});}xDraw();}
+$('x-data').addEventListener('change',()=>{Xt.data=$('x-data').value;Xt.sel={};xDraw();});
+$('x-show').addEventListener('click',e=>{const b=e.target.closest('button[data-show]');if(!b)return;Xt.show=b.dataset.show;segSet($('x-show'),'show',Xt.show);xDraw();});
+function xPick(e){const c=e.target.closest('td.cell');if(!c)return;const k=c.dataset.i+'-'+c.dataset.j;Xt.sel[k]=!Xt.sel[k];xDraw();}
+$('x-table').addEventListener('click',xPick);$('x-table').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();xPick(e);}});
+$('x-clear').addEventListener('click',()=>{Xt.sel={};xDraw();});$('x-reset').addEventListener('click',()=>xApply({data:'survey',show:'count',sel:[]}));
+xDraw();onResize([$('x-plot')],xDraw);redrawAll.push(xDraw);
+
+/* ============================================================ Part 5: the same data, two messages */
+const G={type:'col',a:0,h:300,d3:false,two:false};const MEAN_M=monthStat('Sales','mean'),SUM_M=monthStat('Sales','sum');
+function gDraw(){const cv=$('g-plot');cv.style.height=G.h+'px';const th=theme();let idx=MONTHS.map((_,i)=>i);if(G.two&&G.type!=='pie'){const lo=MEAN_M.indexOf(Math.min(...MEAN_M)),hi=MEAN_M.indexOf(Math.max(...MEAN_M));idx=[lo,hi];}
+  const vals=idx.map(i=>MEAN_M[i]),labs=idx.map(i=>G.two?MONTHS[i]:MONTHS[i].slice(0,3));$('g-a-v').textContent=fmtN(G.a);$('g-h-v').textContent=G.h+' pixels';$('g-axiswrap').hidden=G.type==='pie';$('g-twowrap').hidden=G.type==='pie';
+  if(G.type==='pie'){const F=frame(cv,{xmin:0,xmax:1,ymin:0,ymax:1,xticks:[],yticks:[],left:10,bottom:10});const ctx=F.ctx;ctx.clearRect(0,0,F.w,F.h);const tot=SUM_M.reduce((a,b)=>a+b,0);const cx=F.w/2,cy=F.h/2-(G.d3?10:0),rx=Math.min(F.w*0.36,F.h*0.42*(G.d3?1.7:1)),ry=G.d3?rx*0.45:rx,dep=G.d3?26:0;
+    let a0=-Math.PI/2;const arcs=SUM_M.map(v=>{const a1=a0+2*Math.PI*v/tot;const r=[a0,a1];a0=a1;return r;});const col=i=>alpha(th.fit,0.25+0.75*((i*5)%12)/11);
+    const path=(a,b,dy)=>{ctx.beginPath();ctx.moveTo(cx,cy+dy);for(let q=0;q<=24;q++){const t=a+(b-a)*q/24;ctx.lineTo(cx+rx*Math.cos(t),cy+dy+ry*Math.sin(t));}ctx.closePath();};
+    if(G.d3)arcs.forEach(([a,b],i)=>{const s=Math.max(a,0),e=Math.min(b,Math.PI);if(e>s){ctx.beginPath();for(let q=0;q<=16;q++){const t=s+(e-s)*q/16;ctx.lineTo(cx+rx*Math.cos(t),cy+ry*Math.sin(t));}for(let q=16;q>=0;q--){const t=s+(e-s)*q/16;ctx.lineTo(cx+rx*Math.cos(t),cy+dep+ry*Math.sin(t));}ctx.closePath();ctx.fillStyle=col(i);ctx.fill();ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();}});
+    arcs.forEach(([a,b],i)=>{path(a,b,0);ctx.fillStyle=col(i);ctx.fill();ctx.strokeStyle=th.panel;ctx.lineWidth=1.5;ctx.stroke();const t=(a+b)/2;ctx.fillStyle=th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(MONTHS[i].slice(0,3),cx+(rx+20)*Math.cos(t),cy+(ry+14)*Math.sin(t)+(Math.sin(t)>0?dep:0));});
+    const sh=SUM_M.map(v=>v/tot),bi=sh.indexOf(Math.max(...sh)),si=sh.indexOf(Math.min(...sh));
+    $('gs-data').textContent=`${MONTHS[bi]} ${pct(sh[bi])}, ${MONTHS[si]} ${pct(sh[si])}`;$('gs-drawn').textContent='twelve slices of nearly equal size';$('gs-lie').textContent='–';
+    $('g-title').textContent=`Share of the year's sales by month${G.d3?', in three dimensions':''}`;$('g-status').textContent=`Twelve slices between ${pct(sh[si])} and ${pct(sh[bi])} of the year's sales. `+(G.d3?'Tilting the pie makes the slices at the front look larger than equal slices at the back.':'Angles this close together cannot be compared by eye.');return;}
+  const st=lieStats(vals,G.a);const top=st.max+(st.max-G.a)*0.12;const off=G.d3?[14,-10]:[0,0];
+  const F=frame(cv,{xmin:0,xmax:vals.length,ymin:G.a,ymax:top,xticks:[],ylabel:'mean daily sales',left:62,bottom:26,top:G.d3?22:12,right:G.d3?26:14});const ctx=F.ctx;ctx.fillStyle=F.th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+  labs.forEach((l,i)=>ctx.fillText(l,F.X(i+0.5),F.T+F.ph+5));
+  if(G.type==='line'){F.clip();ctx.strokeStyle=F.th.fit;ctx.lineWidth=2.6;ctx.beginPath();vals.forEach((v,i)=>{i?ctx.lineTo(F.X(i+0.5),F.Y(v)):ctx.moveTo(F.X(i+0.5),F.Y(v));});ctx.stroke();ctx.fillStyle=F.th.fit;vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(F.X(i+0.5),F.Y(v),3.5,0,2*Math.PI);ctx.fill();});F.unclip();}
+  else vals.forEach((v,i)=>{const x0=F.X(i+0.18),x1=F.X(i+0.82),y1=F.Y(v),y0=F.Y(G.a);
+    if(G.d3){ctx.fillStyle=alpha(F.th.fit,.55);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1+off[0],y1+off[1]);ctx.lineTo(x1+off[0],y0+off[1]);ctx.lineTo(x1,y0);ctx.closePath();ctx.fill();ctx.fillStyle=alpha(F.th.fit,.35);ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x0+off[0],y1+off[1]);ctx.lineTo(x1+off[0],y1+off[1]);ctx.lineTo(x1,y1);ctx.closePath();ctx.fill();}
+    ctx.fillStyle=G.d3?F.th.fit:F.th.bar;ctx.fillRect(x0,y1,x1-x0,y0-y1);if(!G.d3){ctx.strokeStyle=F.th.fit;ctx.lineWidth=1;ctx.strokeRect(x0,y1,x1-x0,y0-y1);}});
+  const hi=idx[vals.indexOf(st.max)],lo=idx[vals.indexOf(st.min)];
+  $('gs-data').textContent=`${num(st.dataRatio,3)} times: ${pct(st.dataPct)} higher`;$('gs-drawn').textContent=G.type==='line'?`${num(st.drawnRatio,2)} times as far above the axis`:`${num(st.drawnRatio,2)} times as tall`;$('gs-lie').textContent=fix(st.lie,1);$('gs-lie').className='v '+(st.lie>1.5?'truth':'const');
+  $('g-title').textContent=`Mean daily sales by month${G.two?': the lowest and the highest month':''}${G.a>0?`, with the axis starting at ${fmtN(G.a)}`:''}${G.d3&&G.type==='col'?', in three dimensions':''}`;
+  $('g-status').textContent=`${MONTHS[hi]}'s mean, ${num(st.max,0)}, is ${pct(st.dataPct)} above ${MONTHS[lo]}'s, ${num(st.min,0)}. With the axis starting at ${fmtN(G.a)}, ${MONTHS[hi]} is drawn ${num(st.drawnRatio,2)} times as ${G.type==='line'?'far above the axis':'tall'}.`+(G.d3&&G.type==='col'?' In three dimensions it is no longer clear which edge of a bar marks its value.':'');}
+function gApply(s){if(s.type){G.type=s.type;segSet($('g-type'),'type',s.type);}if(s.a!=null){G.a=s.a;$('g-a').value=s.a;}if(s.h!=null){G.h=s.h;$('g-h').value=s.h;}if(s.d3!=null){G.d3=!!s.d3;$('g-d3').checked=G.d3;}if(s.two!=null){G.two=!!s.two;$('g-two').checked=G.two;}gDraw();}
+$('g-type').addEventListener('click',e=>{const b=e.target.closest('button[data-type]');if(!b)return;G.type=b.dataset.type;segSet($('g-type'),'type',G.type);gDraw();});
+$('g-a').addEventListener('input',()=>{G.a=+$('g-a').value;gDraw();});$('g-h').addEventListener('input',()=>{G.h=+$('g-h').value;gDraw();});
+$('g-d3').addEventListener('change',()=>{G.d3=$('g-d3').checked;gDraw();});$('g-two').addEventListener('change',()=>{G.two=$('g-two').checked;gDraw();});
+$('g-reset').addEventListener('click',()=>gApply({type:'col',a:0,h:300,d3:false,two:false}));
+gDraw();onResize([$('g-plot')],gDraw);redrawAll.push(gDraw);
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={types:[yApply,'lab-types'],hist:[hApply,'lab-hist'],two:[tApply,'lab-two'],tab:[xApply,'lab-tab'],lie:[gApply,'lab-lie']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['fill','a','view','k','type','d3','two','show'].forEach(p=>{if(q.get(p)!=null){const v=q.get(p);s[p]=v==='true'||v==='1'&&(p==='fill'||p==='d3'||p==='two')?true:(isNaN(+v)?v:+v);}});
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

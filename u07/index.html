@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 7: Discrete Random Variables and the Binomial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, Units 1 to 4 and the opening case study ---------- */
+canvas.short{height:170px;}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.cellkey{width:16px;height:14px;border:1px solid var(--rule);border-radius:3px;background:var(--bg);}
+.legend i.cellkey.on{background:var(--fit);border-color:var(--fit);}
+.legend i.cellkey.both{background:var(--mean);border-color:var(--mean);}
+.controls select,.controls input[type=text]{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;box-sizing:border-box;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.seg.wrapseg{flex-wrap:wrap;}
+.seg.wrapseg button{flex:1 1 auto;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);} .stat .v.mean{color:var(--mean);}
+.stat .v.small{font-size:1rem;}
+.stat .v.wrap{white-space:normal;overflow:visible;text-overflow:clip;}
+.stat .k .b.inline{font-size:inherit;padding:0;margin-left:4px;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.status.one{grid-template-columns:minmax(0,1fr);}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.freq td:first-child{white-space:nowrap;}
+details.longpart{margin:0;}
+details.longpart>summary{list-style:none;cursor:pointer;}
+details.longpart>summary::-webkit-details-marker{display:none;}
+details.longpart>summary h2{display:inline-block;}
+details.longpart>summary h2::after{content:'  hide';font-size:.78rem;font-weight:500;letter-spacing:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;margin-left:10px;}
+details.longpart:not([open])>summary h2::after{content:'  show';}
+/* a sample space as a grid of buttons */
+.ogrid{display:grid;gap:6px;margin:6px 0 10px;}
+.ogrid.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ogrid.six{grid-template-columns:repeat(6,minmax(0,1fr));}
+.ocell,.tcell{font:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 4px;cursor:pointer;}
+.ocell.on,.tcell.on{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.ocell:focus-visible,.tcell:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* a deck of cards */
+.deck{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:6px 0 10px;}
+.deck .card{display:block;text-align:center;font-size:.86rem;font-variant-numeric:tabular-nums;padding:7px 0;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);}
+.deck .card.red{color:var(--truth);}
+.deck .card.hit{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.deck .card.hit.both{background:var(--mean);border-color:var(--mean);}
+/* a contingency table with selectable cells */
+table.cmp.ctab{max-width:760px;}
+table.cmp.ctab th,table.cmp.ctab td{text-align:center;}
+table.cmp.ctab td:first-child{text-align:left;font-weight:600;white-space:nowrap;}
+table.cmp.ctab .tcell{width:100%;padding:7px 4px;}
+table.cmp.ctab th.on,table.cmp.ctab td.on{color:var(--fit);}
+table.cmp.ctab tr.tot td,table.cmp.ctab td.tot{font-weight:600;color:var(--muted);}
+/* odds as a split bar */
+.oddsbar{display:flex;height:46px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin:6px 0 4px;font-size:.86rem;font-weight:600;}
+.oddsbar .yes{background:var(--fit);color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+.oddsbar .no{background:var(--bar);color:var(--ink);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+
+/* ---------- additions for Unit 7 ---------- */
+.legend i.meanline{border-top:3px solid var(--mean);}
+.stage .panel canvas.short{margin-top:10px;}
+table.cmp.ctab td:not(:first-child),table.cmp.ctab th:not(:first-child){font-variant-numeric:tabular-nums;}
+table.cmp.dtab{max-width:820px;margin-top:10px;}
+table.cmp.dtab td:first-child{font-weight:400;}
+table.cmp.dtab tr.tot td:first-child{font-weight:600;}
+table.cmp.dtab input{width:5.6em;font:inherit;font-size:.92rem;font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;}
+table.cmp.dtab input.bad{border-color:var(--truth);}
+table.cmp.dtab input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.rowbtns{display:flex;gap:18px;margin:6px 0 4px;}
+.outs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
+.outs .out{display:inline-flex;flex-direction:column;align-items:center;font-size:.9rem;font-variant-numeric:tabular-nums;padding:4px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);line-height:1.25;}
+.outs .out small{font-size:.72rem;color:var(--muted);}
+.outs .out.on{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.outs .out.on small{color:#fff;font-weight:400;}
+#s-table{margin-top:10px;}
+.zlook select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;}
+.zlook #t-out{color:var(--muted);flex:1 1 320px;}
+table.ztable.btable th,table.ztable.btable td{padding:2px 6px;}
+details.tables>summary .tag-long{margin-left:0;}
+main>ul:not(.toc):not(.chk),details.longpart>ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U07%20-%20Discrete%20Random%20Variables%20and%20the%20Binomial.pptx" download>Download the Unit 7 slides</a></p>
+<h1>Expected value and the binomial distribution</h1>
+<p class="lede">Unit 6 weighed payoffs by their probabilities to choose between actions. That weighted average has a name, the expected value, and it belongs to a larger idea: a random variable and its probability distribution. In this lab you will build distributions, find where they balance and how far they spread, check both against thousands of simulated draws, add two random variables together, and meet the distribution that counts successes in repeated trials.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: a distribution and its balance point</a></li>
+  <li><a href="#part2">Part 2: simulation against theory</a></li>
+  <li><a href="#part3">Part 3: the binomial distribution</a></li>
+  <li><a href="#part4">Part 4: sums of two random variables</a></li>
+  <li><a href="#part5">Part 5: guessing on a multiple-choice test</a></li>
+  <li><a href="#tables">Tables</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>, and Parts 3 and 5 are marked <span class="tag-long">Long course</span>; your syllabus says which are assigned.</p>
+<div class="coursebar">
+  <label class="check"><input type="checkbox" id="show-tables"> Show table-based material</label>
+  <span class="hint">This page opens without it. The table-based material reads binomial probabilities from a printed cumulative table, as the slides marked Tables do. Nothing else on the page depends on it.<span class="short-only" hidden> In this course the binomial is not assigned, and Parts 3 and 5 open closed.</span></span>
+</div>
+
+<h2 id="method">A random variable and its distribution</h2>
+<p>A <strong>random variable</strong> is a numerical value determined by the outcome of a random experiment. A capital letter names the variable (X = the number of heads in two tosses) and a lower-case letter stands for a value it can take (x = 0, 1 or 2). A <strong>discrete</strong> random variable can take only a countable number of values. Its <strong>probability distribution</strong> lists every value with its probability, and must meet two conditions: each probability is between 0 and 1, and the probabilities add to 1.</p>
+<div class="formula">
+  <p><span class="r"><strong>Expected value</strong>, the mean of the distribution:</span> <span class="math">E(X) = μ = Σ x P(x)</span></p>
+  <p><span class="r"><strong>Variance:</strong></span> <span class="math">σ² = Σ (x − μ)² P(x)</span></p>
+  <p><span class="r"><strong>Standard deviation:</strong></span> <span class="math">σ = √σ²</span></p>
+</div>
+<p>The expected value is a weighted mean of the values, with the probabilities as the weights. It is the average value of X if the experiment were repeated a great many times. The standard deviation is the typical distance of X from that mean, in the units of X.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>A distribution and its balance point</h2>
+<p>The panel holds one discrete distribution at a time. Choose one to start from, or type your own values and probabilities into the table; a probability can be typed as a decimal or as a fraction such as 1/6. The table works out the expected value and the variance column by column, as you would by hand. The same panel serves Parts 1 and 2.</p>
+
+<section class="lab" id="lab-dist" aria-label="Interactive: a discrete probability distribution as bars or as weights on a balance beam, with its expected value, variance and standard deviation worked out in a table, and seeded draws from it">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="d-pre">A distribution to start from</label>
+      <select id="d-pre" aria-label="A distribution to start from">
+        <option value="coins">Heads in two coin tosses</option>
+        <option value="calls">Emergency service calls on a Sunday</option>
+        <option value="card">A scratch card at the register</option>
+        <option value="inn">Rooms rented at a seven-room inn</option>
+        <option value="die">A fair die</option>
+        <option value="vendor">A route to work (Unit 6)</option>
+        <option value="well">An oil well (Unit 6)</option>
+        <option value="own" hidden>Your own</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">Chart</span>
+      <div class="seg" role="group" aria-label="Which chart to show" id="d-view">
+        <button type="button" data-view="bars" aria-pressed="true">Probabilities</button>
+        <button type="button" data-view="beam">Balance beam</button>
+      </div>
+    </div>
+    <div class="ctl" id="d-mwrap" hidden>
+      <label class="t" for="d-m">Where the support sits</label>
+      <input type="range" id="d-m" min="0" max="200" step="1" value="100" aria-label="Position of the support under the beam">
+      <div class="hint">support at <span id="d-m-v">–</span> <button class="b link" type="button" id="d-mmean" style="padding:0;margin-left:6px">Put it at the mean</button></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Number of draws</span>
+      <div class="seg" role="group" aria-label="Number of draws" id="d-n">
+        <button type="button" data-n="10">10</button>
+        <button type="button" data-n="100">100</button>
+        <button type="button" data-n="1000" aria-pressed="true">1,000</button>
+        <button type="button" data-n="10000">10,000</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="d-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="d-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="d-sim">Draw from this distribution</button></div>
+    <div class="statusline" id="d-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="d-title">The probability of each value</h3>
+      <canvas id="d-plot" class="mid" role="img" aria-label="Either a bar for each value of the random variable, as tall as its probability, with the expected value marked and the relative frequencies of the draws overlaid; or the same bars standing on a beam that tips unless its support is at the expected value. The table under the chart gives the same information as text."></canvas>
+      <div class="legend" id="d-legend"><span><i class="fit"></i>probability</span><span><i class="truth"></i>relative frequency in the draws</span><span><i class="meanline"></i>the expected value, with one standard deviation either side shaded</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">The probabilities add to</div><div class="v small" id="ds-sum">–</div></div>
+        <div class="stat"><div class="k">Expected value, μ</div><div class="v fit" id="ds-mu">–</div></div>
+        <div class="stat"><div class="k">Variance, σ²</div><div class="v small" id="ds-var">–</div></div>
+        <div class="stat"><div class="k">Standard deviation, σ</div><div class="v" id="ds-sd">–</div></div>
+      </div>
+      <div class="cmp-wrap"><table class="cmp ctab dtab" id="d-table" aria-label="The distribution: each value, its probability, and the columns that add up to the expected value and the variance"></table></div>
+      <div class="rowbtns"><button class="b link" type="button" id="d-add">Add a value</button><button class="b link" type="button" id="d-del">Remove the last value</button></div>
+      <canvas id="d-run" class="short" role="img" aria-label="The mean of the draws so far, against the number of draws, with the expected value as a level line. The line underneath gives the same information as text."></canvas>
+      <div class="status one">
+        <div class="stat"><div class="k" id="ds-simk">Simulated draws</div><div class="v small wrap" id="ds-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Two coins <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>X = number of heads in two tosses</span><button class="b link" data-lab="dist" data-load='{"pre":"coins","view":"bars"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Toss a fair coin twice and let X be the number of heads. List the outcomes of the experiment, then build the probability distribution of X before you look at the panel.</p><details class="sol"><summary>Solution</summary><p>The sample space is TT, TH, HT and HH. The tosses are independent, so each outcome has probability (1/2)(1/2) = 1/4. X = 0 for TT, so P(0) = 1/4. X = 1 for TH or HT, which are mutually exclusive, so P(1) = 1/4 + 1/4 = 2/4. X = 2 for HH, so P(2) = 1/4. The probabilities are each between 0 and 1 and add to 1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In the table, change the probability of 2 heads from 0.25 to 0.15. What does the panel report, and which condition has failed? Then repair it by changing a different probability.</p><details class="sol"><summary>Solution</summary><p>The probabilities now add to 0.90, so this is not a probability distribution and the panel stops computing a mean. The list of values is supposed to be exhaustive: one of them must happen, so the probabilities must add to 1. Raising P(1) to 0.60 repairs it. The result is a valid distribution, though no longer the one for two fair coins: its expected value is 0.90 heads.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which of these are discrete random variables: the number of reservations a restaurant takes in a day; the number of rings before a phone is answered; the time it takes to answer; whether a part is defective?</p><details class="sol"><summary>Solution</summary><p>Reservations and rings are counts, so they are discrete, with many possible values. Defective or not has only two outcomes; it becomes a discrete random variable once the outcomes are given numbers, such as 1 for defective and 0 for not. The time to answer can be any value in a range, so it is continuous. Continuous random variables are the subject of Unit 8.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. The expected payoffs of Unit 6 <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a route to work</span><span>then an oil well</span><button class="b link" data-lab="dist" data-load='{"pre":"vendor","view":"bars"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In Unit 6 a route to work cost $5 or $10, each with probability 1/2. Let X be the payoff: −5 or −10. Find E(X) from the formula. Where did this number appear in Unit 6?</p><details class="sol"><summary>Solution</summary><p>E(X) = (−10)(0.5) + (−5)(0.5) = −5 − 2.50 = −$7.50. It is step 1 of the hot dog vendor problem, the expected payoff of walking either route without knowing where the cheap vendor is. Every expected payoff in Unit 6 was the expected value of a random variable.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Choose "An oil well (Unit 6)": the payoff is $30 million with probability 0.2 and −$5 million with probability 0.8. Read the expected value. Then read the standard deviation, which Unit 6 never computed. What does it add?</p><details class="sol"><summary>Solution</summary><p>E(X) = (−5)(0.8) + (30)(0.2) = −4 + 6 = $2 million, the expected payoff of investing. The variance is (−5 − 2)²(0.8) + (30 − 2)²(0.2) = 39.2 + 156.8 = 196, so σ = $14 million. The payoff is typically $14 million away from its mean of $2 million: the investment is worth making on average, and very risky on any one well.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The expected value is not the value you should expect to see. No walk to work costs $7.50 and no well pays $2 million. It is the average over many repetitions, which is why it is the right guide for a decision that is made again and again.</p></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Service calls: the mean is where the distribution balances <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>X = emergency calls on a Sunday</span><span>balance beam, support at 2</span><button class="b link" data-lab="dist" data-load='{"pre":"calls","view":"beam","m":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A plumber's emergency calls on a Sunday number 0, 1, 2, 3, 4 or 5 with probabilities 0.05, 0.10, 0.30, 0.25, 0.20 and 0.10. Fill in the column x · P(x) by hand and add it up.</p><details class="sol"><summary>Solution</summary><p>The products are 0.00, 0.10, 0.60, 0.75, 0.80 and 0.50. They add to E(X) = 2.75 calls.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The settings show the probabilities as weights on a beam, with the support under 2, the most likely value. Which way does the beam tip? Move the support until the beam is level.</p><details class="sol"><summary>Solution</summary><p>With the support at 2 the beam tips to the right: more weight, further out, lies above 2 than below it. At 3 it tips to the left. It is level only at 2.75, the expected value. The distribution is not symmetric about 2.75, and 2.75 is not its most likely value, yet that is where it balances: the deviations from the mean, weighted by their probabilities, add to zero.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The plumber can never receive 2.75 calls. What use is the number? And why is there no division by n − 1 anywhere in the table?</p><details class="sol"><summary>Solution</summary><p>Because E(X) is an average it does not have to be a value that can occur. Over the 52 Sundays of a year the plumber should expect about 52 × 2.75 = 143 calls, which is what staffing and budgets need. There is no n − 1 because the probabilities describe the whole population of Sundays. The n − 1 of Unit 2 belongs to a sample, where the mean has to be estimated from the same data.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. A scratch card <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>X = dollars taken off the purchase</span><button class="b link" data-lab="dist" data-load='{"pre":"card","view":"bars"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A department store gives a scratch card to customers who charge more than $50 to its store card. The card takes $10 off the purchase with probability 0.50, $25 with probability 0.40, $50 with probability 0.08 and $100 with probability 0.02. What is the mean amount deducted: $5.0, $11.6, $21.0 or $46.0?</p><details class="sol"><summary>Solution</summary><p>(10)(0.50) + (25)(0.40) + (50)(0.08) + (100)(0.02) = 5 + 10 + 4 + 2 = $21.0. Two of the choices can be ruled out before computing: a mean cannot be below the smallest prize, $10, and $46.0 would need the large prizes to be common.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The store expects 2,000 cards to be scratched during the sale. What should it budget for the discounts? Then suppose it makes the $100 prize more likely, 0.05, by lowering the probability of $10 to 0.47. Change the table and read the new mean.</p><details class="sol"><summary>Solution</summary><p>2,000 × $21 = $42,000. With the new probabilities the mean is 4.70 + 10 + 4 + 5 = $23.70, so the budget rises to $47,400. Moving 0.03 of probability from $10 to $100 raises the mean by 0.03 × $90 = $2.70.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>With the original card, what is the most likely discount? What discount does the typical customer receive? Why is the mean so much higher than both?</p><details class="sol"><summary>Solution</summary><p>The most likely discount, and the median one, is $10: half of all customers receive it. The mean of $21 is pulled up by the rare large prizes. The distribution is positively skewed, and as in Unit 2 the mean of a skewed distribution lies on the side of the long tail. The store cares about the mean, because it pays the total; a customer who wants to know what to expect is better served by the median.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. A bed and breakfast: variance and standard deviation <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>X = rooms rented on a February night</span><button class="b link" data-lab="dist" data-load='{"pre":"inn","view":"bars"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A bed and breakfast has seven rooms. The number rented on a February night is 0, 1, 2, 3, 4, 5, 6 or 7 with probabilities 0.05, 0.05, 0.06, 0.10, 0.13, 0.20, 0.15 and 0.26. Find the mean, the variance and the standard deviation.</p><details class="sol"><summary>Solution</summary><p>μ = 0 + 0.05 + 0.12 + 0.30 + 0.52 + 1.00 + 0.90 + 1.82 = 4.71 rooms. For the variance, square each deviation from 4.71 and weight it by its probability: 1.109 + 0.688 + 0.441 + 0.292 + 0.066 + 0.017 + 0.250 + 1.363 = 4.226. σ = √4.226 = 2.056 rooms.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>What are the units of the variance? Of the standard deviation? Which values of X lie within one standard deviation of the mean, and what is the probability of landing there?</p><details class="sol"><summary>Solution</summary><p>The variance is in rooms squared, which has no useful meaning; taking the square root returns to rooms. One standard deviation either side of the mean runs from 4.71 − 2.056 = 2.65 to 4.71 + 2.056 = 6.77, which contains 3, 4, 5 and 6 rooms. Their probabilities add to 0.10 + 0.13 + 0.20 + 0.15 = 0.58.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why square the deviations? What would the column add up to if you did not?</p><details class="sol"><summary>Solution</summary><p>Zero, for every distribution. The deviations below the mean cancel those above it exactly once they are weighted by their probabilities: that is what made the beam level in experiment 3. Squaring makes every term positive, so the sum measures spread. The price is the squared unit, which the square root removes.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Simulation against theory</h2>
+<p>A probability distribution is a model: it says what would happen in the long run. The button "Draw from this distribution" produces actual values of X, one after another, using a seeded random number generator. The chart overlays the relative frequency of each value on its probability, and the small chart underneath follows the mean of the draws so far.</p>
+
+<div class="exp" id="exp6">
+  <h3>6. A thousand Sundays <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>service calls</span><span>1,000 draws</span><span>seed 123</span><button class="b link" data-lab="dist" data-load='{"pre":"calls","view":"bars","n":1000,"seed":123,"lock":true,"sim":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings draw 1,000 Sundays of service calls. Compare the relative frequency of each value with its probability, and the mean of the draws with the expected value.</p><details class="sol"><summary>Solution</summary><p>With seed 123 the counts are 47, 86, 309, 267, 198 and 93, so the relative frequencies are 0.047, 0.086, 0.309, 0.267, 0.198 and 0.093 against probabilities of 0.05, 0.10, 0.30, 0.25, 0.20 and 0.10. The largest gap is 0.017. The mean of the draws is 2.762 against μ = 2.75, and their standard deviation is 1.261 against σ = 1.299. With another seed the numbers differ and the closeness does not.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Keep the seed locked and draw 10 values, then 100, then 10,000. What happens to the mean of the draws and to the largest gap between a relative frequency and its probability?</p><details class="sol"><summary>Solution</summary><p>With 10 draws the mean is 3.20 and there are no Sundays with 0 or 1 calls at all; the largest gap is 0.20. With 100 the mean is 2.85 and the gap 0.05. With 1,000: 2.762 and 0.017. With 10,000: 2.760 and 0.003. The probabilities are the long-run relative frequencies of Unit 4, and the expected value is the long-run mean.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Keep the two sets of numbers apart. μ = 2.75 and σ = 1.299 belong to the distribution and never change. The mean and standard deviation of the draws belong to one sample and change with every new sample. How far a sample mean is likely to be from μ is the subject of Unit 9.</p></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. A die never rolls 3.5 <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>a fair die</span><span>10 draws</span><span>seed 123</span><button class="b link" data-lab="dist" data-load='{"pre":"die","view":"bars","n":10,"seed":123,"lock":true,"sim":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Find the expected value of one roll of a fair die by hand. Then read the mean of 10 rolls, and of 100, 1,000 and 10,000.</p><details class="sol"><summary>Solution</summary><p>E(X) = (1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5, a value the die cannot show. With seed 123 the first ten rolls are 5, 2, 3, 2, 3, 6, 6, 6, 5 and 3, with a mean of 4.1. After 100 rolls the mean is 3.57, after 1,000 it is 3.515, and after 10,000 it is 3.512.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A game pays the number rolled, in dollars. What is a fair price to play one round? If the house charges $4 a round, what does it expect to make over 10,000 rounds?</p><details class="sol"><summary>Solution</summary><p>A fair price is the expected payout, $3.50: at that price neither side gains on average. At $4 the house expects to make $0.50 a round, or $5,000 over 10,000 rounds. With seed 123 the 10,000 rolls pay out an average of $3.512, so the house makes 10,000 × (4 − 3.512) = $4,880. A player can win on any one round. Over many rounds the expected value decides.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<details class="longpart" open>
+<summary><h2 id="part3"><span class="partno">Part 3</span>The binomial distribution <span class="tag-long">Long course</span></h2></summary>
+<p>Many business questions count how often something happens in a fixed number of tries: sales in ten calls, late jobs among today's cars, defective parts in a batch. When four conditions hold, the count follows one distribution, the binomial, and its probabilities come from a formula.</p>
+<ul>
+  <li>The experiment is a fixed number, <span class="math">n</span>, of identical trials.</li>
+  <li>Each trial has only two possible outcomes, called a success and a failure.</li>
+  <li>The probability of a success, <span class="math">p</span>, is the same on every trial.</li>
+  <li>The trials are independent of each other.</li>
+</ul>
+<div class="formula">
+  <p><span class="r"><strong>The probability of x successes in n trials:</strong></span> <span class="math">P(x) = [ n! / (x! (n − x)!) ] p<sup>x</sup> (1 − p)<sup>n − x</sup></span></p>
+  <p><span class="r"><strong>Mean and standard deviation:</strong></span> <span class="math">μ = np</span> <span class="r">and</span> <span class="math">σ = √( np(1 − p) )</span></p>
+</div>
+<p>The first factor is the number of combinations of Unit 4: the number of ways to place x successes among n trials. The rest is the probability of any one such arrangement. A "success" is whatever is being counted, even when it is bad news.</p>
+
+<section class="lab" id="lab-binom" aria-label="Interactive: the binomial distribution for a chosen number of trials and probability of success, with an event shaded, its probability, the mean and the standard deviation">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="b-n">n, the number of trials</label>
+      <input type="range" id="b-n" min="1" max="100" step="1" value="10" aria-label="Number of trials">
+      <div class="hint"><span id="b-n-v">10</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-p">p, the probability of a success on each trial</label>
+      <input type="range" id="b-p" min="0" max="100" step="1" value="30" aria-label="Probability of a success on each trial">
+      <div class="hint"><span id="b-p-v">0.30</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">The event</span>
+      <div class="seg wrapseg" role="group" aria-label="The kind of event" id="b-kind">
+        <button type="button" data-kind="exactly" aria-pressed="true">Exactly</button>
+        <button type="button" data-kind="atmost">At most</button>
+        <button type="button" data-kind="atleast">At least</button>
+        <button type="button" data-kind="between">Between</button>
+        <button type="button" data-kind="near">Within 2 σ of the mean</button>
+      </div>
+    </div>
+    <div class="ctl" id="b-xwrap">
+      <label class="t" for="b-x" id="b-x-l">x, the number of successes</label>
+      <input type="range" id="b-x" min="0" max="10" step="1" value="2" aria-label="Number of successes">
+      <div class="hint"><span id="b-x-v">2</span></div>
+    </div>
+    <div class="ctl" id="b-ywrap" hidden>
+      <label class="t" for="b-y">and at most</label>
+      <input type="range" id="b-y" min="0" max="10" step="1" value="4" aria-label="Upper limit of the number of successes">
+      <div class="hint"><span id="b-y-v">4</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="b-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="b-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="b-sim">Run the n trials 1,000 times</button></div>
+    <div class="statusline" id="b-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="b-title">The number of successes in 10 trials</h3>
+      <canvas id="b-plot" class="hero" role="img" aria-label="A bar for each possible number of successes, as tall as its probability, with the bars in the chosen event filled and the mean marked. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>in the event</span><span><i class="cellkey"></i>not in the event</span><span><i class="truth"></i>relative frequency in 1,000 runs</span><span><i class="meanline"></i>the mean, np</span></div>
+      <div class="status">
+        <div class="stat"><div class="k" id="bs-evk">Probability of the event</div><div class="v fit" id="bs-prob">–</div></div>
+        <div class="stat" style="grid-column:span 3"><div class="k">How it is computed</div><div class="v small wrap" id="bs-how">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Mean, np</div><div class="v small" id="bs-mean">–</div></div>
+        <div class="stat"><div class="k">Standard deviation, √(np(1 − p))</div><div class="v small" id="bs-sd">–</div></div>
+        <div class="stat"><div class="k">Most likely count</div><div class="v small" id="bs-mode">–</div></div>
+        <div class="stat"><div class="k">Shape</div><div class="v small wrap" id="bs-shape">–</div></div>
+      </div>
+      <div id="b-outwrap" hidden>
+        <p class="cap" id="b-outcap"></p>
+        <div class="outs" id="b-outs"></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Simulated: the n trials, run 1,000 times</div><div class="v small wrap" id="bs-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp8">
+  <h3>8. Two of three customers <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>n = 3</span><span>p = 0.25</span><span>exactly 2</span><button class="b link" data-lab="binom" data-load='{"n":3,"p":0.25,"kind":"exactly","x":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A bookstore offers its loyalty card to every customer at the register. In the past, 25% of the customers who were offered it signed up. Three customers are offered it today. Without the formula, find the probability that exactly two of them sign up: list the outcomes, writing s for a customer who signs up and f for one who does not.</p><details class="sol"><summary>Solution</summary><p>The sample space has eight outcomes: sss, ssf, sfs, fss, sff, fsf, ffs and fff. Three of them have exactly two successes: ssf, sfs and fss. The customers decide independently, so each of these has probability (0.25)(0.25)(0.75) = 0.0469, in some order. The three outcomes are mutually exclusive, so P(X = 2) = 3 × 0.0469 = 0.1406.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Match that answer to the formula: which part is the 3, and which the 0.0469? Then find the whole distribution of X and the probability that at least one customer signs up.</p><details class="sol"><summary>Solution</summary><p>The 3 is 3!/(2! 1!), the number of ways to place 2 successes among 3 trials. The 0.0469 is p²(1 − p)¹, the probability of any one arrangement. The distribution is P(0) = 0.4219, P(1) = 0.4219, P(2) = 0.1406 and P(3) = 0.0156, which add to 1. At least one customer signs up with probability 1 − P(0) = 1 − 0.4219 = 0.5781.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which of the four conditions would be in doubt if the three customers were friends shopping together? And which of these is not a binomial setting: an applicant accepts or declines a job offer; a firm wins a contract or does not; a survey respondent picks one of five brands?</p><details class="sol"><summary>Solution</summary><p>Independence. Friends are likely to decide together, so one's choice changes the probability of the next. The survey question is not a binomial trial as it stands, because each trial must have only two outcomes. It becomes one if the answers are grouped in two, such as "picks our brand" and "picks another".</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Ten calls <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>n = 10</span><span>p = 0.30</span><span>exactly 0</span><span>seed 123</span><button class="b link" data-lab="binom" data-load='{"n":10,"p":0.3,"kind":"exactly","x":0,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A new telemarketer sold 30 service contracts in his last 100 calls, so take p = 0.30. He will call 10 people today. Name n, p, 1 − p and X. Then find the probability that he makes no sales, and the probability that he makes exactly two.</p><details class="sol"><summary>Solution</summary><p>n = 10 calls, p = 0.30, 1 − p = 0.70, and X = the number of contracts sold. No sales: there is one way, and P(0) = (0.70)<sup>10</sup> = 0.0282. Exactly two: there are 10!/(2! 8!) = 45 ways to place two sales among ten calls, so P(2) = 45 × (0.30)² × (0.70)<sup>8</sup> = 45 × 0.09 × 0.0576 = 0.2335.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>How many sales should he expect today, give or take how many? What is the probability of at least one sale? Press "Run the n trials 1,000 times" and compare.</p><details class="sol"><summary>Solution</summary><p>μ = np = 10 × 0.30 = 3 sales, and σ = √(10 × 0.30 × 0.70) = 1.449. At least one sale: 1 − P(0) = 1 − 0.0282 = 0.9718. With seed 123, of 1,000 days of ten calls, 21 have no sales (0.021 against 0.0282) and 240 have exactly two (0.240 against 0.2335); the mean number of sales is 2.988.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The formula needs p to be the same on every call and the calls to be independent. If the telemarketer improves through the day, or works down a list sorted by how likely people are to buy, the count is not binomial and these probabilities do not apply.</p></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. The wording of an event <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>n = 20</span><span>p = 0.10</span><span>at most 6</span><button class="b link" data-lab="binom" data-load='{"n":20,"p":0.1,"kind":"atmost","x":6}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>About 10% of the employees of a software company carry a phone made by its biggest competitor. Twenty employees are chosen at random. Find the expected number who carry the competitor's phone, the standard deviation, and the probability that no more than 6 do.</p><details class="sol"><summary>Solution</summary><p>μ = 20 × 0.10 = 2 employees and σ = √(20 × 0.10 × 0.90) = 1.34. "No more than 6" is X ≤ 6, the sum of P(0) through P(6): 0.9976.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Find the probability that fewer than 6 carry it; that exactly 6 do; that at least 6 do. Say how each follows from the cumulative probabilities P(X ≤ 5) and P(X ≤ 6).</p><details class="sol"><summary>Solution</summary><p>"Fewer than 6" is X ≤ 5: 0.9887. "Exactly 6" is P(X ≤ 6) − P(X ≤ 5) = 0.9976 − 0.9887 = 0.0089. "At least 6" is the complement of "at most 5": 1 − 0.9887 = 0.0113. The counts are whole numbers, so "fewer than 6" and "at most 5" are the same event, and "at least 6" is everything else.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A quick oil change shop counts a job as late if the customer waits past the promised time, and 10% of jobs are late. What is the probability that exactly 2 of the next 10 cars are late? Which outcome is the "success" here?</p><details class="sol"><summary>Solution</summary><p>Set n = 10, p = 0.10 and "exactly 2": 45 × (0.10)² × (0.90)<sup>8</sup> = 0.1937. The success is a late job, because that is what X counts. The word carries no judgment: it names the outcome whose probability is p.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. The shape of the binomial <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>n = 5</span><span>p = 0.20</span><span>within 2 σ of the mean</span><button class="b link" data-lab="binom" data-load='{"n":5,"p":0.2,"kind":"near"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With n = 5, set p to 0.20, then 0.50, then 0.80. Describe the shape each time.</p><details class="sol"><summary>Solution</summary><p>At p = 0.20 the distribution is positively skewed: most of the probability is on 0 and 1, with a tail to the right. At p = 0.50 it is symmetric about 2.5. At p = 0.80 it is the mirror image of the first, negatively skewed. A binomial is positively skewed when p &lt; 0.50, negatively skewed when p &gt; 0.50, and symmetric when p = 0.50.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Put p back to 0.20 and raise n to 10, 20, 50 and 100. What happens to the shape? Read the probability of landing within two standard deviations of the mean each time.</p><details class="sol"><summary>Solution</summary><p>The skew fades as n grows, whatever the value of p, and by n = 100 the bars trace a symmetric bell around 20. The probability of being within two standard deviations of the mean is 0.942 at n = 5, 0.967 at 10, 0.956 at 20, 0.951 at 50 and 0.967 at 100: about 95% every time. Unit 8 takes up that bell-shaped curve, and the two-standard-deviation rule returns in every unit after it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A coin is tossed 100 times and lands heads 60 times. Use the mean and standard deviation to judge whether that is surprising for a fair coin. Then check with "at least 60".</p><details class="sol"><summary>Solution</summary><p>For a fair coin μ = 100 × 0.5 = 50 and σ = √(100 × 0.5 × 0.5) = 5. Sixty heads is two standard deviations above the mean, which is unusual. The exact probability of 60 or more is 0.0284. Either something rare has happened or the coin is not fair. Unit 10 turns that reasoning into a test.</p></details></div>
+</div>
+</details>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Sums of two random variables</h2>
+<p>An investor holds two funds; a firm sells in two markets; a game is played with two dice. Each is a pair of random variables, X and Y, and what matters is often their sum.</p>
+<div class="formula">
+  <p><span class="r"><strong>Expected values add, always:</strong></span> <span class="math">E(X + Y) = E(X) + E(Y)</span></p>
+  <p><span class="r"><strong>Variances add only with a correction:</strong></span> <span class="math">Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)</span></p>
+</div>
+<p>The second line is the formula for the variance of a portfolio from Unit 3, with all of each asset held. The covariance is now computed from probabilities: Cov(X, Y) = Σ (x − μ<sub>X</sub>)(y − μ<sub>Y</sub>) P(x, y), summed over the possible states.</p>
+
+<section class="lab" id="lab-sum" aria-label="Interactive: two random variables defined over the same list of states, with the mean and standard deviation of each and of their sum">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The two random variables</span>
+      <div class="seg wrapseg" role="group" aria-label="The pair of random variables" id="s-pre">
+        <button type="button" data-pre="funds" aria-pressed="true">Two funds</button>
+        <button type="button" data-pre="hedge">A fund and a hedge</button>
+        <button type="button" data-pre="dice">Two dice</button>
+        <button type="button" data-pre="port">Portfolios A and B</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Combine them as</span>
+      <div class="seg" role="group" aria-label="How to combine the two" id="s-op">
+        <button type="button" data-op="sum" aria-pressed="true">X + Y</button>
+        <button type="button" data-op="half">Half of each</button>
+      </div>
+      <div class="hint">"Half of each" is the portfolio of Unit 3 with a weight of 0.5 on each asset.</div>
+    </div>
+    <div class="statusline" id="s-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="s-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="s-title">Two funds and their sum</h3>
+      <canvas id="s-plot" class="mid" role="img" aria-label="Three strips on one scale, for X, for Y and for their combination. Each strip shows the possible values as dots sized by probability, the mean as a marker, and a band one standard deviation either side of the mean. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="cellkey on"></i>a possible value; a larger dot is more likely</span><span><i class="meanline"></i>the mean</span><span>band: one standard deviation either side of the mean</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">E(X)</div><div class="v small" id="ss-ex">–</div></div>
+        <div class="stat"><div class="k">E(Y)</div><div class="v small" id="ss-ey">–</div></div>
+        <div class="stat" style="grid-column:span 2"><div class="k" id="ss-esk">E(X + Y) = E(X) + E(Y)</div><div class="v fit small wrap" id="ss-es">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k" id="ss-sxk">σ of X, and σ/μ</div><div class="v small wrap" id="ss-sx">–</div></div>
+        <div class="stat"><div class="k" id="ss-syk">σ of Y, and σ/μ</div><div class="v small wrap" id="ss-sy">–</div></div>
+        <div class="stat"><div class="k" id="ss-ssk">σ of X + Y</div><div class="v truth small" id="ss-ss">–</div></div>
+        <div class="stat"><div class="k" id="ss-addk">σ of X plus σ of Y</div><div class="v small" id="ss-add">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Covariance and correlation of X and Y</div><div class="v small wrap" id="ss-cov">–</div></div>
+        <div class="stat"><div class="k" id="ss-vark">Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)</div><div class="v small wrap" id="ss-var">–</div></div>
+      </div>
+      <div class="cmp-wrap"><table class="cmp ctab" id="s-table" aria-label="The states, their probabilities, and the value of X, of Y and of the combination in each"></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. Two funds <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>two funds</span><span>X + Y</span><button class="b link" data-lab="sum" data-load='{"pre":"funds","op":"sum"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>An investor is choosing between an income fund, X, and a growth fund, Y. In a recession (probability 0.20) the income fund returns −$800 and the growth fund −$3,500; with steady growth (0.50) they return $1,500 and $1,400; in a boom (0.30), $2,400 and $4,300. Find the expected return of each, and of the two held together.</p><details class="sol"><summary>Solution</summary><p>E(X) = (−800)(0.20) + (1,500)(0.50) + (2,400)(0.30) = −160 + 750 + 720 = $1,310. E(Y) = (−3,500)(0.20) + (1,400)(0.50) + (4,300)(0.30) = −700 + 700 + 1,290 = $1,290. Together: E(X + Y) = $1,310 + $1,290 = $2,600. The sum can also be worked state by state, −4,300, 2,900 and 6,700, with the same result. The slides ask the same two questions about another pair, portfolios A and B; choose "Portfolios A and B" to see them in this panel.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Find the standard deviation of each fund and its coefficient of variation, σ/μ. Which fund should the investor choose if she wants a high return and low risk? Who would choose the other?</p><details class="sol"><summary>Solution</summary><p>σ<sub>X</sub> = √( (−800 − 1,310)²(0.20) + (1,500 − 1,310)²(0.50) + (2,400 − 1,310)²(0.30) ) = $1,124.68, and σ<sub>Y</sub> = $2,704.24. The coefficients of variation are 1,124.68/1,310 = 86% and 2,704.24/1,290 = 210%. The income fund has the higher expected return and the lower risk, so it is the choice for anyone who wants to maximize return and minimize risk. The growth fund suits only an investor who wants the higher risk for the sake of its best case, $4,300.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The standard deviation of the two funds held together is $3,822.30. Compare it with σ<sub>X</sub> + σ<sub>Y</sub>. Has holding both reduced the risk? Why not?</p><details class="sol"><summary>Solution</summary><p>σ<sub>X</sub> + σ<sub>Y</sub> = $3,828.92, almost exactly the standard deviation of the sum. Holding both has diversified almost nothing, because both funds rise and fall with the same economy: their correlation is 0.992. Risk is reduced only by combining things that do not move together, as Unit 3 showed.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. When risks do not add <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>two dice</span><span>then a fund and a hedge</span><button class="b link" data-lab="sum" data-load='{"pre":"dice","op":"sum"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Roll two dice and add them. Find the expected value of the sum from the rule. Then compare the standard deviation of the sum with the sum of the two standard deviations.</p><details class="sol"><summary>Solution</summary><p>E(X + Y) = 3.5 + 3.5 = 7. Each die has σ = 1.708, so the two standard deviations add to 3.416, but the standard deviation of the sum is only 2.415. The dice are independent, so their covariance is 0 and it is the variances that add: 2.917 + 2.917 = 5.833, and √5.833 = 2.415.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Choose "A fund and a hedge". X is the income fund again. Y is a contract that pays $2,000 in a recession and costs $500 with steady growth and $1,100 in a boom. Find E(X + Y) and the standard deviation of X + Y. What does the hedge cost, and what does it buy?</p><details class="sol"><summary>Solution</summary><p>E(Y) = 400 − 250 − 330 = −$180, so E(X + Y) = 1,310 − 180 = $1,130. The standard deviations are $1,124.68 for X and $1,120.54 for Y, but only $134.54 for the sum: the covariance is −1,251,200 and the correlation −0.993, so the correction term is large and negative. The hedge costs $180 of expected return and removes almost 90% of the risk. In a recession the pair returns $1,200, where the fund alone lost $800.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "Half of each" for the two funds, and then for the fund and its hedge. Which rule gives the expected value, and which the standard deviation? When do standard deviations simply add?</p><details class="sol"><summary>Solution</summary><p>The expected value of half of each is half of each expected value: 0.5(1,310) + 0.5(1,290) = $1,300 for the two funds and $565 with the hedge. The variance follows the Unit 3 formula, 0.25 Var(X) + 0.25 Var(Y) + 0.5 Cov(X, Y), giving standard deviations of $1,911.15 and $67.27. Standard deviations add only when the correlation is 1, as it nearly is for the two funds. Expected values add whatever the correlation.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<details class="longpart" open>
+<summary><h2 id="part5"><span class="partno">Part 5</span>Guessing on a multiple-choice test <span class="tag-long">Long course</span></h2></summary>
+<p>A test has n questions, each with m choices of which one is correct. A student who guesses a question at random is right with probability 1/m, independently from question to question, so the number of correct guesses is binomial. Unit 5 asked how likely it is that a correct answer was known. This part asks what score guessing produces, and how likely it is to pass.</p>
+
+<section class="lab" id="lab-guess" aria-label="Interactive: the distribution of the score on a multiple-choice test for a student who knows a chosen share of the answers and guesses the rest, with the pass mark and the probability of passing">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="g-n">Questions on the test</label>
+      <input type="range" id="g-n" min="5" max="100" step="5" value="100" aria-label="Number of questions on the test">
+      <div class="hint"><span id="g-n-v">100</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-m">Choices per question</label>
+      <input type="range" id="g-m" min="2" max="5" step="1" value="4" aria-label="Number of choices per question">
+      <div class="hint"><span id="g-m-v">4, so a guess is right with probability 0.25</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-pass">Share correct needed to pass</label>
+      <input type="range" id="g-pass" min="30" max="100" step="5" value="60" aria-label="Share of questions that must be correct to pass, in percent">
+      <div class="hint"><span id="g-pass-v">60%</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-know">Share of the answers the student knows</label>
+      <input type="range" id="g-know" min="0" max="100" step="5" value="0" aria-label="Share of the answers the student knows, in percent">
+      <div class="hint"><span id="g-know-v">0%: guesses every question</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="g-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="g-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="g-sim">Send 10,000 students to the test</button></div>
+    <div class="statusline" id="g-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="g-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="g-title">The score of a student who guesses every question</h3>
+      <canvas id="g-plot" class="hero" role="img" aria-label="A bar for each possible score, as tall as its probability, with the scores that pass filled and the pass mark and expected score marked. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>a passing score</span><span><i class="cellkey"></i>a failing score</span><span><i class="truth"></i>relative frequency among 10,000 students</span><span><i class="meanline"></i>the expected score</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Expected score</div><div class="v small wrap" id="gs-mean">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of the score</div><div class="v small" id="gs-sd">–</div></div>
+        <div class="stat"><div class="k">Score needed to pass</div><div class="v small" id="gs-c">–</div></div>
+        <div class="stat"><div class="k">Probability of passing</div><div class="v fit" id="gs-p">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Simulated: 10,000 students</div><div class="v small wrap" id="gs-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp14">
+  <h3>14. A hundred questions, four choices <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>100 questions</span><span>4 choices</span><span>60% to pass</span><span>seed 123</span><button class="b link" data-lab="guess" data-load='{"n":100,"m":4,"pass":0.6,"know":0,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A student guesses at random on every one of 100 questions with four choices each. How many should the student expect to get right, give or take how many? Write the answer for a test of n questions with m choices.</p><details class="sol"><summary>Solution</summary><p>X is binomial with n = 100 and p = 1/4. The expected score is np = 100 × 0.25 = 25, and σ = √(100 × 0.25 × 0.75) = 4.33. In general a student who guesses every question expects n/m correct.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>What is the probability of passing at 60%? Press "Send 10,000 students to the test". How many pass, and what is the best score among them?</p><details class="sol"><summary>Solution</summary><p>The probability of 60 or more correct is about 0.00000000000013, roughly one in eight trillion. With seed 123 none of the 10,000 students passes, their mean score is 25.06, and the best score is 41. A score of 60 is (60 − 25)/4.33 = 8 standard deviations above the mean. Even 35 is more than two standard deviations above it, with a probability of 0.016.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Now a quiz of 10 true-or-false questions, with 6 needed to pass. Set the sliders. How likely is a pure guesser to pass? What does that say about how to write a test?</p><details class="sol"><summary>Solution</summary><p>With n = 10 and p = 1/2 the probability of 6 or more is 0.377, and with seed 123, 3,754 of 10,000 guessers pass. With 10 four-choice questions it is 0.020. A short test with few choices cannot tell knowledge from luck. More questions shrink the spread of the share correct, and more choices lower the score that guessing earns.</p></details></div>
+</div>
+
+<div class="exp" id="exp15">
+  <h3>15. Knowing half <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>100 questions</span><span>4 choices</span><span>knows 50%</span><span>60% to pass</span><span>seed 123</span><button class="b link" data-lab="guess" data-load='{"n":100,"m":4,"pass":0.6,"know":0.5,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A student knows the answers to 50 of the 100 questions and guesses the other 50. What score should the student expect? How likely is a pass at 60%?</p><details class="sol"><summary>Solution</summary><p>The 50 known answers are certain, and the guesses are binomial with n = 50 and p = 1/4, so the expected score is 50 + 50/4 = 62.5, with σ = √(50 × 0.25 × 0.75) = 3.06. Passing needs at least 10 of the 50 guesses to be right, which has probability 0.836. With seed 123, 8,401 of 10,000 such students pass.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Raise the pass mark to 70%. Then let the student know 60% of the answers.</p><details class="sol"><summary>Solution</summary><p>At 70% the student who knows half needs 20 of 50 guesses right, more than two standard deviations above the 12.5 expected: the probability of passing drops to 0.014. A student who knows 60% expects 60 + 40/4 = 70 and passes with probability 0.56. The expected score is always the known answers plus a quarter of the rest.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Some tests deduct a fraction of a point for each wrong answer. With four choices, what deduction makes a blind guess worth nothing on average? Should a student who can rule out one of the four choices still guess?</p><details class="sol"><summary>Solution</summary><p>A guess gains 1 point with probability 1/4 and loses d with probability 3/4, so its expected value is 1/4 − (3/4)d, which is zero when d = 1/3. With one choice ruled out the guess is right with probability 1/3: its expected value is 1/3 − (2/3)(1/3) = 1/9 of a point, so guessing pays. The deduction removes the reward for blind guessing and keeps a reward for partial knowledge.</p></details></div>
+</div>
+</details>
+
+<details class="tables" id="tables">
+  <summary><span>Tables: binomial probabilities from a printed cumulative table</span><span class="tag-tables">Tables</span><span class="tag-long">Long course</span></summary>
+  <div class="tbody">
+    <p>The slides marked Tables and the video for this unit read binomial probabilities from a printed table instead of computing them. The table is cumulative: for each n and p, the entry in row x is P(X ≤ x), the probability of x or fewer successes. Two rules turn cumulative probabilities into anything else:</p>
+    <ul>
+      <li>Exactly x: P(X = x) = P(X ≤ x) − P(X ≤ x − 1).</li>
+      <li>At least x: P(X ≥ x) = 1 − P(X ≤ x − 1).</li>
+    </ul>
+    <div class="zlook">
+      <label for="t-n">n =</label>
+      <select id="t-n"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select>
+      <label for="t-p">p =</label>
+      <select id="t-p"></select>
+      <label for="t-x">x =</label>
+      <input type="number" id="t-x" value="2" step="1" min="0">
+      <span id="t-out"></span>
+    </div>
+    <div class="cmp-wrap"><table class="ztable btable" id="t-table" aria-label="Cumulative binomial table: the probability of x or fewer successes in n trials, for each probability of success p"></table></div>
+    <p class="cap">Choose n, p and x, or click a cell. The row and column are highlighted, and the line above the table applies the two rules to the cell.</p>
+
+    <h3 class="tq">Probabilities by table</h3>
+    <ol class="q">
+      <li>Service contracts (experiment 9): n = 10 and p = 0.30. From the table, find the probability of no sales and the probability of exactly two sales.<details class="sol"><summary>Solution</summary><p>In the block for n = 10, read down the column p = 0.30. No sales: P(X = 0) = P(X ≤ 0) = 0.0282. Exactly two: P(X = 2) = P(X ≤ 2) − P(X ≤ 1) = 0.3828 − 0.1493 = 0.2335. Both agree with the formula.</p></details></li>
+      <li>Late jobs (experiment 10): n = 10 and p = 0.10. Find the probability that exactly 2 of the next 10 cars are late: 0.9298, 0.7361, 0.5811 or 0.1937?<details class="sol"><summary>Solution</summary><p>P(X = 2) = P(X ≤ 2) − P(X ≤ 1) = 0.9298 − 0.7361 = 0.1937. The first two choices are the cumulative entries themselves, the usual mistake with a cumulative table.</p></details></li>
+      <li>Phones (experiment 10): n = 20 and p = 0.10. Find the probability that (a) no more than 6, (b) fewer than 6, (c) exactly 6 and (d) at least 6 of the twenty employees carry the competitor's phone.<details class="sol"><summary>Solution</summary><p>(a) P(X ≤ 6) = 0.9976. (b) P(X &lt; 6) = P(X ≤ 5) = 0.9887. (c) P(X = 6) = P(X ≤ 6) − P(X ≤ 5) = 0.9976 − 0.9887 = 0.0089. (d) P(X ≥ 6) = 1 − P(X ≤ 5) = 1 − 0.9887 = 0.0113.</p></details></li>
+      <li>Service contracts again: find the probability of more than 2 sales in 10 calls, and of at least 4.<details class="sol"><summary>Solution</summary><p>More than 2 is the complement of at most 2: 1 − 0.3828 = 0.6172. At least 4 is the complement of at most 3: 1 − 0.6496 = 0.3504.</p></details></li>
+      <li>A sketch shows bars at 0, 1, 2, 3 and 4 successes. Which bars are shaded for "fewer than two successes"? For "at least two"? For "fewer than two or more than two"?<details class="sol"><summary>Solution</summary><p>Fewer than two: the bars at 0 and 1, P(X ≤ 1). At least two: the bars at 2, 3 and 4, which is 1 − P(X ≤ 1). Fewer than two or more than two: every bar except the one at 2, which is 1 − P(X = 2). Sketching the bars before opening the table settles which rule to use.</p></details></li>
+    </ol>
+  </div>
+</details>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 3: state the two conditions a discrete probability distribution must meet. For the plumber's service calls, compute the expected value, and say in one sentence what it does and does not tell the plumber.<details class="sol"><summary>Solution</summary><p>Each probability is between 0 and 1, and the probabilities add to 1. E(X) = 0(0.05) + 1(0.10) + 2(0.30) + 3(0.25) + 4(0.20) + 5(0.10) = 2.75 calls. It is the average number of calls per Sunday over many Sundays, the point where the distribution balances. It is not the number to expect on any one Sunday, when 2 calls is most likely and 2.75 is impossible.</p></details></li>
+  <li>From experiments 2 and 4: find the mean discount on the scratch card and the budget for 2,000 cards. Then explain in what sense the expected payoffs of Unit 6 were expected values, using the oil well.<details class="sol"><summary>Solution</summary><p>E(X) = 10(0.50) + 25(0.40) + 50(0.08) + 100(0.02) = $21, so 2,000 cards cost about $42,000. In Unit 6 the payoff from investing in a well was a random variable: $30 million with probability 0.2 and −$5 million with probability 0.8. Its expected value, 30(0.2) + (−5)(0.8) = $2 million, was the expected payoff of investing.</p></details></li>
+  <li>From experiment 5: for the bed and breakfast, give the mean, the variance and the standard deviation with their units, and interpret the standard deviation.<details class="sol"><summary>Solution</summary><p>μ = 4.71 rooms, σ² = 4.226 rooms squared and σ = 2.056 rooms. On a typical February night the number of rooms rented is about 2 away from its mean of 4.71. The values within one standard deviation of the mean, 3 to 6 rooms, have a combined probability of 0.58.</p></details></li>
+  <li>From experiment 6: report the mean of 10, 100, 1,000 and 10,000 simulated Sundays, with your seed. Say what settles down as the number of draws grows, and what never changes.<details class="sol"><summary>Solution</summary><p>With seed 123: 3.20, 2.85, 2.762 and 2.760. The mean of the draws settles on the expected value, 2.75, and the relative frequency of each value settles on its probability; the largest gap falls from 0.20 to 0.003. The distribution itself, with μ = 2.75 and σ = 1.299, does not change: it describes the long run, and the draws are one sample from it.</p></details></li>
+  <li>From experiment 12: give the expected return and standard deviation of each fund, and the expected return of the two held together. Recommend one fund to an investor who dislikes risk, and explain why holding both does not reduce risk.<details class="sol"><summary>Solution</summary><p>E(X) = $1,310 and σ<sub>X</sub> = $1,124.68; E(Y) = $1,290 and σ<sub>Y</sub> = $2,704.24; E(X + Y) = $2,600. The income fund: it has the higher expected return and the lower risk, with a coefficient of variation of 86% against 210%. Holding both does not help because the two move together, with a correlation of 0.992: the standard deviation of the sum, $3,822.30, is almost the sum of the two standard deviations.</p></details></li>
+  <li><span class="tag-long">Long course</span> From experiments 8 to 10: state the four conditions for a binomial experiment. Compute the probability that exactly two of three customers sign up for the loyalty card, by listing outcomes and by the formula. For the telemarketer, give P(0), P(2), the mean and the standard deviation. For the twenty employees, give the probabilities of no more than 6, fewer than 6, exactly 6 and at least 6.<details class="sol"><summary>Solution</summary><p>A fixed number n of identical trials; two outcomes per trial; the same probability of success p on every trial; independent trials. Customers: ssf, sfs and fss each have probability (0.25)²(0.75) = 0.0469, so P(2) = 3 × 0.0469 = 0.1406, and the formula gives [3!/(2! 1!)](0.25)²(0.75) = 0.1406. Telemarketer: P(0) = 0.0282, P(2) = 0.2335, μ = 3 and σ = 1.449. Employees: 0.9976, 0.9887, 0.0089 and 0.0113.</p></details></li>
+  <li><span class="tag-long">Long course</span> From experiments 11 and 14: say how the shape of a binomial distribution depends on p and on n. Then, for a student who guesses on a test of 100 four-choice questions, give the expected score, the standard deviation and a judgment on the chance of passing at 60%. Contrast it with a ten-question true-or-false quiz.<details class="sol"><summary>Solution</summary><p>The distribution is positively skewed when p &lt; 0.50, negatively skewed when p &gt; 0.50 and symmetric when p = 0.50, and the skew fades as n grows. Guessing: μ = 100 × 0.25 = 25 and σ = 4.33. A score of 60 is eight standard deviations above the mean, so passing by guessing is impossible in practice; none of 10,000 simulated students passed. On ten true-or-false questions the probability of 6 or more is 0.377, because the test is short and each guess is right half the time.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
+  <li>For every expected value and variance: the table with its columns, x · P(x) and (x − μ)² · P(x), and their totals.</li>
+  <li>For every simulation: the seed and the number of draws.</li>
+  <li>One screenshot of the balance beam in Part 1, level, with a sentence on what the support marks.</li>
+  <li>If binomial questions are assigned: n, p and the event written as an inequality before each probability.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulated draws. Gives every mean and standard deviation with its unit, and every probability between 0 and 1.</td></tr>
+    <tr><td>Reasoning</td><td>Checks that the probabilities add to 1 before computing. Shows the weighted sum behind each expected value. Keeps the distribution's μ and σ apart from the mean and standard deviation of a sample.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: the table columns, the position of the support, the relative frequencies of the draws.</td></tr>
+    <tr><td>Communication</td><td>Says in words what an expected value means for a decision that is repeated, and what the standard deviation says about a single outcome.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: check that a list of probabilities is a distribution, compute its expected value, variance and standard deviation, draw from it and compare the draws with the theory, compute binomial probabilities from the formula and from the built-in functions, combine two random variables, and work out what guessing earns on a test. Everything computed from a formula matches the page exactly; the simulated draws match in behavior, not digit for digit, because the random generators differ.</p>
+<p>No data file is needed.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U07_expected_value_and_binomial.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 7 LAB: EXPECTED VALUE AND THE BINOMIAL DISTRIBUTION         ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+options(scipen = 999)                                 #PRINT SMALL NUMBERS AS DECIMALS
+
+#THE MEAN, VARIANCE AND STANDARD DEVIATION OF A DISCRETE DISTRIBUTION: VALUES x WITH PROBABILITIES p
+describe &lt;- function(x, p) {
+  stopifnot(all(p &gt;= 0), all(p &lt;= 1), abs(sum(p) - 1) &lt; 1e-9)   #THE TWO CONDITIONS A DISTRIBUTION MUST MEET
+  mu &lt;- sum(x * p); v &lt;- sum((x - mu)^2 * p)
+  c(mean = mu, variance = v, sd = sqrt(v))
+}
+
+###########################################################################
+##STEP 1 (PART 1): A DISTRIBUTION AND ITS BALANCE POINT.                 ##
+###########################################################################
+
+#EXPERIMENT 1: TWO COINS. LIST THE SAMPLE SPACE, COUNT THE HEADS, TABULATE
+tosses &lt;- expand.grid(first = c("T", "H"), second = c("T", "H"))
+heads &lt;- rowSums(tosses == "H")
+table(heads) / nrow(tosses)                           #0.25, 0.50, 0.25
+describe(0:2, c(0.25, 0.50, 0.25))                    #MEAN 1
+try(describe(0:2, c(0.25, 0.50, 0.15)))               #AN ERROR: THE PROBABILITIES ADD TO 0.90
+describe(0:2, c(0.25, 0.60, 0.15))["mean"]            #REPAIRED, BUT A DIFFERENT DISTRIBUTION: 0.90
+
+#EXPERIMENT 2: THE EXPECTED PAYOFFS OF UNIT 6 WERE EXPECTED VALUES
+describe(c(-10, -5), c(0.5, 0.5))                     #A ROUTE TO WORK: -7.5
+describe(c(-5, 30), c(0.8, 0.2))                      #AN OIL WELL: MEAN 2, VARIANCE 196, SD 14
+
+#EXPERIMENT 3: SERVICE CALLS, AND THE MEAN AS THE BALANCE POINT
+calls &lt;- 0:5; p_calls &lt;- c(0.05, 0.10, 0.30, 0.25, 0.20, 0.10)
+data.frame(x = calls, p = p_calls, x_times_p = calls * p_calls)
+describe(calls, p_calls)                              #2.75, 1.6875, 1.299
+sapply(c(2, 2.75, 3), function(m) sum((calls - m) * p_calls))   #0.75, 0, -0.25: LEVEL ONLY WITH THE SUPPORT AT THE MEAN
+52 * 2.75                                             #ABOUT 143 CALLS OVER A YEAR OF SUNDAYS
+
+#EXPERIMENT 4: A SCRATCH CARD
+prize &lt;- c(10, 25, 50, 100)
+describe(prize, c(0.50, 0.40, 0.08, 0.02))["mean"]    #21
+2000 * 21                                             #THE BUDGET FOR 2,000 CARDS: 42,000
+describe(prize, c(0.47, 0.40, 0.08, 0.05))["mean"]    #23.7
+
+#EXPERIMENT 5: A BED AND BREAKFAST. VARIANCE AND STANDARD DEVIATION
+rooms &lt;- 0:7; p_rooms &lt;- c(0.05, 0.05, 0.06, 0.10, 0.13, 0.20, 0.15, 0.26)
+inn &lt;- describe(rooms, p_rooms); round(inn, 3)        #4.71, 4.226, 2.056
+round(data.frame(x = rooms, p = p_rooms, x_times_p = rooms * p_rooms, dev_sq = (rooms - inn[["mean"]])^2, dev_sq_times_p = (rooms - inn[["mean"]])^2 * p_rooms), 3)
+near &lt;- rooms &gt; inn[["mean"]] - inn[["sd"]] &amp; rooms &lt; inn[["mean"]] + inn[["sd"]]
+rooms[near]; sum(p_rooms[near])                       #3, 4, 5, 6: PROBABILITY 0.58
+round(sum((rooms - inn[["mean"]]) * p_rooms), 10)     #0: UNSQUARED DEVIATIONS ALWAYS CANCEL
+
+###########################################################################
+##STEP 2 (PART 2): SIMULATION AGAINST THEORY.                            ##
+###########################################################################
+
+#EXPERIMENT 6: A THOUSAND SUNDAYS, AND THEN TEN THOUSAND
+set.seed(123)
+sundays &lt;- sample(calls, 10000, replace = TRUE, prob = p_calls)
+for (n in c(10, 100, 1000, 10000)) {
+  rel_freq &lt;- table(factor(sundays[1:n], levels = calls)) / n
+  cat(n, "draws: mean", round(mean(sundays[1:n]), 3), " sd", round(sd(sundays[1:n]), 3), " largest gap", round(max(abs(rel_freq - p_calls)), 3), "\n")
+}
+barplot(rbind(p_calls, table(factor(sundays[1:1000], levels = calls)) / 1000), beside = TRUE, names.arg = calls,
+        legend.text = c("probability", "relative frequency in 1,000 draws"), xlab = "service calls")
+plot(cumsum(sundays) / seq_along(sundays), type = "l", log = "x", xlab = "draws so far", ylab = "mean of the draws"); abline(h = 2.75, lty = 2)
+
+#EXPERIMENT 7: A DIE NEVER ROLLS 3.5
+round(describe(1:6, rep(1/6, 6)), 3)                  #3.5, 2.917, 1.708
+set.seed(123)
+rolls &lt;- sample(1:6, 10000, replace = TRUE)
+sapply(c(10, 100, 1000, 10000), function(n) mean(rolls[1:n]))   #SETTLING ON 3.5
+10000 * (4 - 3.5)                                     #WHAT THE HOUSE EXPECTS FROM 10,000 ROUNDS AT $4: 5,000
+
+###########################################################################
+##STEP 3 (PART 3, LONG COURSE): THE BINOMIAL DISTRIBUTION.               ##
+###########################################################################
+
+#EXPERIMENT 8: TWO OF THREE CUSTOMERS SIGN UP. LIST THE OUTCOMES, THEN USE THE FORMULA
+customers &lt;- expand.grid(rep(list(c("s", "f")), 3), stringsAsFactors = FALSE)
+k &lt;- rowSums(customers == "s")
+data.frame(outcome = apply(customers, 1, paste, collapse = ""), successes = k, probability = 0.25^k * 0.75^(3 - k))
+sum((0.25^k * 0.75^(3 - k))[k == 2])                  #THREE OUTCOMES OF 0.0469 EACH: 0.1406
+choose(3, 2) * 0.25^2 * 0.75^1                        #THE FORMULA: 3 x 0.0469 = 0.1406
+dbinom(0:3, 3, 0.25)                                  #THE WHOLE DISTRIBUTION: 0.4219, 0.4219, 0.1406, 0.0156
+1 - dbinom(0, 3, 0.25)                                #AT LEAST ONE SIGNS UP: 0.5781
+
+#EXPERIMENT 9: TEN CALLS
+round(c(dbinom(0, 10, 0.3), choose(10, 2), dbinom(2, 10, 0.3)), 4)   #0.0282, 45 WAYS, 0.2335
+c(mean = 10 * 0.3, sd = sqrt(10 * 0.3 * 0.7))         #3 AND 1.449
+1 - dbinom(0, 10, 0.3)                                #AT LEAST ONE SALE: 0.9718
+set.seed(123)
+days &lt;- rbinom(1000, 10, 0.3)                         #1,000 DAYS OF TEN CALLS
+c(no_sales = mean(days == 0), two_sales = mean(days == 2), mean_sales = mean(days))
+
+#EXPERIMENT 10: THE WORDING OF AN EVENT. pbinom IS CUMULATIVE: P(X &lt;= x)
+c(mean = 20 * 0.1, sd = sqrt(20 * 0.1 * 0.9))         #2 AND 1.34
+round(c(no_more_than_6 = pbinom(6, 20, 0.1), fewer_than_6 = pbinom(5, 20, 0.1),
+        exactly_6 = pbinom(6, 20, 0.1) - pbinom(5, 20, 0.1), at_least_6 = 1 - pbinom(5, 20, 0.1)), 4)   #0.9976, 0.9887, 0.0089, 0.0113
+round(dbinom(2, 10, 0.1), 4)                          #EXACTLY 2 OF 10 CARS LATE: 0.1937
+
+#EXPERIMENT 11: THE SHAPE OF THE BINOMIAL
+par(mfrow = c(3, 3))
+for (n in c(5, 10, 20)) for (p in c(0.2, 0.5, 0.8)) barplot(dbinom(0:n, n, p), names.arg = 0:n, main = paste0("n = ", n, ", p = ", p))
+par(mfrow = c(1, 1))
+within_2_sd &lt;- function(n, p) {
+  mu &lt;- n * p; s &lt;- sqrt(n * p * (1 - p)); x &lt;- 0:n
+  sum(dbinom(x[x &gt;= mu - 2 * s - 1e-9 &amp; x &lt;= mu + 2 * s + 1e-9], n, p))
+}
+round(sapply(c(5, 10, 20, 50, 100), within_2_sd, p = 0.2), 3)   #0.942, 0.967, 0.956, 0.951, 0.967: ABOUT 95% EVERY TIME
+round(pbinom(59, 100, 0.5, lower.tail = FALSE), 4)    #60 OR MORE HEADS IN 100 TOSSES: 0.0284
+
+###########################################################################
+##STEP 4 (PART 4): SUMS OF TWO RANDOM VARIABLES.                         ##
+###########################################################################
+
+covar &lt;- function(x, y, p) sum((x - sum(x * p)) * (y - sum(y * p)) * p)   #COVARIANCE FROM PROBABILITIES
+
+#EXPERIMENT 12: TWO FUNDS IN THE SAME ECONOMY
+economy &lt;- c(recession = 0.20, steady = 0.50, boom = 0.30)
+income &lt;- c(-800, 1500, 2400); growth &lt;- c(-3500, 1400, 4300)
+a &lt;- describe(income, economy); b &lt;- describe(growth, economy); both &lt;- describe(income + growth, economy)
+round(rbind(income = a, growth = b, both = both), 2)  #MEANS 1310, 1290, 2600; SDs 1124.68, 2704.24, 3822.30
+round(c(income = a[["sd"]] / a[["mean"]], growth = b[["sd"]] / b[["mean"]]), 2)   #COEFFICIENTS OF VARIATION: 0.86 AND 2.10
+a[["sd"]] + b[["sd"]]                                 #3828.92: ALMOST THE SD OF THE SUM
+covar(income, growth, economy) / (a[["sd"]] * b[["sd"]])   #BECAUSE THE CORRELATION IS 0.992
+a[["variance"]] + b[["variance"]] + 2 * covar(income, growth, economy)   #14610000, THE VARIANCE OF THE SUM
+market &lt;- c(weak = 0.25, normal = 0.60, strong = 0.15); A &lt;- c(-1500, 2500, 4000); B &lt;- c(-4000, 3000, 6000)   #THE SLIDES' PORTFOLIOS A AND B
+round(c(describe(A, market)[["mean"]], describe(B, market)[["mean"]], describe(A + B, market)[["mean"]]))      #1725, 1700 AND 3425
+
+#EXPERIMENT 13: WHEN RISKS DO NOT ADD
+dice &lt;- expand.grid(x = 1:6, y = 1:6); p36 &lt;- rep(1/36, 36)
+round(describe(dice$x + dice$y, p36), 3)              #7, 5.833, 2.415
+2 * describe(1:6, rep(1/6, 6))[["sd"]]                #3.416: STANDARD DEVIATIONS DO NOT ADD
+round(covar(dice$x, dice$y, p36), 10)                 #0: INDEPENDENT, SO THE VARIANCES ADD
+hedge &lt;- c(2000, -500, -1100)                         #A HEDGE: PAYS IN A RECESSION, COSTS OTHERWISE
+round(rbind(hedge = describe(hedge, economy), income_plus_hedge = describe(income + hedge, economy)), 2)   #MEANS -180 AND 1130; SDs 1120.54 AND 134.54
+round(c(covariance = covar(income, hedge, economy), correlation = covar(income, hedge, economy) / (a[["sd"]] * describe(hedge, economy)[["sd"]])), 3)   #-1251200 AND -0.993
+round(rbind(half_income_half_growth = describe(0.5 * income + 0.5 * growth, economy), half_income_half_hedge = describe(0.5 * income + 0.5 * hedge, economy)), 2)   #1300 AND 1911.15; 565 AND 67.27
+
+###########################################################################
+##STEP 5 (PART 5, LONG COURSE): GUESSING ON A MULTIPLE-CHOICE TEST.      ##
+###########################################################################
+
+#EXPERIMENT 14: A HUNDRED QUESTIONS, FOUR CHOICES
+c(mean = 100 * 1/4, sd = sqrt(100 * 1/4 * 3/4))       #25 AND 4.33
+signif(pbinom(59, 100, 1/4, lower.tail = FALSE), 2)   #60 OR MORE BY GUESSING: 0.00000000000013
+set.seed(123)
+scores &lt;- rbinom(10000, 100, 1/4)                     #10,000 STUDENTS WHO GUESS EVERY QUESTION
+c(passed = sum(scores &gt;= 60), mean = mean(scores), best = max(scores))
+round(pbinom(34, 100, 1/4, lower.tail = FALSE), 4)    #35 OR MORE: 0.0164
+round(c(pbinom(5, 10, 1/2, lower.tail = FALSE), pbinom(5, 10, 1/4, lower.tail = FALSE)), 4)   #TEN QUESTIONS, 6 TO PASS: 0.3770 TRUE-OR-FALSE, 0.0197 WITH FOUR CHOICES
+
+#EXPERIMENT 15: KNOWING HALF. THE KNOWN ANSWERS ARE CERTAIN; THE REST ARE BINOMIAL
+test_score &lt;- function(n, m, know, pass) {
+  known &lt;- round(know * n); guessed &lt;- n - known; needed &lt;- ceiling(pass * n - 1e-9) - known
+  c(expected = known + guessed / m, sd = sqrt(guessed * (1 / m) * (1 - 1 / m)),
+    p_pass = if (needed &lt;= 0) 1 else pbinom(needed - 1, guessed, 1 / m, lower.tail = FALSE))
+}
+round(rbind(test_score(100, 4, 0.5, 0.6), test_score(100, 4, 0.5, 0.7), test_score(100, 4, 0.6, 0.7)), 4)   #62.5, 3.06, 0.8363; 0.0139; 70, 2.74, 0.5605
+c(blind_guess = 1/4 * 1 + 3/4 * (-1/3), one_choice_ruled_out = 1/3 * 1 + 2/3 * (-1/3))   #A DEDUCTION OF 1/3: 0 AND 1/9 OF A POINT
+
+###########################################################################
+##STEP 6 (TABLES): THE CUMULATIVE BINOMIAL TABLE.                        ##
+###########################################################################
+
+p_cols &lt;- c(0.01, 0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 0.95, 0.99)
+block &lt;- sapply(p_cols, function(p) pbinom(0:10, 10, p)); dimnames(block) &lt;- list(x = 0:10, p = p_cols)
+round(block, 4)                                       #THE BLOCK FOR n = 10: ROW x, COLUMN p, ENTRY P(X &lt;= x)
+0.3828 - 0.1493                                       #EXACTLY 2 SALES, AS READ FROM THE TABLE: 0.2335
+1 - 0.9887                                            #AT LEAST 6 PHONES, AS READ FROM THE TABLE: 0.0113
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U07_expected_value_and_binomial.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 7 LAB: EXPECTED VALUE AND THE BINOMIAL DISTRIBUTION         ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+from itertools import product
+from math import ceil, comb, sqrt
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+#THE MEAN, VARIANCE AND STANDARD DEVIATION OF A DISCRETE DISTRIBUTION: VALUES x WITH PROBABILITIES p
+def describe(x, p):
+    x = np.asarray(x, dtype=float); p = np.asarray(p, dtype=float)
+    assert (p &gt;= 0).all() and (p &lt;= 1).all() and abs(p.sum() - 1) &lt; 1e-9, "not a probability distribution"   #THE TWO CONDITIONS
+    mu = float((x * p).sum()); v = float(((x - mu) ** 2 * p).sum())
+    return {"mean": round(mu, 4), "variance": round(v, 4), "sd": round(sqrt(v), 4)}
+
+
+###########################################################################
+##STEP 1 (PART 1): A DISTRIBUTION AND ITS BALANCE POINT.                 ##
+###########################################################################
+
+#EXPERIMENT 1: TWO COINS. LIST THE SAMPLE SPACE, COUNT THE HEADS, TABULATE
+heads = pd.Series([toss.count("H") for toss in product("TH", repeat=2)])
+print(heads.value_counts(normalize=True).sort_index().to_dict())   #0.25, 0.50, 0.25
+print(describe([0, 1, 2], [0.25, 0.50, 0.25]))                  #MEAN 1
+try:
+    describe([0, 1, 2], [0.25, 0.50, 0.15])                     #THE PROBABILITIES ADD TO 0.90
+except AssertionError as problem:
+    print("error:", problem)
+print(describe([0, 1, 2], [0.25, 0.60, 0.15])["mean"])          #REPAIRED, BUT A DIFFERENT DISTRIBUTION: 0.90
+
+#EXPERIMENT 2: THE EXPECTED PAYOFFS OF UNIT 6 WERE EXPECTED VALUES
+print(describe([-10, -5], [0.5, 0.5]))                          #A ROUTE TO WORK: -7.5
+print(describe([-5, 30], [0.8, 0.2]))                           #AN OIL WELL: MEAN 2, VARIANCE 196, SD 14
+
+#EXPERIMENT 3: SERVICE CALLS, AND THE MEAN AS THE BALANCE POINT
+calls = np.arange(6); p_calls = np.array([0.05, 0.10, 0.30, 0.25, 0.20, 0.10])
+print(pd.DataFrame({"x": calls, "p": p_calls, "x_times_p": calls * p_calls}))
+print(describe(calls, p_calls))                                 #2.75, 1.6875, 1.299
+print([round(float(((calls - m) * p_calls).sum()), 4) for m in (2, 2.75, 3)])   #0.75, 0, -0.25: LEVEL ONLY WITH THE SUPPORT AT THE MEAN
+print(52 * 2.75)                                                #ABOUT 143 CALLS OVER A YEAR OF SUNDAYS
+
+#EXPERIMENT 4: A SCRATCH CARD
+prize = [10, 25, 50, 100]
+print(describe(prize, [0.50, 0.40, 0.08, 0.02])["mean"])        #21
+print(2000 * 21)                                                #THE BUDGET FOR 2,000 CARDS: 42,000
+print(describe(prize, [0.47, 0.40, 0.08, 0.05])["mean"])        #23.7
+
+#EXPERIMENT 5: A BED AND BREAKFAST. VARIANCE AND STANDARD DEVIATION
+rooms = np.arange(8); p_rooms = np.array([0.05, 0.05, 0.06, 0.10, 0.13, 0.20, 0.15, 0.26])
+inn = describe(rooms, p_rooms); print(inn)                      #4.71, 4.226, 2.056
+print(pd.DataFrame({"x": rooms, "p": p_rooms, "x_times_p": rooms * p_rooms, "dev_sq": (rooms - inn["mean"]) ** 2,
+                    "dev_sq_times_p": (rooms - inn["mean"]) ** 2 * p_rooms}).round(3))
+near = (rooms &gt; inn["mean"] - inn["sd"]) &amp; (rooms &lt; inn["mean"] + inn["sd"])
+print(rooms[near].tolist(), round(float(p_rooms[near].sum()), 2))   #3, 4, 5, 6: PROBABILITY 0.58
+print(abs(round(float(((rooms - inn["mean"]) * p_rooms).sum()), 10)))   #0: UNSQUARED DEVIATIONS ALWAYS CANCEL
+
+###########################################################################
+##STEP 2 (PART 2): SIMULATION AGAINST THEORY.                            ##
+###########################################################################
+
+#EXPERIMENT 6: A THOUSAND SUNDAYS, AND THEN TEN THOUSAND
+rng = np.random.default_rng(123)
+sundays = rng.choice(calls, size=10000, p=p_calls)
+for n in (10, 100, 1000, 10000):
+    rel_freq = np.bincount(sundays[:n], minlength=6) / n
+    print(n, "draws: mean", round(float(sundays[:n].mean()), 3), " sd", round(float(sundays[:n].std(ddof=1)), 3),
+          " largest gap", round(float(np.abs(rel_freq - p_calls).max()), 3))
+plt.bar(calls - 0.2, p_calls, width=0.4, label="probability")
+plt.bar(calls + 0.2, np.bincount(sundays[:1000], minlength=6) / 1000, width=0.4, label="relative frequency in 1,000 draws")
+plt.xlabel("service calls"); plt.legend(); plt.show()
+plt.plot(np.arange(1, 10001), sundays.cumsum() / np.arange(1, 10001)); plt.axhline(2.75, linestyle="--"); plt.xscale("log")
+plt.xlabel("draws so far"); plt.ylabel("mean of the draws"); plt.show()
+
+#EXPERIMENT 7: A DIE NEVER ROLLS 3.5
+print(describe(range(1, 7), [1 / 6] * 6))                       #3.5, 2.917, 1.708
+rolls = np.random.default_rng(123).integers(1, 7, size=10000)
+print([round(float(rolls[:n].mean()), 3) for n in (10, 100, 1000, 10000)])   #SETTLING ON 3.5
+print(10000 * (4 - 3.5))                                        #WHAT THE HOUSE EXPECTS FROM 10,000 ROUNDS AT $4: 5,000
+
+###########################################################################
+##STEP 3 (PART 3, LONG COURSE): THE BINOMIAL DISTRIBUTION.               ##
+###########################################################################
+
+
+def binom_pmf(x, n, p):                                         #P(X = x): THE NUMBER OF ARRANGEMENTS TIMES THE PROBABILITY OF ONE
+    return comb(n, x) * p ** x * (1 - p) ** (n - x)
+
+
+def binom_cdf(x, n, p):                                         #P(X &lt;= x): CUMULATIVE
+    return sum(binom_pmf(j, n, p) for j in range(0, x + 1))
+
+
+def binom_upper(x, n, p):                                       #P(X &gt;= x), ADDED UP DIRECTLY SO THAT TINY PROBABILITIES SURVIVE
+    return sum(binom_pmf(j, n, p) for j in range(x, n + 1))
+
+
+#EXPERIMENT 8: TWO OF THREE CUSTOMERS SIGN UP. LIST THE OUTCOMES, THEN USE THE FORMULA
+customers = pd.DataFrame({"outcome": ["".join(o) for o in product("sf", repeat=3)]})
+customers["successes"] = customers["outcome"].str.count("s")
+customers["probability"] = 0.25 ** customers["successes"] * 0.75 ** (3 - customers["successes"])
+print(customers.round(4))
+print(round(float(customers.loc[customers["successes"] == 2, "probability"].sum()), 4))   #THREE OUTCOMES OF 0.0469 EACH: 0.1406
+print(round(comb(3, 2) * 0.25 ** 2 * 0.75 ** 1, 4))             #THE FORMULA: 3 x 0.0469 = 0.1406
+print([round(binom_pmf(x, 3, 0.25), 4) for x in range(4)])      #THE WHOLE DISTRIBUTION: 0.4219, 0.4219, 0.1406, 0.0156
+print(round(1 - binom_pmf(0, 3, 0.25), 4))                      #AT LEAST ONE SIGNS UP: 0.5781
+
+#EXPERIMENT 9: TEN CALLS
+print(round(binom_pmf(0, 10, 0.3), 4), comb(10, 2), round(binom_pmf(2, 10, 0.3), 4))   #0.0282, 45 WAYS, 0.2335
+print(10 * 0.3, round(sqrt(10 * 0.3 * 0.7), 3))                 #3 AND 1.449
+print(round(1 - binom_pmf(0, 10, 0.3), 4))                      #AT LEAST ONE SALE: 0.9718
+days = np.random.default_rng(123).binomial(10, 0.3, size=1000)  #1,000 DAYS OF TEN CALLS
+print(float((days == 0).mean()), float((days == 2).mean()), float(days.mean()))
+
+#EXPERIMENT 10: THE WORDING OF AN EVENT
+print(20 * 0.1, round(sqrt(20 * 0.1 * 0.9), 2))                 #2 AND 1.34
+print({"no more than 6": round(binom_cdf(6, 20, 0.1), 4), "fewer than 6": round(binom_cdf(5, 20, 0.1), 4),
+       "exactly 6": round(binom_cdf(6, 20, 0.1) - binom_cdf(5, 20, 0.1), 4), "at least 6": round(1 - binom_cdf(5, 20, 0.1), 4)})   #0.9976, 0.9887, 0.0089, 0.0113
+print(round(binom_pmf(2, 10, 0.1), 4))                          #EXACTLY 2 OF 10 CARS LATE: 0.1937
+
+#EXPERIMENT 11: THE SHAPE OF THE BINOMIAL
+fig, axes = plt.subplots(3, 3, figsize=(9, 7))
+for i, n in enumerate((5, 10, 20)):
+    for j, p in enumerate((0.2, 0.5, 0.8)):
+        axes[i, j].bar(range(n + 1), [binom_pmf(x, n, p) for x in range(n + 1)]); axes[i, j].set_title(f"n = {n}, p = {p}")
+plt.tight_layout(); plt.show()
+
+
+def within_2_sd(n, p):
+    mu = n * p; s = sqrt(n * p * (1 - p))
+    return sum(binom_pmf(x, n, p) for x in range(n + 1) if mu - 2 * s - 1e-9 &lt;= x &lt;= mu + 2 * s + 1e-9)
+
+
+print([round(within_2_sd(n, 0.2), 3) for n in (5, 10, 20, 50, 100)])   #0.942, 0.967, 0.956, 0.951, 0.967: ABOUT 95% EVERY TIME
+print(round(binom_upper(60, 100, 0.5), 4))                      #60 OR MORE HEADS IN 100 TOSSES: 0.0284
+
+###########################################################################
+##STEP 4 (PART 4): SUMS OF TWO RANDOM VARIABLES.                         ##
+###########################################################################
+
+
+def covar(x, y, p):                                             #COVARIANCE FROM PROBABILITIES
+    x = np.asarray(x, dtype=float); y = np.asarray(y, dtype=float); p = np.asarray(p, dtype=float)
+    return float(((x - (x * p).sum()) * (y - (y * p).sum()) * p).sum())
+
+
+#EXPERIMENT 12: TWO FUNDS IN THE SAME ECONOMY
+economy = np.array([0.20, 0.50, 0.30])                          #RECESSION, STEADY GROWTH, BOOM
+income = np.array([-800, 1500, 2400]); growth = np.array([-3500, 1400, 4300])
+a = describe(income, economy); b = describe(growth, economy); both = describe(income + growth, economy)
+print(pd.DataFrame([a, b, both], index=["income", "growth", "both"]).round(2))   #MEANS 1310, 1290, 2600; SDs 1124.68, 2704.24, 3822.30
+print(round(a["sd"] / a["mean"], 2), round(b["sd"] / b["mean"], 2))     #COEFFICIENTS OF VARIATION: 0.86 AND 2.10
+print(round(a["sd"] + b["sd"], 2))                              #3828.92: ALMOST THE SD OF THE SUM
+print(round(covar(income, growth, economy) / (a["sd"] * b["sd"]), 4))   #BECAUSE THE CORRELATION IS 0.992
+print(a["variance"] + b["variance"] + 2 * covar(income, growth, economy))   #14610000, THE VARIANCE OF THE SUM
+market = np.array([0.25, 0.60, 0.15]); A = np.array([-1500, 2500, 4000]); B = np.array([-4000, 3000, 6000])   #THE SLIDES' PORTFOLIOS A AND B
+print(round(describe(A, market)["mean"]), round(describe(B, market)["mean"]), round(describe(A + B, market)["mean"]))   #1725, 1700 AND 3425
+
+#EXPERIMENT 13: WHEN RISKS DO NOT ADD
+dice = np.array(list(product(range(1, 7), repeat=2))); p36 = np.full(36, 1 / 36)
+print(describe(dice.sum(axis=1), p36))                          #7, 5.833, 2.415
+print(round(2 * describe(range(1, 7), [1 / 6] * 6)["sd"], 3))   #3.416: STANDARD DEVIATIONS DO NOT ADD
+print(abs(round(covar(dice[:, 0], dice[:, 1], p36), 10)))       #0: INDEPENDENT, SO THE VARIANCES ADD
+hedge = np.array([2000, -500, -1100])                           #A HEDGE: PAYS IN A RECESSION, COSTS OTHERWISE
+h = describe(hedge, economy)
+print(pd.DataFrame([h, describe(income + hedge, economy)], index=["hedge", "income + hedge"]).round(2))   #MEANS -180 AND 1130; SDs 1120.54 AND 134.54
+print(covar(income, hedge, economy), round(covar(income, hedge, economy) / (a["sd"] * h["sd"]), 3))      #-1251200 AND -0.993
+print(pd.DataFrame([describe(0.5 * income + 0.5 * growth, economy), describe(0.5 * income + 0.5 * hedge, economy)],
+                   index=["half income, half growth", "half income, half hedge"]).round(2))            #1300 AND 1911.15; 565 AND 67.27
+
+###########################################################################
+##STEP 5 (PART 5, LONG COURSE): GUESSING ON A MULTIPLE-CHOICE TEST.      ##
+###########################################################################
+
+#EXPERIMENT 14: A HUNDRED QUESTIONS, FOUR CHOICES
+print(100 * 1 / 4, round(sqrt(100 * 1 / 4 * 3 / 4), 2))         #25 AND 4.33
+print(f"{binom_upper(60, 100, 1 / 4):.1e}")                     #60 OR MORE BY GUESSING: 1.2e-13
+scores = np.random.default_rng(123).binomial(100, 1 / 4, size=10000)   #10,000 STUDENTS WHO GUESS EVERY QUESTION
+print(int((scores &gt;= 60).sum()), round(float(scores.mean()), 2), int(scores.max()))
+print(round(binom_upper(35, 100, 1 / 4), 4))                    #35 OR MORE: 0.0164
+print(round(binom_upper(6, 10, 1 / 2), 4), round(binom_upper(6, 10, 1 / 4), 4))   #TEN QUESTIONS, 6 TO PASS: 0.377 TRUE-OR-FALSE, 0.0197 WITH FOUR CHOICES
+
+
+#EXPERIMENT 15: KNOWING HALF. THE KNOWN ANSWERS ARE CERTAIN; THE REST ARE BINOMIAL
+def test_score(n, m, know, pass_share):
+    known = round(know * n); guessed = n - known; needed = ceil(pass_share * n - 1e-9) - known
+    p_pass = 1.0 if needed &lt;= 0 else binom_upper(needed, guessed, 1 / m)
+    return {"expected": known + guessed / m, "sd": round(sqrt(guessed * (1 / m) * (1 - 1 / m)), 2), "p_pass": round(p_pass, 4)}
+
+
+print(test_score(100, 4, 0.5, 0.6))                             #62.5, 3.06, 0.8363
+print(test_score(100, 4, 0.5, 0.7))                             #0.0139
+print(test_score(100, 4, 0.6, 0.7))                             #70, 2.74, 0.5605
+print(round(1 / 4 * 1 + 3 / 4 * (-1 / 3), 4), round(1 / 3 * 1 + 2 / 3 * (-1 / 3), 4))   #A DEDUCTION OF 1/3: 0 AND 1/9 OF A POINT
+
+###########################################################################
+##STEP 6 (TABLES): THE CUMULATIVE BINOMIAL TABLE.                        ##
+###########################################################################
+
+p_cols = [0.01, 0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 0.95, 0.99]
+print(pd.DataFrame({p: [binom_cdf(x, 10, p) for x in range(11)] for p in p_cols}).round(4).to_string())   #THE BLOCK FOR n = 10: ROW x, COLUMN p, ENTRY P(X &lt;= x)
+print(round(0.3828 - 0.1493, 4))                                #EXACTLY 2 SALES, AS READ FROM THE TABLE: 0.2335
+print(round(1 - 0.9887, 4))                                     #AT LEAST 6 PHONES, AS READ FROM THE TABLE: 0.0113
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions only; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Start a new workbook. Nothing needs to be imported.</p>
+    <h4>A. Expected value, variance and standard deviation (Part 1)</h4>
+    <ol>
+      <li>Type the service calls 0 to 5 in A2:A7 and their probabilities 0.05, 0.10, 0.30, 0.25, 0.20 and 0.10 in B2:B7. Check the second condition: <code>=SUM(B2:B7)</code> gives 1.</li>
+      <li>In C2 type <code>=A2*B2</code> and fill down to C7. The expected value, in C8: <code>=SUM(C2:C7)</code> gives 2.75. In one step: <code>=SUMPRODUCT(A2:A7,B2:B7)</code>.</li>
+      <li>In D2 type <code>=(A2-$C$8)^2*B2</code> and fill down. The variance, in D8: <code>=SUM(D2:D7)</code> gives 1.6875. The standard deviation: <code>=SQRT(D8)</code> gives 1.299.</li>
+      <li>The balance point: <code>=SUMPRODUCT(A2:A7-2,B2:B7)</code> gives 0.75 with the support at 2, and <code>=SUMPRODUCT(A2:A7-C8,B2:B7)</code> gives 0 with the support at the mean.</li>
+      <li>Replace the values and probabilities with the scratch card (10, 25, 50, 100 and 0.50, 0.40, 0.08, 0.02, clearing rows 6 and 7): the mean is 21. With the bed and breakfast (0 to 7 in eight rows, extending the formulas): 4.71, 4.226 and 2.056.</li>
+    </ol>
+    <h4>B. Draws against the distribution (Part 2)</h4>
+    <ol>
+      <li>With the service calls back in A2:B7, build the cumulative probability below each value: in E2 type 0, in E3 type <code>=E2+B2</code>, and fill down to E7. The column reads 0, 0.05, 0.15, 0.45, 0.70, 0.90.</li>
+      <li>One draw, in G2: <code>=INDEX($A$2:$A$7,MATCH(RAND(),$E$2:$E$7,1))</code>. Fill down to G1001 for 1,000 Sundays.</li>
+      <li><code>=AVERAGE(G2:G1001)</code> is close to 2.75 and <code>=STDEV.S(G2:G1001)</code> is close to 1.299. The relative frequency of 2 calls: <code>=COUNTIF(G2:G1001,2)/1000</code>, close to 0.30. Press F9 for another 1,000 Sundays.</li>
+    </ol>
+    <h4>C. The binomial (Part 3, Long course)</h4>
+    <ol>
+      <li>Two of three customers: <code>=COMBIN(3,2)*0.25^2*0.75^1</code> gives 0.1406, and so does <code>=BINOM.DIST(2,3,0.25,FALSE)</code>. FALSE asks for the probability of exactly that count.</li>
+      <li>Ten calls: <code>=BINOM.DIST(0,10,0.3,FALSE)</code> gives 0.0282 and <code>=BINOM.DIST(2,10,0.3,FALSE)</code> gives 0.2335. The mean is <code>=10*0.3</code> and the standard deviation <code>=SQRT(10*0.3*0.7)</code>, 1.449.</li>
+      <li>TRUE asks for the cumulative probability, P(X ≤ x). No more than 6 of 20: <code>=BINOM.DIST(6,20,0.1,TRUE)</code> gives 0.9976. Fewer than 6: <code>=BINOM.DIST(5,20,0.1,TRUE)</code> gives 0.9887. Exactly 6 is the difference, 0.0089. At least 6: <code>=1-BINOM.DIST(5,20,0.1,TRUE)</code> gives 0.0113.</li>
+      <li>The shape: type 0 to 20 in A12:A32, and in B12 <code>=BINOM.DIST(A12,20,0.2,FALSE)</code>, filled down. Select A11:B32, which takes in the two empty cells above the columns, and insert a column chart. With the empty cells Excel puts the counts 0 to 20 along the axis; without them it draws the counts as a second set of columns. Change 0.2 to 0.5 and 0.8 to see the skew reverse.</li>
+    </ol>
+    <h4>D. Two funds (Part 4)</h4>
+    <ol>
+      <li>On a new sheet type the probabilities 0.20, 0.50 and 0.30 in B2:B4, the income fund's returns −800, 1500 and 2400 in C2:C4, and the growth fund's −3500, 1400 and 4300 in D2:D4. In E2 type <code>=C2+D2</code> and fill down.</li>
+      <li>Expected values, in C5: <code>=SUMPRODUCT($B$2:$B$4,C2:C4)</code>, filled across to E5: 1310, 1290 and 2600.</li>
+      <li>Standard deviations, in C6: <code>=SQRT(SUMPRODUCT($B$2:$B$4,(C2:C4-C5)^2))</code>, filled across: 1124.68, 2704.24 and 3822.30. Compare E6 with <code>=C6+D6</code>, 3828.92.</li>
+      <li>The covariance: <code>=SUMPRODUCT(B2:B4,C2:C4-C5,D2:D4-D5)</code> gives 3,016,100. The correlation: divide by <code>C6*D6</code> for 0.992.</li>
+      <li>Replace the growth fund with the hedge, 2000, −500 and −1100: the sum has mean 1130 and standard deviation 134.54.</li>
+      <li>The slides' portfolios A and B: probabilities 0.25, 0.60 and 0.15, returns −1500, 2500 and 4000 for A and −4000, 3000 and 6000 for B. The same formulas give expected values of 1725, 1700 and 3425.</li>
+    </ol>
+    <h4>E. Guessing (Part 5, Long course)</h4>
+    <ol>
+      <li>Expected score and standard deviation: <code>=100*0.25</code> and <code>=SQRT(100*0.25*0.75)</code>, 25 and 4.33.</li>
+      <li>The probability of 60 or more: <code>=1-BINOM.DIST(59,100,0.25,TRUE)</code>. Excel shows a number too small to tell from zero. Ten true-or-false questions with 6 to pass: <code>=1-BINOM.DIST(5,10,0.5,TRUE)</code> gives 0.377.</li>
+      <li>Knowing 50 answers and guessing 50, with 60 to pass, means at least 10 of the 50 guesses must be right: <code>=1-BINOM.DIST(9,50,0.25,TRUE)</code> gives 0.836.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 7 core: discrete distributions, expected value and variance, the binomial, sums of two random variables (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* a discrete distribution: values xs with probabilities ps. ok says whether the two conditions hold */
+function dist(xs,ps){const sum=ps.reduce((a,b)=>a+b,0),ok=xs.length>0&&ps.every(p=>p>=-1e-12&&p<=1+1e-12)&&Math.abs(sum-1)<1e-6;let mu=0;xs.forEach((x,i)=>{mu+=x*ps[i];});let v=0;
+  const rows=xs.map((x,i)=>{const d2=(x-mu)*(x-mu);v+=d2*ps[i];return{x,p:ps[i],xp:x*ps[i],d2,d2p:d2*ps[i]};});return{ok,sum,mu,v,sd:Math.sqrt(v),rows};}
+/* n seeded draws from the distribution: counts, relative frequencies, the sample mean and standard deviation, and the running mean */
+function draws(xs,ps,n,seed){const u=mulberry32(seed),cum=[];let c=0;ps.forEach(p=>{c+=p;cum.push(c);});const counts=xs.map(()=>0),run=[],first=[];let s=0,s2=0;const step=Math.max(1,Math.floor(n/400));
+  for(let i=0;i<n;i++){const r=u();let k=0;while(k<xs.length-1&&r>=cum[k])k++;counts[k]++;s+=xs[k];s2+=xs[k]*xs[k];if(i<10)first.push(xs[k]);if(i<40||(i+1)%step===0||i===n-1)run.push([i+1,s/(i+1)]);}
+  const mean=s/n,sd=n>1?Math.sqrt(Math.max(0,(s2-n*mean*mean)/(n-1))):NaN;return{n,counts,freq:counts.map(k=>k/n),mean,sd,run,first};}
+/* the binomial: number of ways to place x successes among n trials, the probability of each count, and the cumulative probabilities */
+function choose(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
+function binom(n,p){const pmf=new Array(n+1).fill(0);if(p<=0)pmf[0]=1;else if(p>=1)pmf[n]=1;else{let lc=0;const lp=Math.log(p),lq=Math.log(1-p);for(let k=0;k<=n;k++){pmf[k]=Math.exp(lc+k*lp+(n-k)*lq);lc+=Math.log(n-k)-Math.log(k+1);}}
+  const cdf=[];let c=0;pmf.forEach(v=>{c+=v;cdf.push(Math.min(c,1));});cdf[n]=1;let mode=0;pmf.forEach((v,k)=>{if(v>pmf[mode]+1e-15)mode=k;});return{n,p,pmf,cdf,mean:n*p,v:n*p*(1-p),sd:Math.sqrt(n*p*(1-p)),mode};}
+function binomP(B,lo,hi){lo=Math.max(0,lo);hi=Math.min(B.n,hi);let t=0;for(let j=hi;j>=lo;j--)t+=B.pmf[j];return Math.min(t,1);}
+function binomSim(n,p,reps,seed){const u=mulberry32(seed),counts=new Array(n+1).fill(0);let s=0;for(let r=0;r<reps;r++){let k=0;for(let i=0;i<n;i++)if(u()<p)k++;counts[k]++;s+=k;}return{reps,counts,mean:s/reps};}
+/* two random variables on the same list of states [{p,x,y}]: means, variances, covariance, and the same for the sum */
+function joint(st){let EX=0,EY=0;st.forEach(s=>{EX+=s.p*s.x;EY+=s.p*s.y;});let VX=0,VY=0,cov=0;st.forEach(s=>{VX+=s.p*(s.x-EX)**2;VY+=s.p*(s.y-EY)**2;cov+=s.p*(s.x-EX)*(s.y-EY);});
+  const ES=EX+EY,VS=VX+VY+2*cov,m=new Map();st.forEach(s=>{const k=+(s.x+s.y).toFixed(9);m.set(k,(m.get(k)||0)+s.p);});const sum=[...m.entries()].sort((a,b)=>a[0]-b[0]);
+  let chk=0;sum.forEach(([v,p])=>{chk+=p*(v-ES)**2;});const sdX=Math.sqrt(VX),sdY=Math.sqrt(VY);return{EX,EY,ES,VX,VY,VS,cov,sdX,sdY,sdS:Math.sqrt(Math.max(VS,0)),corr:sdX>0&&sdY>0?cov/(sdX*sdY):NaN,sum,chk};}
+/* a test of n questions with m choices each. The student knows a share `know` of the answers and guesses the rest; pass is the share needed to pass */
+function guess(n,m,know,pass){const k=Math.round(know*n),g=n-k,B=binom(g,1/m),c=Math.ceil(pass*n-1e-9),need=c-k,pPass=need<=0?1:need>g?0:binomP(B,need,g);return{k,g,B,c,need,pPass,mean:k+g/m,sd:B.sd};}
+function guessSim(n,m,know,pass,reps,seed){const G=guess(n,m,know,pass),s=binomSim(G.g,1/m,reps,seed);let passed=0;s.counts.forEach((v,j)=>{if(j+G.k>=G.c)passed+=v;});return{reps,counts:s.counts,passed,mean:s.mean+G.k,best:s.counts.reduce((b,v,j)=>v>0?j:b,0)+G.k};}
+if(typeof module!=='undefined')module.exports={mulberry32,dist,draws,choose,binom,binomP,binomSim,joint,guess,guessSim};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const money=(x,d)=>{if(!Number.isFinite(x))return '–';const a=Math.abs(x),dd=d!=null?d:(Math.abs(a-Math.round(a))<0.005?0:2);return (x<-0.005?'−':'')+'$'+a.toLocaleString('en-US',{minimumFractionDigits:dd,maximumFractionDigits:dd});};
+const minus=s=>String(s).replace(/^-/,'−');
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function label(ctx,txt,x,y,color,align,weight,base){ctx.save();ctx.font=`${weight||400} 11px "IBM Plex Sans",sans-serif`;ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline=base||'middle';ctx.fillText(txt,x,y);ctx.restore();}
+function centerNote(ctx,txt,w,h,color){ctx.save();ctx.font='400 11px "IBM Plex Sans",sans-serif';const k=ctx.measureText(txt).width>w-12?txt.lastIndexOf(' ',Math.ceil(txt.length/2)):-1;ctx.restore();if(k>0){label(ctx,txt.slice(0,k),w/2,h/2-8,color,'center');label(ctx,txt.slice(k+1),w/2,h/2+8,color,'center');}else label(ctx,txt,w/2,h/2,color,'center');}
+function tag(F,txt,x,y,color,align,base){const ctx=F.ctx;ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;const x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const y0=base==='bottom'?y-14:y;
+  ctx.fillStyle=F.th.panel;ctx.fillRect(x0-3,y0-1,tw+6,15);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,x,y0);ctx.restore();}
+/* bars of a probability distribution on a frame: vals [[x,p,inEvent]], optional observed relative frequencies */
+function bars(F,vals,bw,o){const ctx=F.ctx,th=F.th,fr=o&&o.freq,ex=bw<8?0:3;vals.forEach(([x,p,on],i)=>{if(!(p>0))return;const X=F.X(x),y=F.Y(p),h=F.T+F.ph-y;ctx.fillStyle=on?alpha(th.fit,0.88):th.bar;ctx.fillRect(X-bw/2,y,bw,h);});
+  if(o&&o.labels){const L=vals.map(([x,p,on],i)=>p>0?{X:F.X(x),y:Math.min(F.Y(p),fr&&fr[i]!=null?F.Y(fr[i]):F.Y(p))-9,t:o.labels(p),on:!!on,p}:null).filter(Boolean);ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';L.forEach(l=>{l.hw=ctx.measureText(l.t).width/2;});ctx.restore();const done=[];L.slice().sort((a,b)=>(b.on-a.on)||(b.p-a.p)).forEach(l=>{if(done.some(d=>Math.abs(d.X-l.X)<d.hw+l.hw+1&&Math.abs(d.y-l.y)<12))return;done.push(l);label(ctx,l.t,l.X,l.y,l.on?th.ink:th.muted,'center',l.on?600:400);});}
+  if(fr)vals.forEach(([x,p],i)=>{const f=fr[i];if(f==null||(f===0&&p<0.002))return;const X=F.X(x),y=F.Y(f);seg2(ctx,X-bw/2-ex,y,X+bw/2+ex,y,th.truth,2.5);});}
+
+/* ============================================================ Parts 1 and 2: a discrete distribution, its balance point and seeded draws from it */
+const sixth=['1/6','1/6','1/6','1/6','1/6','1/6'];
+const PRE={coins:{xs:[0,1,2],pt:['0.25','0.50','0.25'],xl:'x, the number of heads in two tosses',f:v=>num(v,3)+(Math.abs(v-1)<1e-9?' head':' heads')},
+  calls:{xs:[0,1,2,3,4,5],pt:['0.05','0.10','0.30','0.25','0.20','0.10'],xl:'x, the number of service calls',f:v=>num(v,3)+(Math.abs(v-1)<1e-9?' call':' calls')},
+  card:{xs:[10,25,50,100],pt:['0.50','0.40','0.08','0.02'],xl:'x, dollars taken off the purchase',f:v=>money(v)},
+  inn:{xs:[0,1,2,3,4,5,6,7],pt:['0.05','0.05','0.06','0.10','0.13','0.20','0.15','0.26'],xl:'x, the number of rooms rented',f:v=>num(v,3)+(Math.abs(v-1)<1e-9?' room':' rooms')},
+  die:{xs:[1,2,3,4,5,6],pt:sixth,xl:'x, the number rolled',f:v=>num(v,3)},
+  vendor:{xs:[-10,-5],pt:['0.5','0.5'],xl:'x, the payoff in dollars',f:v=>money(v)},
+  well:{xs:[-5,30],pt:['0.8','0.2'],xl:'x, the payoff in $ million',f:v=>money(v)+' million'},
+  own:{xl:'x',f:v=>num(v,3)}};
+const DS={pre:'coins',xs:PRE.coins.xs.slice(),pt:PRE.coins.pt.slice(),view:'bars',m:null,n:1000,seed:123,lock:false,sim:null};
+function parseP(t){t=String(t).trim();if(t==='')return NaN;const m=t.match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/);if(m){const d=+m[2];return d?+m[1]/d:NaN;}return Number(t);}
+function dState(){const ps=DS.pt.map(parseP),fin=DS.xs.every(Number.isFinite)&&ps.every(Number.isFinite),d=fin?dist(DS.xs,ps):{ok:false,sum:NaN,rows:[]};return{ps,fin,d,ok:fin&&d.ok,lo:Math.min(...DS.xs),hi:Math.max(...DS.xs)};}
+function dBars(S){const {d,ps,ok,lo,hi}=S,P=PRE[DS.pre],xs=DS.xs,span=(hi-lo)||1,pad=span*(xs.length<3?0.5:0.12),sim=ok?DS.sim:null;
+  const top=Math.max(0.05,...ps.filter(Number.isFinite),...(sim?sim.freq:[]))*1.32;const sorted=xs.slice().sort((a,b)=>a-b);
+  const F=frame($('d-plot'),{xmin:lo-pad,xmax:hi+pad,ymin:0,ymax:top,xlabel:P.xl,ylabel:'probability',left:52,right:20,top:24,xticks:xs.length<=12?sorted:undefined});
+  let gap=Infinity;for(let i=1;i<sorted.length;i++)gap=Math.min(gap,F.X(sorted[i])-F.X(sorted[i-1]));const bw=Math.max(6,Math.min(54,(Number.isFinite(gap)?gap:80)*0.62));
+  if(ok){F.clip();F.ctx.fillStyle=alpha(F.th.mean,0.1);F.ctx.fillRect(F.X(d.mu-d.sd),F.T,F.X(d.mu+d.sd)-F.X(d.mu-d.sd),F.ph);F.unclip();}
+  bars(F,xs.map((x,i)=>[x,Number.isFinite(ps[i])?Math.max(ps[i],0):0,ok]),bw,{labels:xs.length<=12?p=>(+p.toFixed(3)).toString():null,freq:sim?sim.freq:null});
+  if(ok)F.vline(d.mu,F.th.mean,`μ = ${num(d.mu,3)}`,d.mu>(lo+hi)/2?'left':'right',2);else tag(F,Number.isFinite(d.sum)?`These probabilities add to ${num(d.sum,4)}, not 1`:'Every value needs a number and a probability',F.L+F.pw/2,F.T+4,F.th.truth,'center');}
+function dBeam(S){const {d,ps,lo,hi}=S,xs=DS.xs,{ctx,w,h}=setupCanvas($('d-plot')),th=theme();ctx.clearRect(0,0,w,h);const span=(hi-lo)||1,pad=span*(xs.length<3?0.35:0.1),L=w<520?34:70,R=w-L,X=x=>L+(x-(lo-pad))/(span+2*pad)*(R-L),yb=h*0.64,m=DS.m;
+  const pmax=Math.max(...ps),maxBar=h*0.4,level=Math.abs(d.mu-m)<1e-9,arm=Math.max(X(m)-(L-14),(R+14)-X(m)),cap=30/arm,tilt=level?0:Math.sign(d.mu-m)*Math.max(0.012,Math.min(cap,Math.abs(d.mu-m)/span*0.6));
+  const sorted=xs.slice().sort((a,b)=>a-b);let gap=Infinity;for(let i=1;i<sorted.length;i++)gap=Math.min(gap,X(sorted[i])-X(sorted[i-1]));const bw=Math.max(6,Math.min(48,(Number.isFinite(gap)?gap:80)*0.6));
+  ctx.save();ctx.translate(X(m),yb);ctx.rotate(tilt);ctx.translate(-X(m),-yb);seg2(ctx,L-14,yb,R+14,yb,th.ink,4);
+  xs.forEach((x,i)=>{const bh=ps[i]/pmax*maxBar;ctx.fillStyle=alpha(th.fit,0.88);ctx.fillRect(X(x)-bw/2,yb-2-bh,bw,bh);label(ctx,(+ps[i].toFixed(3)).toString(),X(x),yb-bh-11,th.ink,'center',600);if(Math.abs(X(x)-X(m))>22)label(ctx,minus(tickFmt(x)),X(x),yb+13,th.muted,'center');});ctx.restore();
+  ctx.save();ctx.fillStyle=level?th.fit:th.truth;ctx.beginPath();ctx.moveTo(X(m),yb+3);ctx.lineTo(X(m)-17,yb+39);ctx.lineTo(X(m)+17,yb+39);ctx.closePath();ctx.fill();ctx.restore();seg2(ctx,L-30,yb+39,R+30,yb+39,th.rule,1.5);
+  label(ctx,`support at ${minus(num(m,3))}`,X(m),yb+53,level?th.fit:th.truth,'center',600);
+  label(ctx,level?'Level: the support is at the expected value':d.mu>m?'Tips to the right: the expected value is above the support':'Tips to the left: the expected value is below the support',w/2,16,level?th.fit:th.truth,'center',600);}
+function dRun(S){const s=S.ok?DS.sim:null,d=S.d;if(!s){const {ctx,w,h}=setupCanvas($('d-run')),th=theme();ctx.clearRect(0,0,w,h);centerNote(ctx,S.ok?'Press "Draw from this distribution" to follow the mean of the draws.':'',w,h,th.muted);return;}
+  const half=Math.max(d.sd*1.1,1e-6),F=frame($('d-run'),{xmin:0,xmax:s.n,ymin:d.mu-half,ymax:d.mu+half,xlabel:'draws so far',ylabel:'mean of the draws',left:56,right:24,top:12});
+  seg2(F.ctx,F.L,F.Y(d.mu),F.L+F.pw,F.Y(d.mu),F.th.mean,2,[6,5]);F.clip();F.ctx.save();F.ctx.strokeStyle=F.th.truth;F.ctx.lineWidth=2;F.ctx.beginPath();s.run.forEach(([k,a],i)=>{const X=F.X(k),Y=F.Y(a);if(i)F.ctx.lineTo(X,Y);else F.ctx.moveTo(X,Y);});F.ctx.stroke();F.ctx.restore();F.unclip();
+  const up=s.mean>=d.mu;tag(F,`mean of ${fmtN(s.n)} draws: ${num(s.mean,3)}`,F.L+F.pw-6,F.Y(s.mean)+(up?-6:6),F.th.truth,'right',up?'bottom':'top');tag(F,`μ = ${num(d.mu,3)}`,F.L+8,F.Y(d.mu)+(up?6:-6),F.th.mean,'left',up?'top':'bottom');}
+function dTable(S){const {d,ps,ok}=S,c=v=>ok?minus(num(v,3)):'–';let h='<thead><tr><th>x</th><th>P(x)</th><th>x · P(x)</th><th>(x − μ)²</th><th>(x − μ)² · P(x)</th></tr></thead><tbody>';
+  DS.xs.forEach((x,i)=>{const r=ok?d.rows[i]:null,bx=!Number.isFinite(x),bp=!Number.isFinite(ps[i])||ps[i]<0||ps[i]>1;
+    h+=`<tr><td><input type="text" inputmode="decimal" data-i="${i}" data-k="x" value="${Number.isFinite(x)?x:''}" aria-label="Value ${i+1}"${bx?' class="bad"':''}></td><td><input type="text" inputmode="decimal" data-i="${i}" data-k="p" value="${DS.pt[i]}" aria-label="Probability of value ${i+1}"${bp?' class="bad"':''}></td><td>${r?c(r.xp):'–'}</td><td>${r?c(r.d2):'–'}</td><td>${r?c(r.d2p):'–'}</td></tr>`;});
+  h+=`<tr class="tot"><td>Total</td><td>${Number.isFinite(d.sum)?num(d.sum,4):'–'}</td><td>μ = ${c(d.mu)}</td><td></td><td>σ² = ${c(d.v)}</td></tr></tbody>`;$('d-table').innerHTML=h;}
+function dDraw(){const S=dState(),{d,ok,lo,hi}=S,P=PRE[DS.pre];if(!ok)DS.sim=null;if(DS.m==null||!Number.isFinite(DS.m))DS.m=(lo+hi)/2;DS.m=Math.max(lo,Math.min(hi,DS.m));
+  $('d-pre').value=DS.pre;$('d-pre').querySelector('option[value="own"]').hidden=DS.pre!=='own';segSet($('d-view'),'view',DS.view);segSet($('d-n'),'n',DS.n);
+  const beam=DS.view==='beam'&&ok;$('d-mwrap').hidden=DS.view!=='beam';$('d-legend').hidden=DS.view==='beam';$('d-m').value=hi>lo?Math.round((DS.m-lo)/(hi-lo)*200):100;$('d-m-v').textContent=minus(num(DS.m,3));
+  if(beam)dBeam(S);else dBars(S);dRun(S);dTable(S);
+  $('ds-sum').textContent=Number.isFinite(d.sum)?num(d.sum,4)+(ok?'':': not a distribution'):'–';$('ds-sum').style.color=ok?'':'var(--truth)';
+  $('ds-mu').textContent=ok?P.f(d.mu):'–';$('ds-var').textContent=ok?num(d.v,3):'–';$('ds-sd').textContent=ok?P.f(d.sd):'–';
+  $('d-title').textContent=beam?'The probabilities as weights on a beam':'The probability of each value';
+  const s=DS.sim;$('ds-simk').textContent=s?`Simulated: ${fmtN(s.n)} draws, seed ${DS.seed}`:'Simulated draws';
+  $('ds-sim').textContent=!ok?'–':!s?'press the button':`mean ${num(s.mean,3)} against μ = ${num(d.mu,3)}; standard deviation ${num(s.sd,3)} against σ = ${num(d.sd,3)}; largest gap between a relative frequency and its probability ${fix(Math.max(...s.freq.map((q,i)=>Math.abs(q-S.ps[i]))),3)}. Counts: ${s.counts.map(fmtN).join(', ')}. The first ten draws: ${s.first.map(v=>minus(v)).join(', ')}.`;
+  $('d-status').textContent=!ok?(Number.isFinite(d.sum)?`The probabilities add to ${num(d.sum,4)}. A probability distribution needs each probability between 0 and 1 and a total of exactly 1, so no mean or variance is computed.`:'Give every value a number and a probability. A probability can be a decimal or a fraction such as 1/6.')
+    :`X takes ${DS.xs.length} values. Its expected value is ${P.f(d.mu)} and its standard deviation is ${P.f(d.sd)}.`+(DS.view==='beam'?(Math.abs(d.mu-DS.m)<1e-9?' The beam is level: the support is at the expected value.':` With the support at ${minus(num(DS.m,3))} the beam tips to the ${d.mu>DS.m?'right':'left'}.`):'');}
+function dLoad(k){DS.pre=k;DS.xs=PRE[k].xs.slice();DS.pt=PRE[k].pt.slice();DS.m=null;DS.sim=null;}
+function dSim(){const S=dState();DS.sim=S.ok?draws(DS.xs,S.ps,DS.n,DS.seed):null;}
+function dApply(s){if(s.pre&&PRE[s.pre]&&s.pre!=='own')dLoad(s.pre);if(s.view)DS.view=s.view;if(s.m!=null)DS.m=+s.m;['n','seed'].forEach(k=>{if(s[k]!=null)DS[k]=+s[k];});if(s.lock!=null)DS.lock=!!s.lock;DS.sim=null;if(s.sim)dSim();$('d-seed').value=DS.seed;$('d-lock').checked=DS.lock;dDraw();}
+$('d-pre').addEventListener('change',()=>{dLoad($('d-pre').value);dDraw();});
+$('d-view').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;DS.view=b.dataset.view;dDraw();});
+$('d-n').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;DS.n=+b.dataset.n;if(DS.sim)dSim();dDraw();});
+$('d-m').addEventListener('input',()=>{const S=dState();let m=S.lo+(S.hi-S.lo)*(+$('d-m').value)/200;if(S.ok&&Math.abs(m-S.d.mu)<=(S.hi-S.lo)/200*0.51)m=S.d.mu;DS.m=m;dDraw();});
+$('d-mmean').addEventListener('click',()=>{const S=dState();if(S.ok){DS.m=S.d.mu;dDraw();}});
+$('d-table').addEventListener('change',e=>{const el=e.target.closest('input[data-i]');if(!el)return;const i=+el.dataset.i;if(el.dataset.k==='x'){const v=el.value.trim().replace('−','-');DS.xs[i]=v===''?NaN:Number(v);}else DS.pt[i]=el.value.trim();DS.pre='own';DS.m=null;DS.sim=null;dDraw();});
+$('d-add').addEventListener('click',()=>{if(DS.xs.length>=10)return;const fin=DS.xs.filter(Number.isFinite);DS.xs.push(fin.length?Math.max(...fin)+1:0);DS.pt.push('0');DS.pre='own';DS.m=null;DS.sim=null;dDraw();});
+$('d-del').addEventListener('click',()=>{if(DS.xs.length<=2)return;DS.xs.pop();DS.pt.pop();DS.pre='own';DS.m=null;DS.sim=null;dDraw();});
+$('d-seed').addEventListener('change',()=>{const v=parseInt($('d-seed').value,10);if(Number.isFinite(v)){DS.seed=Math.max(0,v);$('d-seed').value=DS.seed;if(DS.sim)dSim();dDraw();}});
+$('d-lock').addEventListener('change',()=>{DS.lock=$('d-lock').checked;});
+$('d-sim').addEventListener('click',()=>{if(DS.sim&&!DS.lock){DS.seed=newSeed();$('d-seed').value=DS.seed;}dSim();dDraw();});
+$('d-reset').addEventListener('click',()=>dApply({pre:'coins',view:'bars',n:1000,seed:123,lock:false}));
+dDraw();onResize([$('d-plot'),$('d-run')],dDraw);redrawAll.push(dDraw);
+
+/* ============================================================ Part 3: the binomial explorer */
+const BN={n:10,p:0.3,kind:'exactly',x:2,y:4,seed:123,lock:false,sim:null};
+const sup=k=>`<sup>${k}</sup>`;
+const waysFmt=c=>c<1e15?fmtN(c):c.toExponential(3).replace(/e\+(\d+)/,' × 10<sup>$1</sup>');
+const sig=v=>v===0?'0':v>=1e-4?(+v.toPrecision(4)).toString():v.toExponential(2).replace(/e-(\d+)/,' × 10<sup>−$1</sup>');
+function bRange(B){const k=BN.kind,n=BN.n;if(k==='exactly')return[BN.x,BN.x];if(k==='atmost')return[0,BN.x];if(k==='atleast')return[BN.x,n];if(k==='between')return[Math.min(BN.x,BN.y),Math.max(BN.x,BN.y)];return[Math.max(0,Math.ceil(B.mean-2*B.sd-1e-9)),Math.min(n,Math.floor(B.mean+2*B.sd+1e-9))];}
+function pmfChart(canvas,lo0,hi0,pmf,inEv,o){const n=hi0-lo0,top=Math.max(0.02,...pmf,...(o.freq||[]).filter(v=>v!=null))*1.2;
+  const F=frame(canvas,{xmin:lo0-0.7,xmax:hi0+0.7,ymin:0,ymax:top,xlabel:o.xlabel,ylabel:'probability',left:52,right:20,top:24,xticks:n<=20?Array.from({length:n+1},(_,i)=>lo0+i).filter((_,i)=>n<=12||canvas.getBoundingClientRect().width>=520||i%2===0):undefined});
+  const bw=Math.max(2,Math.min(46,F.pw/(n+1.4)*0.72));bars(F,pmf.map((p,i)=>[lo0+i,p,inEv(lo0+i)]),bw,{labels:n<=12?p=>p.toFixed(3):null,freq:o.freq});return F;}
+function bDraw(){const n=BN.n;BN.x=Math.max(0,Math.min(n,BN.x));BN.y=Math.max(0,Math.min(n,BN.y));const B=binom(n,BN.p),[lo,hi]=bRange(B),pr=binomP(B,lo,hi),p=BN.p,q=1-p,k=BN.kind,f4=v=>fix(v,4),cdf=j=>j<0?0:B.cdf[Math.min(j,n)];
+  $('b-n').value=n;$('b-p').value=Math.round(p*100);$('b-n-v').textContent=n;$('b-p-v').textContent=fix(p,2);['b-x','b-y'].forEach(id=>{$(id).max=n;});$('b-x').value=BN.x;$('b-y').value=BN.y;$('b-x-v').textContent=BN.x;$('b-y-v').textContent=BN.y;
+  segSet($('b-kind'),'kind',k);$('b-xwrap').hidden=k==='near';$('b-ywrap').hidden=k!=='between';$('b-x-l').textContent=k==='between'?'at least':'x, the number of successes';
+  const s=BN.sim,F=pmfChart($('b-plot'),0,n,B.pmf,j=>j>=lo&&j<=hi,{xlabel:'x, the number of successes',freq:s?s.counts.map(c=>c/s.reps):null});
+  F.vline(B.mean,F.th.mean,`μ = ${num(B.mean,2)}`,B.mean>n/2?'left':'right',2);
+  let ev,how;
+  if(k==='exactly'){ev=`P(X = ${lo})`;const w=choose(n,lo);how=`[${n}!/(${lo}! ${n-lo}!)] × ${fix(p,2)}${sup(lo)} × ${fix(q,2)}${sup(n-lo)} = ${waysFmt(w)} × ${sig(Math.pow(p,lo))} × ${sig(Math.pow(q,n-lo))} = ${f4(pr)}`;}
+  else if(k==='atmost'){ev=`P(X ≤ ${hi})`;how=(hi===0?`P(0) = ${f4(pr)}`:hi<=3?`${Array.from({length:hi+1},(_,j)=>`P(${j})`).join(' + ')} = ${Array.from({length:hi+1},(_,j)=>f4(B.pmf[j])).join(' + ')} = ${f4(pr)}`:`P(0) + P(1) + … + P(${hi}) = ${f4(pr)}`)+(hi<n?`. "At most ${hi}", "no more than ${hi}" and "fewer than ${hi+1}" are the same event.`:'. Every outcome is in the event.');}
+  else if(k==='atleast'){ev=`P(X ≥ ${lo})`;how=lo===0?'Every outcome is in the event: 1':`1 − P(X ≤ ${lo-1}) = 1 − ${f4(cdf(lo-1))} = ${f4(pr)}. "At least ${lo}", "no fewer than ${lo}" and "more than ${lo-1}" are the same event.`;}
+  else if(k==='between'){ev=`P(${lo} ≤ X ≤ ${hi})`;how=lo===0?`P(X ≤ ${hi}) = ${f4(pr)}`:`P(X ≤ ${hi}) − P(X ≤ ${lo-1}) = ${f4(cdf(hi))} − ${f4(cdf(lo-1))} = ${f4(pr)}`;}
+  else{ev=`P(${lo} ≤ X ≤ ${hi})`;how=`μ − 2σ = ${minus(num(B.mean-2*B.sd,2))} and μ + 2σ = ${num(B.mean+2*B.sd,2)}, so the event is ${lo} ≤ X ≤ ${hi}: ${f4(pr)}`;}
+  $('bs-evk').textContent=ev;$('bs-prob').textContent=f4(pr);$('bs-how').innerHTML=how;$('bs-mean').textContent=`${n} × ${fix(p,2)} = ${num(B.mean,2)}`;$('bs-sd').textContent=num(B.sd,3);$('bs-mode').textContent=`${B.mode} (${f4(B.pmf[B.mode])})`;
+  const sk=B.sd>0?(1-2*p)/B.sd:0;$('bs-shape').textContent=!(B.sd>0)?'all the probability is on one value':p===0.5?'symmetric: p = 0.50':`${p<0.5?'positively':'negatively'} skewed: p ${p<0.5?'<':'>'} 0.50`+(Math.abs(sk)<0.25?', and only slightly at this n':'');
+  const ow=$('b-outwrap');if(n<=5){ow.hidden=false;let h='',cnt=0;for(let c=0;c<(1<<n);c++){let str='',ks=0;for(let i=0;i<n;i++){const sbit=!((c>>(n-1-i))&1);str+=sbit?'s':'f';if(sbit)ks++;}const on=ks>=lo&&ks<=hi;if(on)cnt++;h+=`<span class="out${on?' on':''}">${str}<small>${(Math.pow(p,ks)*Math.pow(q,n-ks)).toFixed(4)}</small></span>`;}
+    $('b-outs').innerHTML=h;$('b-outcap').textContent=`The ${1<<n} outcomes of ${n} trial${n>1?'s':''}, with s for a success and f for a failure, and the probability of each. The ${cnt} highlighted outcome${cnt===1?'':'s'} make${cnt===1?'s':''} up the event.`;}else ow.hidden=true;
+  if(s){let e=0;for(let j=lo;j<=hi;j++)e+=s.counts[j];$('bs-sim').textContent=`the event happened in ${fmtN(e)} of ${fmtN(s.reps)} runs: ${fix(e/s.reps,3)} against ${f4(pr)}. The mean number of successes was ${num(s.mean,3)} against np = ${num(B.mean,2)}.`;}else $('bs-sim').textContent='press the button';
+  $('b-title').textContent=`The number of successes in ${n} trial${n>1?'s':''}, each with probability ${fix(p,2)} of success`;
+  $('b-status').textContent=`With n = ${n} and p = ${fix(p,2)}, the number of successes has mean ${num(B.mean,2)} and standard deviation ${num(B.sd,3)}. ${ev} = ${f4(pr)}.`;}
+function bRun(){BN.sim=binomSim(BN.n,BN.p,1000,BN.seed);}
+function bApply(s){['n','p','x','y','seed'].forEach(k=>{if(s[k]!=null)BN[k]=+s[k];});if(s.kind)BN.kind=s.kind;if(s.lock!=null)BN.lock=!!s.lock;BN.sim=null;if(s.sim)bRun();$('b-seed').value=BN.seed;$('b-lock').checked=BN.lock;bDraw();}
+$('b-n').addEventListener('input',()=>{BN.n=+$('b-n').value;BN.sim=null;bDraw();});$('b-p').addEventListener('input',()=>{BN.p=+$('b-p').value/100;BN.sim=null;bDraw();});
+$('b-x').addEventListener('input',()=>{BN.x=+$('b-x').value;bDraw();});$('b-y').addEventListener('input',()=>{BN.y=+$('b-y').value;bDraw();});
+$('b-kind').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(!b)return;BN.kind=b.dataset.kind;bDraw();});
+$('b-seed').addEventListener('change',()=>{const v=parseInt($('b-seed').value,10);if(Number.isFinite(v)){BN.seed=Math.max(0,v);$('b-seed').value=BN.seed;if(BN.sim)bRun();bDraw();}});
+$('b-lock').addEventListener('change',()=>{BN.lock=$('b-lock').checked;});
+$('b-sim').addEventListener('click',()=>{if(BN.sim&&!BN.lock){BN.seed=newSeed();$('b-seed').value=BN.seed;}bRun();bDraw();});
+$('b-reset').addEventListener('click',()=>bApply({n:10,p:0.3,kind:'exactly',x:2,y:4,seed:123,lock:false}));
+bDraw();onResize([$('b-plot')],bDraw);redrawAll.push(bDraw);
+
+/* ============================================================ Part 4: two random variables on the same states, and their sum */
+const DICE=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)DICE.push({p:1/36,x:a,y:b});
+const PAIRS={funds:{title:'Two funds',xn:'X: the income fund',yn:'Y: the growth fund',money:true,st:[{s:'Recession',p:0.20,x:-800,y:-3500},{s:'Steady growth',p:0.50,x:1500,y:1400},{s:'Boom',p:0.30,x:2400,y:4300}]},
+  /* the pair of slides 17 and 18, which a video works */
+  port:{title:'Portfolios A and B',xn:'X: portfolio A',yn:'Y: portfolio B',money:true,st:[{s:'Weak market',p:0.25,x:-1500,y:-4000},{s:'Normal market',p:0.60,x:2500,y:3000},{s:'Strong market',p:0.15,x:4000,y:6000}]},
+  hedge:{title:'A fund and a hedge',xn:'X: the income fund',yn:'Y: the hedge',money:true,st:[{s:'Recession',p:0.20,x:-800,y:2000},{s:'Steady growth',p:0.50,x:1500,y:-500},{s:'Boom',p:0.30,x:2400,y:-1100}]},
+  dice:{title:'Two dice',xn:'X: the first die',yn:'Y: the second die',money:false,st:DICE}};
+const SM={pre:'funds',op:'sum'};
+function sDraw(){const P=PAIRS[SM.pre],a=SM.op==='sum'?1:0.5,J=joint(P.st),f=P.money?v=>money(v):v=>minus(num(v,3)),big=v=>minus(num(v,P.money?0:3)),cn=a===1?'X + Y':'0.5X + 0.5Y';
+  const ES=a*J.ES,VS=a*a*J.VS,sdS=Math.sqrt(Math.max(VS,0)),add=a*(J.sdX+J.sdY);segSet($('s-pre'),'pre',SM.pre);segSet($('s-op'),'op',SM.op);
+  const dX=new Map(),dY=new Map();P.st.forEach(s=>{dX.set(s.x,(dX.get(s.x)||0)+s.p);dY.set(s.y,(dY.get(s.y)||0)+s.p);});
+  const rows=[[P.xn,[...dX.entries()],J.EX,J.sdX],[P.yn,[...dY.entries()],J.EY,J.sdY],[cn,J.sum.map(([v,p])=>[a*v,p]),ES,sdS]];
+  let lo=Infinity,hi=-Infinity;rows.forEach(r=>{r[1].forEach(([v])=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});lo=Math.min(lo,r[2]-r[3]);hi=Math.max(hi,r[2]+r[3]);});lo=Math.min(lo,ES-add);hi=Math.max(hi,ES+add);const pad=(hi-lo)*0.06;
+  const narrow=$('s-plot').getBoundingClientRect().width<520,F=frame($('s-plot'),{xmin:lo-pad,xmax:hi+pad,ymin:0,ymax:3,xlabel:P.money?'return, $':'value',left:narrow?14:118,right:20,top:10,yticks:[]}),ctx=F.ctx,th=F.th;
+  rows.forEach((r,i)=>{const y=2.5-i,c=i===2?th.truth:th.fit,yc=F.Y(y),hh=F.ph/3*0.3;ctx.fillStyle=alpha(c,0.16);ctx.fillRect(F.X(r[2]-r[3]),yc-hh,F.X(r[2]+r[3])-F.X(r[2]-r[3]),2*hh);
+    if(i===2&&add-r[3]>1e-9*Math.max(1,add)){ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=th.muted;ctx.lineWidth=1.2;ctx.strokeRect(F.X(r[2]-add),yc-hh,F.X(r[2]+add)-F.X(r[2]-add),2*hh);ctx.restore();label(ctx,'if the standard deviations added',F.X(r[2]-add)+4,yc+hh+9,th.muted,'left');}
+    r[1].forEach(([v,p])=>{ctx.save();ctx.fillStyle=alpha(c,0.9);ctx.beginPath();ctx.arc(F.X(v),yc,3+11*Math.sqrt(p),0,2*Math.PI);ctx.fill();ctx.restore();});
+    seg2(ctx,F.X(r[2]),yc-hh-5,F.X(r[2]),yc+hh+5,th.mean,3);if(!narrow)label(ctx,`μ = ${f(r[2])}`,F.X(r[2]),yc-hh-13,th.mean,'center',600);
+    if(narrow)label(ctx,`${r[0]}, μ = ${f(r[2])}`,F.L+4,yc-hh-13,th.ink,'left',600);else{label(ctx,r[0],F.L-8,yc-7,th.ink,'right',600);label(ctx,`σ = ${f(r[3])}`,F.L-8,yc+8,th.muted,'right');}
+    if(i<2)seg2(ctx,F.L,F.Y(y-0.5),F.L+F.pw,F.Y(y-0.5),th.ruleSoft,1);});
+  const cv=(sd,mu)=>P.money&&mu>0?` (${num(100*sd/mu,0)}%)`:'';
+  $('ss-ex').textContent=f(J.EX);$('ss-ey').textContent=f(J.EY);$('ss-esk').textContent=a===1?'E(X + Y) = E(X) + E(Y)':'E(0.5X + 0.5Y) = 0.5 E(X) + 0.5 E(Y)';
+  $('ss-es').textContent=a===1?`${f(J.EX)} + ${J.EY<0?'('+f(J.EY)+')':f(J.EY)} = ${f(ES)}`:`0.5 × ${f(J.EX)} + 0.5 × ${J.EY<0?'('+f(J.EY)+')':f(J.EY)} = ${f(ES)}`;
+  $('ss-sxk').textContent=P.money?'σ of X, and σ/μ':'σ of X';$('ss-syk').textContent=P.money?'σ of Y, and σ/μ':'σ of Y';$('ss-sx').textContent=f(J.sdX)+cv(J.sdX,J.EX);$('ss-sy').textContent=f(J.sdY)+cv(J.sdY,J.EY);$('ss-ssk').textContent=`σ of ${cn}`;$('ss-ss').textContent=f(sdS);$('ss-addk').textContent=a===1?'σ of X plus σ of Y':'0.5 σ of X plus 0.5 σ of Y';$('ss-add').textContent=f(add);
+  $('ss-cov').textContent=`${big(J.cov)} and ${minus(fix(J.corr,3))}`;$('ss-vark').textContent=a===1?'Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)':'Var(0.5X + 0.5Y) = 0.25 Var(X) + 0.25 Var(Y) + 0.5 Cov(X, Y)';
+  const cc=J.cov<0?`(${big(J.cov)})`:big(J.cov);$('ss-var').textContent=a===1?`${big(J.VX)} + ${big(J.VY)} + 2 × ${cc} = ${big(VS)}`:`0.25 × ${big(J.VX)} + 0.25 × ${big(J.VY)} + 0.5 × ${cc} = ${big(VS)}`;
+  let h;if(P.st.length<=6){h=`<thead><tr><th>State</th><th>Probability</th><th>${P.xn}</th><th>${P.yn}</th><th>${cn}</th></tr></thead><tbody>`+P.st.map(s=>`<tr><td>${s.s}</td><td>${fix(s.p,2)}</td><td>${f(s.x)}</td><td>${f(s.y)}</td><td>${f(a*(s.x+s.y))}</td></tr>`).join('')+`<tr class="tot"><td>Expected value</td><td>1.00</td><td>${f(J.EX)}</td><td>${f(J.EY)}</td><td>${f(ES)}</td></tr></tbody>`;}
+  else{h=`<thead><tr><th>${cn}</th><th>Ways out of ${P.st.length}</th><th>Probability</th></tr></thead><tbody>`+J.sum.map(([v,p])=>`<tr><td>${num(a*v,2)}</td><td>${Math.round(p*P.st.length)}</td><td>${fix(p,4)}</td></tr>`).join('')+`<tr class="tot"><td>Expected value: ${f(ES)}</td><td>${P.st.length}</td><td>1.0000</td></tr></tbody>`;}
+  $('s-table').innerHTML=h;$('s-title').textContent=`${P.title}: X, Y and ${cn}`;
+  const rel=Math.abs(sdS-add)<=0.002*add?'almost exactly':sdS<add?'well below':'equal to';
+  $('s-status').textContent=`The expected value of ${cn} is ${f(ES)}, ${a===1?'the sum of the two expected values':'half of each expected value'}. Its standard deviation is ${f(sdS)}, ${rel} ${a===1?'σ of X plus σ of Y':'0.5 σ of X plus 0.5 σ of Y'}, which is ${f(add)}. The correlation of X and Y is ${minus(fix(J.corr,3))}.`;}
+function sApply(s){if(s.pre&&PAIRS[s.pre])SM.pre=s.pre;if(s.op)SM.op=s.op;sDraw();}
+$('s-pre').addEventListener('click',e=>{const b=e.target.closest('button[data-pre]');if(!b)return;SM.pre=b.dataset.pre;sDraw();});
+$('s-op').addEventListener('click',e=>{const b=e.target.closest('button[data-op]');if(!b)return;SM.op=b.dataset.op;sDraw();});
+$('s-reset').addEventListener('click',()=>sApply({pre:'funds',op:'sum'}));
+sDraw();onResize([$('s-plot')],sDraw);redrawAll.push(sDraw);
+
+/* ============================================================ Part 5: guessing on a multiple-choice test */
+const GS={n:100,m:4,pass:0.6,know:0,seed:123,lock:false,sim:null};
+const smallP=v=>v<=0?'0':v<1e-4?v.toExponential(1).replace(/e-(\d+)/,' × 10<sup>−$1</sup>'):v>0.9999&&v<1?'more than 0.9999':fix(v,4);
+function gDraw(){const n=GS.n,m=GS.m,G=guess(n,m,GS.know,GS.pass),s=GS.sim;$('g-n').value=n;$('g-m').value=m;$('g-pass').value=Math.round(GS.pass*100);$('g-know').value=Math.round(GS.know*100);
+  $('g-n-v').textContent=n;$('g-m-v').textContent=`${m}, so a guess is right with probability ${num(1/m,3)}`;$('g-pass-v').textContent=`${Math.round(GS.pass*100)}%`;$('g-know-v').textContent=G.k===0?'0%: guesses every question':G.g===0?`${Math.round(GS.know*100)}%: knows every answer`:`${Math.round(GS.know*100)}%: knows ${G.k}, guesses ${G.g}`;
+  const pmf=new Array(n+1).fill(0);G.B.pmf.forEach((v,j)=>{pmf[G.k+j]=v;});const fr=s?new Array(n+1).fill(null):null;if(s)s.counts.forEach((c,j)=>{fr[G.k+j]=c/s.reps;});
+  const F=pmfChart($('g-plot'),0,n,pmf,j=>j>=G.c,{xlabel:'score, the number of questions answered correctly',freq:fr});F.vline(G.c-0.5,F.th.fit,`pass: ${G.c} or more`,G.c>n*0.6?'left':'right',1.5);F.vline(G.mean,F.th.mean,'',null,2);tag(F,`expected ${num(G.mean,2)}`,F.X(G.mean)+(G.mean>n*0.6?-6:6),F.T+18,F.th.mean,G.mean>n*0.6?'right':'left');
+  $('gs-mean').textContent=G.k===0?`${n} × ${num(1/m,3)} = ${num(G.mean,2)}`:`${G.k} + ${G.g}/${m} = ${num(G.mean,2)}`;$('gs-sd').textContent=num(G.sd,3);$('gs-c').textContent=`${G.c} of ${n}`;$('gs-p').innerHTML=smallP(G.pPass);
+  $('gs-sim').textContent=s?`${fmtN(s.passed)} of ${fmtN(s.reps)} passed (${fix(s.passed/s.reps,4)}); their mean score was ${num(s.mean,2)} and the best score was ${s.best}.`:'press the button';
+  $('g-title').textContent=G.k===0?'The score of a student who guesses every question':G.g===0?'The score of a student who knows every answer':`The score of a student who knows ${G.k} of the ${n} answers and guesses the rest`;
+  const z=G.sd>0?(G.c-G.mean)/G.sd:NaN;$('g-status').innerHTML=`The expected score is ${num(G.mean,2)} of ${n}, with a standard deviation of ${num(G.sd,2)}. The pass mark of ${G.c} is `+(!Number.isFinite(z)?'set against a score that is certain':Math.abs(z)<0.05?'equal to it':`${num(Math.abs(z),1)} standard deviations ${z>=0?'above':'below'} it`)+`, and the probability of passing is ${smallP(G.pPass)}.`;}
+function gRun(){GS.sim=guessSim(GS.n,GS.m,GS.know,GS.pass,10000,GS.seed);}
+function gApply(s){['n','m','pass','know','seed'].forEach(k=>{if(s[k]!=null)GS[k]=+s[k];});if(s.lock!=null)GS.lock=!!s.lock;GS.sim=null;if(s.sim)gRun();$('g-seed').value=GS.seed;$('g-lock').checked=GS.lock;gDraw();}
+[['g-n','n',1],['g-m','m',1],['g-pass','pass',100],['g-know','know',100]].forEach(([id,k,d])=>$(id).addEventListener('input',()=>{GS[k]=+$(id).value/d;GS.sim=null;gDraw();}));
+$('g-seed').addEventListener('change',()=>{const v=parseInt($('g-seed').value,10);if(Number.isFinite(v)){GS.seed=Math.max(0,v);$('g-seed').value=GS.seed;if(GS.sim)gRun();gDraw();}});
+$('g-lock').addEventListener('change',()=>{GS.lock=$('g-lock').checked;});
+$('g-sim').addEventListener('click',()=>{if(GS.sim&&!GS.lock){GS.seed=newSeed();$('g-seed').value=GS.seed;}gRun();gDraw();});
+$('g-reset').addEventListener('click',()=>gApply({n:100,m:4,pass:0.6,know:0,seed:123,lock:false}));
+gDraw();onResize([$('g-plot')],gDraw);redrawAll.push(gDraw);
+
+/* ============================================================ the Tables material: a cumulative binomial table that highlights a lookup */
+(function(){const t=$('t-table');if(!t)return;const PS=[0.01,0.05,0.1,0.2,0.25,0.3,0.4,0.5,0.6,0.7,0.75,0.8,0.9,0.95,0.99];$('t-p').innerHTML=PS.map((p,j)=>`<option value="${j}"${p===0.3?' selected':''}>${p}</option>`).join('');
+  function build(){const n=+$('t-n').value;let h=`<thead><tr><th scope="col">n = ${n}</th><th colspan="${PS.length}" style="text-align:center">p</th></tr><tr><th scope="col">x</th>`+PS.map((p,j)=>`<th scope="col" data-j="${j}">${p}</th>`).join('')+'</tr></thead><tbody>';const Bs=PS.map(p=>binom(n,p));
+    for(let x=0;x<=n;x++){h+=`<tr data-x="${x}"><th scope="row">${x}</th>`+Bs.map((B,j)=>`<td data-x="${x}" data-j="${j}">${B.cdf[x].toFixed(4)}</td>`).join('')+'</tr>';}t.innerHTML=h+'</tbody>';$('t-x').max=n;}
+  function look(){t.querySelectorAll('.hi,.hirow,.hicol').forEach(e=>e.classList.remove('hi','hirow','hicol'));const n=+$('t-n').value,j=+$('t-p').value,x=parseInt($('t-x').value,10);if(!(x>=0&&x<=n)){$('t-out').textContent=`Type a whole number of successes between 0 and ${n}.`;return;}
+    const cell=t.querySelector(`td[data-x="${x}"][data-j="${j}"]`);t.querySelectorAll(`tr[data-x="${x}"] > *`).forEach(e=>e.classList.add('hirow'));t.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('hicol'));cell.classList.add('hi');
+    const cur=cell.textContent,prev=x>0?t.querySelector(`td[data-x="${x-1}"][data-j="${j}"]`).textContent:null;
+    $('t-out').textContent=`P(X ≤ ${x}) = ${cur}. `+(prev?`Exactly ${x}: ${cur} − ${prev} = ${(parseFloat(cur)-parseFloat(prev)).toFixed(4)}. At least ${x}: 1 − ${prev} = ${(1-parseFloat(prev)).toFixed(4)}.`:`Exactly 0 is the same entry. At least 0 is certain: 1.`);}
+  $('t-n').addEventListener('change',()=>{build();if(+$('t-x').value>+$('t-n').value)$('t-x').value=$('t-n').value;look();});$('t-p').addEventListener('change',look);$('t-x').addEventListener('input',look);
+  t.addEventListener('click',e=>{const c=e.target.closest('td[data-x]');if(!c)return;$('t-x').value=c.dataset.x;$('t-p').value=c.dataset.j;look();});build();look();})();
+
+/* ============================================================ settings loaders, code toggle, copy, the Tables switch, the short-course setting, links */
+const LABS={dist:[dApply,'lab-dist'],binom:[bApply,'lab-binom'],sum:[sApply,'lab-sum'],guess:[gApply,'lab-guess']};
+function openFor(id){const d=$(id).closest('details');if(d)d.open=true;}
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;openFor(go[1]);go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const tabs=[...document.querySelectorAll('details.tables')];const sw=$('show-tables');
+  if(sw){sw.addEventListener('change',()=>tabs.forEach(d=>{d.open=sw.checked;}));tabs.forEach(d=>d.addEventListener('toggle',()=>{sw.checked=tabs.length>0&&tabs.every(x=>x.open);}));}
+  document.querySelectorAll('details.longpart').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)redrawAll.forEach(f=>f());}));
+  const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('details.longpart').forEach(d=>{d.open=false;});document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  if(q.get('tables')==='1'){tabs.forEach(d=>{d.open=true;});if(sw)sw.checked=true;}
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;openFor(go[1]);
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'):not(details){display:none!important}main>details:not(:has(#'+go[1]+')){display:none!important}main>details:has(#'+go[1]+')>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['pre','view','m','n','p','kind','x','y','op','pass','know','sim','seed'].forEach(p=>{if(q.get(p)!=null){const v=q.get(p);s[p]=isNaN(+v)?v:+v;}});
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

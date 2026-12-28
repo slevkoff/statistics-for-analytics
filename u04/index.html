@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 4: Probability Fundamentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, Units 1 to 4 and the opening case study ---------- */
+canvas.short{height:170px;}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.cellkey{width:16px;height:14px;border:1px solid var(--rule);border-radius:3px;background:var(--bg);}
+.legend i.cellkey.on{background:var(--fit);border-color:var(--fit);}
+.legend i.cellkey.both{background:var(--mean);border-color:var(--mean);}
+.controls select,.controls input[type=text]{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;box-sizing:border-box;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.seg.wrapseg{flex-wrap:wrap;}
+.seg.wrapseg button{flex:1 1 auto;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);} .stat .v.mean{color:var(--mean);}
+.stat .v.small{font-size:1rem;}
+.stat .v.wrap{white-space:normal;overflow:visible;text-overflow:clip;}
+.stat .k .b.inline{font-size:inherit;padding:0;margin-left:4px;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.status.one{grid-template-columns:minmax(0,1fr);}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.freq td:first-child{white-space:nowrap;}
+details.longpart{margin:0;}
+details.longpart>summary{list-style:none;cursor:pointer;}
+details.longpart>summary::-webkit-details-marker{display:none;}
+details.longpart>summary h2{display:inline-block;}
+details.longpart>summary h2::after{content:'  hide';font-size:.78rem;font-weight:500;letter-spacing:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;margin-left:10px;}
+details.longpart:not([open])>summary h2::after{content:'  show';}
+/* a sample space as a grid of buttons */
+.ogrid{display:grid;gap:6px;margin:6px 0 10px;}
+.ogrid.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ogrid.six{grid-template-columns:repeat(6,minmax(0,1fr));}
+.ocell,.tcell{font:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 4px;cursor:pointer;}
+.ocell.on,.tcell.on{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.ocell:focus-visible,.tcell:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* a deck of cards */
+.deck{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:6px 0 10px;}
+.deck .card{display:block;text-align:center;font-size:.86rem;font-variant-numeric:tabular-nums;padding:7px 0;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);}
+.deck .card.red{color:var(--truth);}
+.deck .card.hit{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.deck .card.hit.both{background:var(--mean);border-color:var(--mean);}
+/* a contingency table with selectable cells */
+table.cmp.ctab{max-width:760px;}
+table.cmp.ctab th,table.cmp.ctab td{text-align:center;}
+table.cmp.ctab td:first-child{text-align:left;font-weight:600;white-space:nowrap;}
+table.cmp.ctab .tcell{width:100%;padding:7px 4px;}
+table.cmp.ctab th.on,table.cmp.ctab td.on{color:var(--fit);}
+table.cmp.ctab tr.tot td,table.cmp.ctab td.tot{font-weight:600;color:var(--muted);}
+/* odds as a split bar */
+.oddsbar{display:flex;height:46px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin:6px 0 4px;font-size:.86rem;font-weight:600;}
+.oddsbar .yes{background:var(--fit);color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+.oddsbar .no{background:var(--bar);color:var(--ink);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U04%20-%20Probability%20Fundamentals.pptx" download>Download the Unit 4 slides</a></p>
+<h1>Sample spaces, events and the rules of probability</h1>
+<p class="lede">Probability puts a number on uncertainty. This lab builds it from the ground up: where a probability comes from, how to list everything that can happen, how to count when a list is too long, and how the rules for "or", "and", "not" and "given" follow from counting. You will flip coins by the thousand, click outcomes on a grid, and read probabilities off a deck of cards and off tables.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: relative frequency</a></li>
+  <li><a href="#part2">Part 2: sample spaces</a></li>
+  <li><a href="#part3">Part 3: counting methods</a></li>
+  <li><a href="#part4">Part 4: events on a deck of cards</a></li>
+  <li><a href="#part5">Part 5: a contingency table</a></li>
+  <li><a href="#part6">Part 6: odds</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned. Part 3 is marked <span class="tag-long">Long course</span>.<span class="short-only" hidden> In this course it is not assigned, and it opens closed.</span></p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Relative frequency</h2>
+<p>A random experiment is a process with several possible outcomes, of which exactly one will happen: flip a coin, roll a die, bid on a contract. The probability of an event is a number between 0 and 1 that measures how likely it is. There are three ways to arrive at one.</p>
+<div class="formula">
+  <p><span class="r"><strong>Relative frequency:</strong> repeat the experiment, or look at the record, and take</span> <span class="math">P(A) = (number of times A occurred) / n</span></p>
+  <p><span class="r"><strong>Classical:</strong> when the outcomes are equally likely,</span> <span class="math">P(A) = (outcomes in A) / (outcomes in the sample space)</span></p>
+  <p><span class="r"><strong>Subjective:</strong> a judgment from experience and analysis, when there is neither a formula nor a long record.</span></p>
+</div>
+<p>The panel repeats one experiment many times and plots the share of trials so far that gave the result of interest. The horizontal axis is stretched so that the first few trials and the last few thousand are both visible.</p>
+
+<section class="lab" id="lab-freq" aria-label="Interactive: the share of trials giving a result, as the number of trials grows">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="f-kind">Experiment</label>
+      <select id="f-kind">
+        <option value="coin">Flip a fair coin: heads</option>
+        <option value="six">Roll a fair die: a six</option>
+        <option value="tack">Drop a thumbtack: point up</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="f-n">Number of trials</label>
+      <select id="f-n"><option value="10">10</option><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="f-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="f-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="f-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="f-new">Run the trials again</button></div>
+    <div class="statusline" id="f-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="f-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="f-title">Flip a fair coin 1,000 times</h3>
+      <canvas id="f-plot" class="mid" role="img" aria-label="A line showing the share of trials so far that gave the result, against the number of trials, with a dashed line at the probability. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>share of trials so far</span><span><i class="truth dash"></i>the probability</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Times the result occurred</div><div class="v small" id="fs-s">–</div></div>
+        <div class="stat"><div class="k">Relative frequency</div><div class="v fit" id="fs-f">–</div></div>
+        <div class="stat"><div class="k">Classical probability</div><div class="v truth small" id="fs-p">–</div></div>
+        <div class="stat"><div class="k">Relative frequency minus probability</div><div class="v" id="fs-d">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Relative frequency after 10, 100, 1,000 and 10,000 trials</div><div class="v small wrap" id="fs-at">–</div></div>
+        <div class="stat"><div class="k">Longest run of the result in a row</div><div class="v" id="fs-run">–</div></div>
+      </div>
+      <div class="status one" id="f-setwrap">
+        <div class="stat"><div class="k">Ten flips, repeated 10,000 times: sets that came up heads all ten times <button class="b link inline" type="button" id="f-sets">Flip 10,000 sets of ten</button></div><div class="v small" id="fs-sets">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Settling down <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a fair coin</span><span>10, 100, 1,000 and 10,000 flips</span><span>seed 123</span><button class="b link" data-lab="freq" data-load='{"kind":"coin","n":10000,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the relative frequency of heads after 10, 100, 1,000 and 10,000 flips. Then untick "Lock seed" and run the trials again several times, watching the left and right ends of the line.</p><details class="sol"><summary>Solution</summary><p>With seed 123: 0.500 after 10 flips, 0.480 after 100, 0.491 after 1,000 and 0.497 after 10,000 (4,966 heads). Run again and the left end of the line is different every time and swings widely; the right end always finishes close to 0.5.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The relative frequency settles toward the probability as the number of trials grows. The more observations a relative frequency rests on, the more accurate it is as a probability.</p><details class="sol"><summary>Solution</summary><p>After 10 flips the share of heads can easily be 0.3 or 0.7. After 10,000 it is within a hundredth or so of 0.5. Nothing pulls the coin back toward balance: each flip is as likely to be heads as the one before. The early surplus or shortage is not corrected, it is swamped by the thousands of flips that follow.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose the thumbtack. A coin has two equally likely sides and a die six equally likely faces, so the classical method gives their probabilities without a single trial. What is the probability that a thumbtack lands point up?</p><details class="sol"><summary>Solution</summary><p>Nobody can say from the shape of the tack: its two resting positions are not equally likely, so the classical method does not apply. The relative frequency method is all there is. With seed 123 the share of drops landing point up is 0.360 after 100 drops and 0.371 after both 1,000 and 10,000, so the probability for this tack is about 0.37. Most probabilities in business are of this kind: the share of homes sold by one agency, the share of new firms that fail in two years, the share of parties of four at a restaurant.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Ten heads in a row <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a fair coin</span><span>10,000 flips</span><span>seed 123</span><button class="b link" data-lab="freq" data-load='{"kind":"coin","n":10000,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>What is the probability that ten flips of a fair coin all come up heads? Work it out, then press "Flip 10,000 sets of ten" to see how many of 10,000 sets do.</p><details class="sol"><summary>Solution</summary><p>Each flip is heads with probability 1/2, and the flips do not affect one another, so the probability is (1/2)<sup>10</sup> = 1/1,024 = 0.000977. In 10,000 sets about 10,000/1,024 ≈ 10 should be all heads. With seed 123, 9 are.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Now read "Longest run of the result in a row" for the 10,000 flips. An event that is rare in ten flips is not rare in ten thousand.</p><details class="sol"><summary>Solution</summary><p>With seed 123 the longest run of heads among the 10,000 flips is 13. A run of ten heads has a chance of about 1 in 1,000 of starting at any given flip, and there are almost 10,000 places for one to start, so several are to be expected. Streaks of this length are what chance looks like in a long record. They are not evidence that the coin has changed.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>After nine heads in a row, the probability that the tenth flip is heads is still 1/2. The coin has no memory. What is unlikely is the whole run of ten, judged before the first flip.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Sample spaces</h2>
+<p>The <strong>sample space</strong> of an experiment is the list of all its possible outcomes. An <strong>elementary event</strong> is a single outcome; an <strong>event</strong> is any set of outcomes. When the outcomes are equally likely, the probability of an event is the number of outcomes in it divided by the number in the sample space. Every probability lies between 0 and 1, and the probabilities of all the outcomes add up to 1.</p>
+<p>When an experiment is a sequence of steps, the number of outcomes is the product of the number of possibilities at each step: two for each flip of a coin, six for each roll of a die.</p>
+<p>The panel lists a sample space. Choose an event, or click outcomes to build your own.</p>
+
+<section class="lab" id="lab-space" aria-label="Interactive: the outcomes of an experiment as a grid of buttons; selecting outcomes builds an event and gives its probability">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="s-exp">Experiment</label>
+      <select id="s-exp">
+        <option value="coins1">Flip a coin once</option>
+        <option value="coins2">Flip a coin twice</option>
+        <option value="coins3">Flip a coin three times</option>
+        <option value="coins4" selected>Flip a coin four times</option>
+        <option value="die">Roll one die</option>
+        <option value="dice">Roll two dice</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="s-ev">Event</label>
+      <select id="s-ev"></select>
+    </div>
+    <div class="btns">
+      <button class="b" type="button" id="s-comp">Switch to the complement</button>
+      <button class="b" type="button" id="s-clear">Clear</button>
+    </div>
+    <div class="statusline" id="s-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="s-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="s-title">Flip a coin four times: the 16 outcomes</h3>
+      <div class="ogrid four" id="s-grid" role="group" aria-label="The outcomes of the experiment. Press an outcome to put it in the event or take it out."></div>
+      <div class="legend"><span><i class="cellkey on"></i>in the event</span><span><i class="cellkey"></i>not in the event</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Outcomes in the sample space</div><div class="v small" id="ss-n">–</div></div>
+        <div class="stat"><div class="k">Outcomes in the event</div><div class="v fit" id="ss-k">–</div></div>
+        <div class="stat"><div class="k">Probability of the event</div><div class="v truth small" id="ss-p">–</div></div>
+        <div class="stat"><div class="k">As a decimal</div><div class="v" id="ss-pd">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Probability that the event does not happen</div><div class="v small" id="ss-c">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp3">
+  <h3>3. Four flips of a coin <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>flip a coin four times</span><span>event: exactly three heads</span><button class="b link" data-lab="space" data-load='{"exp":"coins4","ev":"three"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Before looking at the panel, write out the sample space for four flips. How many outcomes are there, and what is the probability of any one of them? Then find the probability of exactly three heads and one tail, in any order.</p><details class="sol"><summary>Solution</summary><p>There are 2 × 2 × 2 × 2 = 16 outcomes, from HHHH to TTTT. They are equally likely, so each has probability 1/16 = 0.0625. Four of them have exactly three heads: HHHT, HHTH, HTHH and THHH. The probability is 4/16 = 1/4.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>HHHH and HTTH are equally likely. "Four heads" is less likely than "two heads" only because fewer outcomes belong to it.</p><details class="sol"><summary>Solution</summary><p>Each particular sequence has probability 1/16. The event "four heads" contains one sequence. The event "exactly two heads" contains six (HHTT, HTHT, HTTH, THHT, THTH, TTHH), so its probability is 6/16 = 0.375. Counting the outcomes in an event is the whole of the classical method.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "At least one head". What is the quickest way to its probability?</p><details class="sol"><summary>Solution</summary><p>Fifteen outcomes have at least one head, so the probability is 15/16 = 0.9375. The quick way is through the complement: the only outcome with no head is TTTT, with probability 1/16, so the probability of at least one head is 1 − 1/16. Press "Switch to the complement" to see it. When an event is "at least one", its complement, "none", is usually easier to count.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A sample space lists outcomes that are equally likely only if you keep the order. {0 heads, 1 head, 2 heads} is a sample space for two flips, but its three outcomes are not equally likely: one head can happen two ways, HT and TH. A lottery ticket either wins or loses, and those two outcomes are certainly not equally likely.</p></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. Two dice <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>roll two dice</span><span>event: the sum is 4</span><button class="b link" data-lab="space" data-load='{"exp":"dice","ev":"sum4"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Two dice are rolled and the sum is noted. Find the probability that the sum is 4. Then find the probability of a sum of 7, of a sum of 11 or more, and of both dice showing a 4.</p><details class="sol"><summary>Solution</summary><p>There are 6 × 6 = 36 equally likely outcomes. Three give a sum of 4: (1, 3), (2, 2) and (3, 1), so the probability is 3/36 = 0.083. Six give a sum of 7: 6/36 = 1/6. Three give 11 or more, (5, 6), (6, 5) and (6, 6): 3/36 = 1/12. One outcome has both dice showing 4: 1/36 = 0.028.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The probability of an event is the sum of the probabilities of the elementary events in it.</p><details class="sol"><summary>Solution</summary><p>P(sum is 4) = P(1, 3) + P(2, 2) + P(3, 1) = 1/36 + 1/36 + 1/36. The outcome (1, 3) is not the same as (3, 1): the first die shows 1 in one and 3 in the other. A sum of 7 is the most likely sum because it can be made in the most ways, one in each row of the grid.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "Roll one die" and the event "One of 1, 2, 3, 5". It has probability 4/6. Suppose you are told that the roll was one of those four numbers. What is now the probability that it was even?</p><details class="sol"><summary>Solution</summary><p>Knowing that the roll was 1, 2, 3 or 5 shrinks the sample space to those four outcomes, still equally likely. Only one of them, 2, is even, so the probability is 1/4. Before the information it was 3/6. If instead you are told that the roll was 4 or 6, the probability that it was odd is zero. Part 4 calls this a conditional probability.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<details class="longpart" open>
+<summary><h2 id="part3"><span class="partno">Part 3</span>Counting methods <span class="tag-long">Long course</span></h2></summary>
+<p>A sample space with 16 or 36 outcomes can be listed. A hand of five cards cannot. Counting rules give the number of outcomes without listing them. Which rule applies depends on one question: does the order matter?</p>
+<div class="formula">
+  <p><span class="r">Factorial:</span> <span class="math">n! = n(n − 1)(n − 2) ⋯ (2)(1)</span><span class="r">, and</span> <span class="math">0! = 1</span> <span class="r">by definition</span></p>
+  <p><span class="r"><strong>Permutations:</strong> the number of ways to choose x of n objects when the order matters,</span> <span class="math">n! / (n − x)!</span></p>
+  <p><span class="r"><strong>Combinations:</strong> the number of ways to choose x of n objects when the order does not matter,</span> <span class="math">n! / (x! (n − x)!)</span></p>
+</div>
+<p>The two are related. Any choice of x objects can be arranged in x! orders, so there are x! times as many permutations as combinations.</p>
+
+<section class="lab" id="lab-count" aria-label="Interactive: the number of permutations and combinations of x objects chosen from n, with the choices listed when there are few of them">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="k-pre">Example</label>
+      <select id="k-pre">
+        <option value="top">2 of the 6 people on a team</option>
+        <option value="medal">3 medalists from 8 runners</option>
+        <option value="hand">5 cards from a deck of 52</option>
+        <option value="flips">Which 3 of 4 flips are heads</option>
+        <option value="comm">3 people from 10</option>
+        <option value="own">My own numbers</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="k-n">Objects to choose from, n</label>
+      <input type="range" id="k-n" min="1" max="52" step="1" value="5" aria-label="Number of objects to choose from">
+      <div class="hint">n = <span id="k-n-v">5</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="k-x">Objects chosen, x</label>
+      <input type="range" id="k-x" min="0" max="5" step="1" value="2" aria-label="Number of objects chosen">
+      <div class="hint">x = <span id="k-x-v">2</span></div>
+    </div>
+    <div class="statusline" id="k-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="k-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="k-title">Choosing 2 of 6 people</h3>
+      <div class="status two">
+        <div class="stat"><div class="k">Permutations: the order matters</div><div class="v fit" id="ks-p">–</div></div>
+        <div class="stat"><div class="k">Combinations: the order does not matter</div><div class="v truth" id="ks-c">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Permutations, worked: n!/(n − x)!</div><div class="v small wrap" id="ks-pw">–</div></div>
+        <div class="stat"><div class="k">Orders of any one choice, x!</div><div class="v" id="ks-xf">–</div></div>
+        <div class="stat"><div class="k">Combinations, worked: permutations ÷ x!</div><div class="v small wrap" id="ks-cw">–</div></div>
+      </div>
+    </div>
+    <div class="panel" id="k-listwrap">
+      <h3>Every choice, listed</h3>
+      <div class="cmp-wrap"><table class="cmp coef freq" id="k-list"></table></div>
+      <p class="cap" id="k-listcap"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp5">
+  <h3>5. Two from a team of six: does the order matter? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>2 people from a team of 6</span><button class="b link" data-lab="count" data-load='{"pre":"top"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A manager must send two of the six people on a team to a conference. How many ways are there to choose the two? Compute it with the combinations formula, and check the list.</p><details class="sol"><summary>Solution</summary><p>It does not matter which of the two is named first, so these are combinations: 6!/(2! 4!) = (6 × 5)/(2 × 1) = 15. The panel lists them, from Ana and Ben to Eli and Fay.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Suppose the order did matter: one of the two is to present and the other to take notes. How many ways are there now, and how is that number related to the 15?</p><details class="sol"><summary>Solution</summary><p>There are 6 choices for the presenter and 5 left for the note-taker: 30 permutations. Ana presenting with Ben taking notes, and Ben presenting with Ana taking notes, are different orders of the same pair. Every pair appears in 2! = 2 orders, so the number of pairs is 30/2 = 15. That division by x! is the only difference between the two formulas.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Move x from 0 to 6 with n = 6 and note the number of combinations each time. What pattern do you see, and why?</p><details class="sol"><summary>Solution</summary><p>1, 6, 15, 20, 15, 6, 1. The numbers are symmetric: choosing which 2 people to send is the same as choosing which 4 to leave behind, so there are as many ways to pick 2 as to pick 4. There is one way to choose nothing and one way to choose everything, which is why 0! is defined to be 1.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Medals, hands and flips <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>3 medalists from 8 runners</span><span>then 5 cards from 52</span><button class="b link" data-lab="count" data-load='{"pre":"medal"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Eight runners are in a final. In how many ways can the gold, silver and bronze medals be awarded? And in how many ways can three of the eight be picked for a drug test?</p><details class="sol"><summary>Solution</summary><p>For the medals the order matters, since gold is not bronze: 8 × 7 × 6 = 336 permutations. For the drug test it does not: 336/3! = 336/6 = 56 combinations.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Choose "5 cards from a deck of 52". How many different five-card hands are there? What is the probability of being dealt one particular hand, such as the ace, king, queen, jack and ten of spades?</p><details class="sol"><summary>Solution</summary><p>The order in which the cards arrive does not change the hand, so these are combinations: 52!/(5! 47!) = 311,875,200/120 = 2,598,960 hands. Each is equally likely, so one particular hand has probability 1/2,598,960, about 0.0000004. There are four such hands, one in each suit, so the probability of any of them is 4/2,598,960, about 1 in 650,000.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Choose "Which 3 of 4 flips are heads". The four combinations are the four outcomes with exactly three heads that you found in experiment 3.</p><details class="sol"><summary>Solution</summary><p>An outcome with exactly three heads is fixed by which three of the four flips are the heads, and the order in which you name those flips does not matter: 4!/(3! 1!) = 4. In the same way the number of outcomes with exactly two heads is 4!/(2! 2!) = 6. Combinations count the outcomes in an event without listing them, which is what makes larger problems possible. Unit 7 uses this to build a whole distribution.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Ask whether rearranging the chosen objects gives something new. A committee of three is the same committee in any order: combinations. A president, a vice-president and a treasurer are three different jobs: permutations.</p></div>
+</div>
+</details>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Events on a deck of cards</h2>
+<p>A deck has 52 cards: 13 ranks (ace, 2 to 10, jack, queen, king) in each of four suits. Spades and clubs are black; hearts and diamonds are red. Draw one card at random and every card has probability 1/52. Two events can be combined in three ways.</p>
+<div class="formula">
+  <p><span class="r"><strong>Complement:</strong> everything not in A.</span> <span class="math">P(A<sup>c</sup>) = 1 − P(A)</span></p>
+  <p><span class="r"><strong>Union:</strong> A or B or both.</span> <span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</span> <span class="r">(the addition rule)</span></p>
+  <p><span class="r"><strong>Intersection:</strong> both A and B.</span> <span class="math">P(A ∩ B) = P(A | B) P(B)</span> <span class="r">(the multiplication rule)</span></p>
+  <p><span class="r"><strong>Conditional probability:</strong> the probability of A given that B has occurred.</span> <span class="math">P(A | B) = P(A ∩ B) / P(B)</span></p>
+</div>
+<p>Two events are <strong>mutually exclusive</strong> if they cannot happen together, so that P(A ∩ B) = 0. They are <strong>exhaustive</strong> if together they cover the whole sample space. They are <strong>independent</strong> if knowing that one occurred does not change the probability of the other: P(A | B) = P(A), which is the same as P(A ∩ B) = P(A) P(B).</p>
+
+<section class="lab" id="lab-cards" aria-label="Interactive: two events on a deck of 52 cards, with their union, intersection and complement highlighted, and the probability of two cards drawn in a row">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-a">Event A: the card is</label>
+      <select id="c-a"></select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-b">Event B: the card is</label>
+      <select id="c-b"></select>
+    </div>
+    <div class="ctl">
+      <span class="t">Highlight</span>
+      <div class="seg wrapseg" role="group" aria-label="Which cards to highlight" id="c-show">
+        <button type="button" data-show="a">A</button>
+        <button type="button" data-show="b">B</button>
+        <button type="button" data-show="or" aria-pressed="true">A or B</button>
+        <button type="button" data-show="and">A and B</button>
+        <button type="button" data-show="nota">not A</button>
+      </div>
+    </div>
+    <div class="statusline" id="c-status"></div>
+    <div class="ctl">
+      <span class="t">Two cards in a row</span>
+      <div class="params">
+        <div class="g"><span>the first is</span><select id="c-first" aria-label="Event for the first card"></select></div>
+        <div class="g"><span>the second is</span><select id="c-second" aria-label="Event for the second card"></select></div>
+      </div>
+      <div class="seg" role="group" aria-label="Is the first card put back" id="c-rep" style="margin-top:8px">
+        <button type="button" data-rep="no" aria-pressed="true">First card kept out</button>
+        <button type="button" data-rep="yes">First card put back</button>
+      </div>
+    </div>
+    <div class="statusline" id="c-two-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="c-title">A or B</h3>
+      <div class="deck" id="c-grid" role="img" aria-label="The 52 cards in four rows, one for each suit. The cards in the chosen event are highlighted. The figures under the grid give the counts."></div>
+      <div class="legend"><span><i class="cellkey on"></i>highlighted</span><span><i class="cellkey both"></i>in both A and B</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">P(A)</div><div class="v small" id="cs-a">–</div></div>
+        <div class="stat"><div class="k">P(B)</div><div class="v small" id="cs-b">–</div></div>
+        <div class="stat"><div class="k">P(A and B)</div><div class="v small" id="cs-and">–</div></div>
+        <div class="stat"><div class="k">P(not A)</div><div class="v small" id="cs-not">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">P(A or B) = P(A) + P(B) − P(A and B)</div><div class="v truth small wrap" id="cs-or">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">P(A | B)</div><div class="v fit small" id="cs-agb">–</div></div>
+        <div class="stat"><div class="k">P(B | A)</div><div class="v small" id="cs-bga">–</div></div>
+        <div class="stat"><div class="k">P(A) × P(B)</div><div class="v small wrap" id="cs-prod">–</div></div>
+        <div class="stat"><div class="k">P(A and B), as a decimal</div><div class="v small" id="cs-pand">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">A and B are</div><div class="v const small" id="cs-ind">–</div></div>
+        <div class="stat"><div class="k">Mutually exclusive? Exhaustive?</div><div class="v small" id="cs-ex">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Two cards in a row</h3>
+      <div class="status two">
+        <div class="stat"><div class="k">P(first) × P(second, given the first)</div><div class="v small" id="cs-twow">–</div></div>
+        <div class="stat"><div class="k">Probability of the two together</div><div class="v truth small wrap" id="cs-two">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. Red or queen <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>A: a queen</span><span>B: a red card</span><span>highlight A or B</span><button class="b link" data-lab="cards" data-load='{"a":"queen","b":"red","show":"or"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Draw one card. How many ways are there to get a queen? A red card? Both? Use them to find the probability of a queen or a red card, and check the count of highlighted cards.</p><details class="sol"><summary>Solution</summary><p>4 queens, 26 red cards, and 2 cards that are both: the queen of hearts and the queen of diamonds. P(queen or red) = 4/52 + 26/52 − 2/52 = 28/52 = 0.538. The panel highlights 28 cards.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Adding 4 and 26 counts the two red queens twice. The addition rule subtracts the overlap once.</p><details class="sol"><summary>Solution</summary><p>The union is not the sum of the two probabilities unless the events share no outcomes. Change B to "a spade" and A to "an ace": P(ace or spade) = 4/52 + 13/52 − 1/52 = 16/52 = 4/13, because the ace of spades is in both.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Set A to "a heart" and B to "a spade", and then A to "a red card" and B to "a black card". In each case, are the events mutually exclusive? Exhaustive?</p><details class="sol"><summary>Solution</summary><p>A heart and a spade are mutually exclusive: no card is both, so P(A or B) = 13/52 + 13/52 = 26/52 with nothing to subtract. They are not exhaustive, because a card can be a diamond or a club. Red and black are mutually exclusive and exhaustive: every card is one or the other and none is both, so P(A or B) = 1.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>If A and B are mutually exclusive and you learn that A did not occur, must B have occurred?</p><details class="sol"><summary>Solution</summary><p>Only if they are also exhaustive. The card is not a heart: it may be a spade, or it may be a diamond or a club. The card is not red: then it must be black. An event and its complement are always both mutually exclusive and exhaustive, which is why P(A) + P(not A) = 1.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Given, and independent <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>A: a queen</span><span>B: a red card</span><span>highlight A and B</span><button class="b link" data-lab="cards" data-load='{"a":"queen","b":"red","show":"and"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>You are told that the card is red. What is the probability that it is a queen? Compare it with the probability of a queen when nothing is known.</p><details class="sol"><summary>Solution</summary><p>Knowing the card is red leaves 26 equally likely cards, of which 2 are queens: P(queen | red) = 2/26 = 1/13 = 0.0769. With nothing known, P(queen) = 4/52 = 1/13 = 0.0769. They are the same.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Learning the color tells you nothing about whether the card is a queen. The two events are independent, and P(queen and red) = P(queen) × P(red).</p><details class="sol"><summary>Solution</summary><p>2/52 = 0.0385, and (4/52)(26/52) = 0.0769 × 0.5 = 0.0385. The two tests for independence, P(A | B) = P(A) and P(A ∩ B) = P(A) P(B), always agree, because the first is the second divided through by P(B). A 7 and a heart are independent for the same reason: P(7 and heart) = 1/52 = (4/52)(13/52).</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Set A to "a face card" and B to "a king". Then set A to "a heart" and B to "a spade". Are these pairs independent?</p><details class="sol"><summary>Solution</summary><p>Neither. Every king is a face card, so P(face card | king) = 1, far from P(face card) = 12/52 = 0.231. A heart and a spade are mutually exclusive: P(heart | spade) = 0, not 13/52 = 0.25. Knowing the card is a spade tells you for certain that it is not a heart.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Mutually exclusive is not independent. It is close to the opposite: if two events cannot happen together, learning that one occurred changes the probability of the other to zero. Multiply the two probabilities only when the events are independent.</p></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. With and without replacement <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>first card: a king</span><span>second card: a queen</span><span>first card kept out</span><button class="b link" data-lab="cards" data-load='{"first":"king","second":"queen","rep":"no"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Draw a card and then a second without putting the first back. Find the probability of a king and then a queen. Then find it when the first card is put back and the deck reshuffled before the second draw.</p><details class="sol"><summary>Solution</summary><p>Without replacement: P(king) × P(queen | king first) = (4/52)(4/51) = 16/2,652 = 4/663 = 0.00603. With replacement: (4/52)(4/52) = 16/2,704 = 1/169 = 0.00592.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Without replacement the second draw depends on the first: there are 51 cards left. With replacement the deck is whole again and the draws are independent.</p><details class="sol"><summary>Solution</summary><p>The multiplication rule P(A ∩ B) = P(A) P(B | A) covers both. When the first card is put back, P(B | A) is simply P(B) and the rule becomes P(A) P(B). Set both cards to "an ace": without replacement it is (4/52)(3/51) = 0.00452, because one ace is gone; with replacement it is (4/52)(4/52) = 0.00592.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Two dice are rolled. Why is the probability that both show a 4 found by multiplying 1/6 by 1/6, with no adjustment?</p><details class="sol"><summary>Solution</summary><p>The two dice do not affect each other, so the events are independent and P(both are 4) = (1/6)(1/6) = 1/36. It matches the count in Part 2, where one of the 36 outcomes was (4, 4). Rolling a die twice is like drawing with replacement: nothing is used up.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>A contingency table</h2>
+<p>A contingency table counts the members of a group by two characteristics at once. Unit 1 called it a cross-tabulation. Dividing by the right total turns the counts into three kinds of probability for a member chosen at random.</p>
+<div class="formula">
+  <p><span class="r"><strong>Marginal probability:</strong> a row or column total divided by the grand total. It appears in the margin of the table.</span></p>
+  <p><span class="r"><strong>Joint probability:</strong> one cell divided by the grand total.</span></p>
+  <p><span class="r"><strong>Conditional probability:</strong> one cell divided by its row total or its column total.</span></p>
+</div>
+<p>An analyst studying the market for sportswear collects 600 recent purchases and records the brand and the age of the buyer. She suspects that the newest of three brands, Brand A, attracts younger customers. Click a cell of the table to read its probabilities.</p>
+
+<section class="lab" id="lab-table" aria-label="Interactive: a contingency table whose cells can be selected to show joint, marginal and conditional probabilities and a check for independence">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="t-data">Table</label>
+      <select id="t-data">
+        <option value="sport">Sportswear: age and brand</option>
+        <option value="stocks">A broker's clients: foreign and U.S. equity</option>
+        <option value="ads">Two television ads</option>
+        <option value="cards">Students and two credit cards</option>
+        <option value="deck">A deck of cards: queen and color</option>
+        <option value="rct">The experiment: arm and result</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">Show in the table</span>
+      <div class="seg wrapseg" role="group" aria-label="What the table shows" id="t-view">
+        <button type="button" data-view="count" aria-pressed="true">Counts</button>
+        <button type="button" data-view="joint">Joint</button>
+        <button type="button" data-view="row">Given the row</button>
+        <button type="button" data-view="col">Given the column</button>
+        <button type="button" data-view="ind">If independent</button>
+      </div>
+    </div>
+    <div class="statusline" id="t-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="t-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="t-title">600 purchases of sportswear</h3>
+      <div class="cmp-wrap"><table class="cmp ctab" id="t-table"></table></div>
+      <div class="status three">
+        <div class="stat"><div class="k" id="ts-rowk">P(row)</div><div class="v small" id="ts-row">–</div></div>
+        <div class="stat"><div class="k" id="ts-colk">P(column)</div><div class="v small" id="ts-col">–</div></div>
+        <div class="stat"><div class="k" id="ts-jointk">P(row and column)</div><div class="v truth small" id="ts-joint">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k" id="ts-rgck">P(row | column)</div><div class="v fit small" id="ts-rgc">–</div></div>
+        <div class="stat"><div class="k" id="ts-cgrk">P(column | row)</div><div class="v fit small" id="ts-cgr">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k" id="ts-unionk">P(row or column)</div><div class="v small wrap" id="ts-union">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">P(row) × P(column)</div><div class="v small" id="ts-prod">–</div></div>
+        <div class="stat"><div class="k">The count independence would give</div><div class="v small" id="ts-exp">–</div></div>
+        <div class="stat"><div class="k">The row and the column are</div><div class="v const small" id="ts-ind">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp10">
+  <h3>10. Age and brand <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>sportswear</span><span>cell: under 35 and Brand A</span><button class="b link" data-lab="table" data-load='{"d":"sport","view":"count","i":0,"j":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>From the counts, find: the probability that a customer is under 35; the probability that a customer is under 35 and bought Brand A; and the probability that a customer is under 35 given that the purchase was Brand A. Say what each means.</p><details class="sol"><summary>Solution</summary><p>P(under 35) = 396/600 = 0.66: there is a 66% chance that a buyer is under 35. P(under 35 and Brand A) = 174/600 = 0.29: a 29% chance that a buyer is both. P(under 35 | Brand A) = 174/228 = 0.763: among those who bought Brand A, 76% are under 35.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The three probabilities share a numerator, 174, or differ only in what they are divided by. A conditional probability is a probability in a smaller world: the column, or the row, that is known.</p><details class="sol"><summary>Solution</summary><p>Divide a cell by the grand total for a joint probability, and by its column total for the probability of the row given the column. It is the formula P(A | B) = P(A ∩ B)/P(B) with the 600 cancelled: (174/600)/(228/600) = 174/228. Switch the table to "Given the column" to see every cell divided by its column total; each column then adds up to 1.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Is the age of a customer independent of the brand chosen? Check it for Brand A, and then switch the table to "If independent".</p><details class="sol"><summary>Solution</summary><p>No. P(under 35 | Brand A) = 0.763, which is not P(under 35) = 0.66. Equivalently P(under 35 and Brand A) = 0.29, which is not 0.66 × 0.38 = 0.251. If age and brand were independent, about 150.5 of the 600 purchases would be Brand A by buyers under 35; there are 174. Brand A's buyers are younger than the market as a whole, as the analyst suspected, and Brand C's are older: P(under 35 | Brand C) = 90/168 = 0.536.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>P(under 35 | Brand A) = 0.763 and P(Brand A | under 35) = 174/396 = 0.439 are different questions with different answers. The first is about Brand A's customers; the second is about young customers. Unit 5 is about getting from one to the other.</p></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. Four more tables <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a broker's clients</span><span>then two television ads, two credit cards, and the experiment</span><button class="b link" data-lab="table" data-load='{"d":"stocks","view":"count","i":0,"j":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A stockbroker knows that 70% of new clients want U.S. equity in their portfolio, 50% want foreign equity, and 40% want both. What is the probability that a client wants U.S. equity, given that she already has foreign equity?</p><details class="sol"><summary>Solution</summary><p>P(U.S. | foreign) = P(U.S. and foreign)/P(foreign) = 0.40/0.50 = 0.80. In the table, 40 of the 50 clients with foreign equity also want U.S. equity.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Choose "Two television ads". Out of an audience of 2,000,000, ad A reaches 500,000 viewers, ad B reaches 300,000 and both reach 100,000. Find P(A | B). Are A and B independent? Then choose "Students and two credit cards": 70% hold card V, 60% hold card M and 50% hold both. Find the probability that a student holds at least one, and check independence.</p><details class="sol"><summary>Solution</summary><p>Ads: P(A | B) = 100/300 = 0.333, against P(A) = 500/2,000 = 0.25. Not independent; equivalently P(A and B) = 0.05, not 0.25 × 0.15 = 0.0375. Viewers reached by one ad are more likely to be reached by the other. Cards: P(V or M) = 0.70 + 0.60 − 0.50 = 0.80. P(V and M) = 0.50, not 0.70 × 0.60 = 0.42, so holding one card and holding the other are dependent.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Choose "The experiment: arm and result" and click the cell for instructor incentives and passed. The pass rates of the opening case study are conditional probabilities.</p><details class="sol"><summary>Solution</summary><p>P(passed | instructor incentives) = 1,003/2,131 = 0.471 and P(passed | control) = 1,085/2,710 = 0.400. P(passed) for all rows is 2,088/4,841 = 0.431. Passing is not independent of the arm: if it were, about 919 incentive rows would be passes, and there are 1,003. Whether a difference like that could be chance is a question for Unit 11.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "A deck of cards: queen and color". What does a table look like when its two characteristics are independent?</p><details class="sol"><summary>Solution</summary><p>Every cell equals the product of its two margins: 2 of 52 cards are red queens, and (4/52)(26/52) × 52 = 2. The view "If independent" shows the same table as the counts. In every row the cells are in the same proportion, half red and half black. Knowing the row tells you nothing about the column.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 6 -->
+<h2 id="part6"><span class="partno">Part 6</span>Odds</h2>
+<p>Sports and games of chance usually quote odds, not probabilities. The <strong>odds in favor</strong> of an event compare the times it happens with the times it does not: P(A) to 1 − P(A). The <strong>odds against</strong> put them the other way round, and are what a bookmaker quotes.</p>
+<div class="formula">
+  <p><span class="r">If the odds against an event are quoted as b to a, its probability is</span> <span class="math">P(A) = a / (a + b)</span></p>
+</div>
+
+<section class="lab" id="lab-odds" aria-label="Interactive: converting odds against an event into its probability and back">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="o-pre">Example</label>
+      <select id="o-pre">
+        <option value="seven">Rolling a 7 with two dice</option>
+        <option value="horse">A horse at 4 to 1</option>
+        <option value="t18">A team at 18 to 1</option>
+        <option value="t8">A team at 8 to 1</option>
+        <option value="coin">Heads on a coin</option>
+        <option value="fav">A favorite at 2 to 3</option>
+        <option value="own">My own numbers</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">Odds against the event</span>
+      <div class="params">
+        <div class="g"><span>b</span><input type="text" id="o-b" value="5" inputmode="decimal" aria-label="Odds against: the first number"></div>
+        <div class="g"><span>to a</span><input type="text" id="o-a" value="1" inputmode="decimal" aria-label="Odds against: the second number"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="o-p">Or set the probability</label>
+      <input type="range" id="o-p" min="1" max="999" step="1" value="167" aria-label="Probability of the event, in thousandths">
+      <div class="hint">P(A) = <span id="o-p-v">0.167</span></div>
+    </div>
+    <div class="statusline" id="o-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="o-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Out of every a + b times</h3>
+      <div class="oddsbar" role="img" aria-label="A bar split in two: the share of times the event happens and the share of times it does not."><div class="yes" id="o-bar-a"></div><div class="no" id="o-bar-b"></div></div>
+      <div class="status two">
+        <div class="stat"><div class="k">Probability: a / (a + b)</div><div class="v truth small" id="os-p">–</div></div>
+        <div class="stat"><div class="k">As a percent</div><div class="v" id="os-pc">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Odds in favor</div><div class="v small" id="os-for">–</div></div>
+        <div class="stat"><div class="k">Odds against</div><div class="v fit small" id="os-against">–</div></div>
+        <div class="stat"><div class="k">Odds against, as "something to 1"</div><div class="v small" id="os-one">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. Odds to probability and back <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>rolling a 7 with two dice</span><span>then a horse at 4 to 1 and two teams</span><button class="b link" data-lab="odds" data-load='{"pre":"seven","b":5,"a":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Part 2 found that the probability of rolling a 7 with two dice is 6/36 = 1/6. What are the odds in favor of a 7, and the odds against?</p><details class="sol"><summary>Solution</summary><p>Odds in favor: (1/6) to (5/6), which is 1 to 5. For every time a 7 is rolled there are, on average, five times that it is not. The odds against are 5 to 1.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>A racehorse is quoted at 4 to 1 against winning. What probability of winning does that imply? Before a season, one team is quoted at 18 to 1 against winning the championship and another at 8 to 1. Find the implied probability of each.</p><details class="sol"><summary>Solution</summary><p>Horse: a = 1, b = 4, so P(win) = 1/(1 + 4) = 0.20. The team at 18 to 1: 1/(1 + 18) = 0.0526, or 5.26%. The team at 8 to 1: 1/(1 + 8) = 0.1111, or 11.11%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The longer the odds against, the smaller the probability. Odds of 1 to 1 are a probability of one half.</p><details class="sol"><summary>Solution</summary><p>Odds against of b to a split a + b occasions into a on which the event happens and b on which it does not. Doubling the odds against roughly halves a small probability: 8 to 1 is 11.1% and 18 to 1 is 5.3%. Choose "A favorite at 2 to 3": when the first number is the smaller, the event is more likely than not, here 3/5 = 0.60.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The probabilities in this experiment came from three different places. Which method gave the 1/6, and which gave the horse's 0.20?</p><details class="sol"><summary>Solution</summary><p>The 1/6 is classical: six of 36 equally likely outcomes. The horse's 0.20 is subjective. A race is run once, there are no equally likely outcomes to count, and the odds record what bettors and the bookmaker believe, with the bookmaker's margin built in. That is why the implied probabilities of all the horses in a race, or all the teams in a league, add up to more than 1.</p></details></div>
+</div>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, name the three methods of assigning a probability and say which one applies to a coin, to a thumbtack, and to a horse race. Report the relative frequency of heads after 10, 100, 1,000 and 10,000 flips, and the probability of ten heads in ten flips.<details class="sol"><summary>Solution</summary><p>Classical for the coin (two equally likely outcomes); relative frequency for the thumbtack (no formula, so repeated trials); subjective for the horse race (one event, no equally likely outcomes and no long record). With seed 123 the relative frequency of heads is 0.500, 0.480, 0.491 and 0.497: it settles toward 0.5 as the number of flips grows. P(ten heads in ten flips) = (1/2)<sup>10</sup> = 1/1,024 = 0.000977.</p></details></li>
+  <li>From experiments 3 and 4, give the number of outcomes when a coin is flipped four times and the probability of exactly three heads; and for two dice, the probability that the sum is 4, that it is 7, and that it is 11 or more. Explain why "at least one head in four flips" is easiest through the complement.<details class="sol"><summary>Solution</summary><p>2 × 2 × 2 × 2 = 16 outcomes; exactly three heads is 4/16 = 0.25. Two dice have 36 outcomes: a sum of 4 is 3/36 = 0.083, a sum of 7 is 6/36 = 0.167, and 11 or more is 3/36 = 0.083. "At least one head" contains 15 outcomes, but its complement, "no heads", contains only TTTT: 1 − 1/16 = 15/16.</p></details></li>
+  <li><span class="tag-long">Long course</span> From experiments 5 and 6, give the number of ways to choose 2 people from a team of 6, to award three medals among 8 runners, and to deal a hand of 5 cards from 52. For each, say whether the order matters, and show how the two formulas are related.<details class="sol"><summary>Solution</summary><p>The team: order does not matter, 6!/(2! 4!) = 15 combinations. Medals: order matters, 8!/5! = 8 × 7 × 6 = 336 permutations. Cards: order does not matter, 52!/(5! 47!) = 2,598,960 combinations. Each choice of x objects can be arranged in x! orders, so the number of combinations is the number of permutations divided by x!: 30/2 = 15 for the team and 311,875,200/120 = 2,598,960 for the cards.</p></details></li>
+  <li>From experiments 7 to 9, use the addition rule to find the probability that a card is a queen or red. Say whether "queen" and "red" are independent and whether "heart" and "spade" are, and why. Then find the probability of a king followed by a queen with and without replacement.<details class="sol"><summary>Solution</summary><p>P(queen or red) = 4/52 + 26/52 − 2/52 = 28/52 = 0.538. Queen and red are independent: P(queen | red) = 2/26 = 1/13 = P(queen). Heart and spade are not: they are mutually exclusive, so P(heart | spade) = 0, not 1/4. King then queen: without replacement (4/52)(4/51) = 16/2,652 = 0.00603; with replacement (4/52)(4/52) = 16/2,704 = 0.00592.</p></details></li>
+  <li>From experiments 10 and 11, compute for the sportswear table a marginal, a joint and a conditional probability, and say what each means. Is age independent of brand? Then give the two pass rates of the opening experiment as conditional probabilities.<details class="sol"><summary>Solution</summary><p>Marginal: P(under 35) = 396/600 = 0.66. Joint: P(under 35 and Brand A) = 174/600 = 0.29. Conditional: P(under 35 | Brand A) = 174/228 = 0.763. Age is not independent of brand, since 0.763 is not 0.66 (or since 0.29 is not 0.66 × 0.38 = 0.251). In the experiment, P(passed | control) = 1,085/2,710 = 0.400 and P(passed | instructor incentives) = 1,003/2,131 = 0.471.</p></details></li>
+  <li>From experiment 12, convert odds of 4 to 1 against, 18 to 1 against and 8 to 1 against into probabilities, and a probability of 1/6 into odds in favor and odds against.<details class="sol"><summary>Solution</summary><p>4 to 1 against: 1/5 = 0.20. 18 to 1 against: 1/19 = 0.0526. 8 to 1 against: 1/9 = 0.1111. A probability of 1/6 is odds of 1 to 5 in favor and 5 to 1 against.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
+  <li>For every probability: the count on top, the count underneath, and the decimal.</li>
+  <li>For every use of the addition or multiplication rule: whether the events are mutually exclusive, and whether they are independent.</li>
+  <li>One screenshot of the Part 4 or Part 5 panel with a sentence on what the highlighted cards or the selected cell show.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulated trials. Gives each probability as a fraction and a decimal between 0 and 1.</td></tr>
+    <tr><td>Reasoning</td><td>Names the sample space before counting. Subtracts the overlap in a union. Multiplies only for independent events, or uses the conditional probability. Keeps mutually exclusive and independent apart.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: the outcomes in an event, the highlighted cards, the cell and its totals.</td></tr>
+    <tr><td>Communication</td><td>Says in words what each probability is the probability of, and of whom or what it is true.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: simulate a coin and watch the relative frequency settle, list sample spaces and count the outcomes in an event, count permutations and combinations, build a deck of cards and apply the rules to it, turn a table of counts into joint, marginal and conditional probabilities, and convert odds. Everything that is counted matches the page exactly; the simulated flips match in behavior, not digit for digit, because the random generators differ.</p>
+<p>No data file is needed. The tables are typed into the scripts.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U04_probability_fundamentals.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 4 LAB: SAMPLE SPACES, EVENTS AND THE RULES OF PROBABILITY    ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+###########################################################################
+##STEP 1 (PART 1): RELATIVE FREQUENCY.                                   ##
+###########################################################################
+
+#EXPERIMENT 1: THE SHARE OF HEADS SETTLES TOWARD 1/2
+set.seed(123)
+flips &lt;- sample(c(1, 0), 10000, replace = TRUE)       #1 IS HEADS, 0 IS TAILS
+running &lt;- cumsum(flips) / seq_along(flips)           #THE SHARE OF HEADS AFTER EACH FLIP
+running[c(10, 100, 1000, 10000)]                      #SWINGS EARLY, THEN CLOSE TO 0.5
+plot(running, type = "l", log = "x", xlab = "number of flips so far", ylab = "share of heads", ylim = c(0, 1)); abline(h = 0.5, lty = 2)
+
+#EXPERIMENT 2: TEN HEADS IN A ROW
+0.5^10; 1 / 1024                                      #THE PROBABILITY: 0.000977
+sets &lt;- matrix(sample(c(1, 0), 10 * 10000, replace = TRUE), ncol = 10)   #10,000 SETS OF TEN FLIPS
+sum(rowSums(sets) == 10)                              #ABOUT 10 OF THE 10,000 SETS ARE ALL HEADS ON AVERAGE; ANYWHERE FROM 5 TO 15 IS COMMON
+r &lt;- rle(flips); max(r$lengths[r$values == 1])        #THE LONGEST RUN OF HEADS IN 10,000 FLIPS: USUALLY 11 TO 15
+
+###########################################################################
+##STEP 2 (PART 2): SAMPLE SPACES.                                        ##
+###########################################################################
+
+#EXPERIMENT 3: FOUR FLIPS OF A COIN
+coins &lt;- expand.grid(f1 = c("H", "T"), f2 = c("H", "T"), f3 = c("H", "T"), f4 = c("H", "T"))
+nrow(coins)                                           #2 x 2 x 2 x 2 = 16 OUTCOMES
+heads &lt;- rowSums(coins == "H")
+coins[heads == 3, ]                                   #THE FOUR OUTCOMES WITH EXACTLY THREE HEADS
+c(three = mean(heads == 3), two = mean(heads == 2), at_least_one = mean(heads &gt;= 1), none = mean(heads == 0))   #0.25, 0.375, 0.9375, 0.0625
+1 - mean(heads == 0)                                  #AT LEAST ONE HEAD, THROUGH THE COMPLEMENT: 0.9375
+
+#EXPERIMENT 4: TWO DICE
+dice &lt;- expand.grid(first = 1:6, second = 1:6)
+nrow(dice)                                            #6 x 6 = 36 OUTCOMES
+total &lt;- dice$first + dice$second
+dice[total == 4, ]                                    #(3, 1), (2, 2), (1, 3)
+c(sum_4 = mean(total == 4), sum_7 = mean(total == 7), sum_11_or_more = mean(total &gt;= 11), both_4 = mean(dice$first == 4 &amp; dice$second == 4))   #0.083, 0.167, 0.083, 0.028
+die &lt;- 1:6; A &lt;- die %in% c(1, 2, 3, 5); even &lt;- die %% 2 == 0
+sum(A &amp; even) / sum(A)                                #GIVEN THE ROLL IS 1, 2, 3 OR 5, THE PROBABILITY IT IS EVEN: 1/4
+
+###########################################################################
+##STEP 3 (PART 3, LONG COURSE): COUNTING METHODS.                        ##
+###########################################################################
+
+perm &lt;- function(n, x) factorial(n) / factorial(n - x)   #THE ORDER MATTERS
+#EXPERIMENT 5: TWO PEOPLE FROM A TEAM OF SIX
+choose(6, 2); perm(6, 2)                              #15 COMBINATIONS; 30 PERMUTATIONS
+t(combn(c("Ana", "Ben", "Cal", "Dee", "Eli", "Fay"), 2))   #THE FIFTEEN PAIRS
+perm(6, 2) / factorial(2)                             #PERMUTATIONS DIVIDED BY x! ARE THE COMBINATIONS: 15
+choose(6, 0:6)                                        #1, 6, 15, 20, 15, 6, 1
+
+#EXPERIMENT 6: MEDALS, HANDS AND FLIPS
+perm(8, 3); choose(8, 3)                              #336 WAYS TO AWARD THREE MEDALS; 56 WAYS TO PICK THREE RUNNERS
+choose(52, 5); 1 / choose(52, 5); 4 / choose(52, 5)   #2,598,960 HANDS; ONE PARTICULAR HAND; ANY OF THE FOUR
+choose(4, 3); choose(4, 2)                            #OUTCOMES OF FOUR FLIPS WITH EXACTLY THREE HEADS, AND WITH TWO: 4 AND 6
+
+###########################################################################
+##STEP 4 (PART 4): EVENTS ON A DECK OF CARDS.                            ##
+###########################################################################
+
+deck &lt;- expand.grid(rank = c("A", 2:10, "J", "Q", "K"), suit = c("spades", "hearts", "diamonds", "clubs"), stringsAsFactors = FALSE)
+nrow(deck)                                            #52 CARDS
+queen &lt;- deck$rank == "Q"; red &lt;- deck$suit %in% c("hearts", "diamonds")
+ace &lt;- deck$rank == "A"; spade &lt;- deck$suit == "spades"; heart &lt;- deck$suit == "hearts"; king &lt;- deck$rank == "K"; face &lt;- deck$rank %in% c("J", "Q", "K")
+
+#EXPERIMENT 7: THE ADDITION RULE
+c(sum(queen), sum(red), sum(queen &amp; red))             #4, 26, 2
+mean(queen) + mean(red) - mean(queen &amp; red); mean(queen | red)   #28/52 = 0.538, BY THE RULE AND BY COUNTING
+mean(ace | spade)                                     #16/52 = 0.308
+c(mean(heart &amp; spade), mean(heart | spade), mean(red | !red))   #MUTUALLY EXCLUSIVE: 0. NOT EXHAUSTIVE: 0.5. RED AND BLACK: 1
+
+#EXPERIMENT 8: CONDITIONAL PROBABILITY AND INDEPENDENCE
+c(sum(queen &amp; red) / sum(red), mean(queen))           #P(QUEEN | RED) = P(QUEEN) = 0.0769: INDEPENDENT
+c(mean(queen &amp; red), mean(queen) * mean(red))         #0.0385 BOTH WAYS
+c(sum(face &amp; king) / sum(king), mean(face))           #P(FACE | KING) = 1, P(FACE) = 0.231: DEPENDENT
+c(sum(heart &amp; spade) / sum(spade), mean(heart))       #P(HEART | SPADE) = 0, P(HEART) = 0.25: DEPENDENT
+
+#EXPERIMENT 9: WITH AND WITHOUT REPLACEMENT
+c(without = (4 / 52) * (4 / 51), with = (4 / 52) * (4 / 52))   #A KING THEN A QUEEN: 0.00603 AND 0.00592
+c(without = (4 / 52) * (3 / 51), with = (4 / 52) * (4 / 52))   #TWO ACES: 0.00452 AND 0.00592
+(1 / 6) * (1 / 6)                                     #BOTH DICE SHOW 4: 1/36 = 0.028
+
+###########################################################################
+##STEP 5 (PART 5): A CONTINGENCY TABLE.                                  ##
+###########################################################################
+
+#EXPERIMENT 10: AGE AND BRAND
+sport &lt;- matrix(c(174, 132, 90, 54, 72, 78), nrow = 2, byrow = TRUE, dimnames = list(age = c("Under 35", "35 and older"), brand = c("A", "B", "C")))
+addmargins(sport)                                     #THE COUNTS WITH THEIR TOTALS
+round(prop.table(sport), 3)                           #JOINT PROBABILITIES: EACH CELL / 600. UNDER 35 AND BRAND A: 0.29
+round(rowSums(sport) / sum(sport), 3)                 #MARGINAL PROBABILITIES OF AGE: 0.66 AND 0.34
+round(prop.table(sport, 2), 3)                        #GIVEN THE BRAND (EACH COLUMN SUMS TO 1). UNDER 35 | BRAND A: 0.763
+round(prop.table(sport, 1), 3)                        #GIVEN THE AGE (EACH ROW SUMS TO 1). BRAND A | UNDER 35: 0.439
+round(outer(rowSums(sport), colSums(sport)) / sum(sport), 1)   #THE COUNTS INDEPENDENCE WOULD GIVE: 150.5 WHERE THERE ARE 174
+
+#EXPERIMENT 11: FOUR MORE TABLES
+0.40 / 0.50                                           #THE BROKER: P(U.S. | FOREIGN) = 0.8
+c(100 / 300, 500 / 2000, (100 / 2000), (500 / 2000) * (300 / 2000))   #THE ADS: P(A | B) = 0.333, P(A) = 0.25; JOINT 0.05, PRODUCT 0.0375
+c(0.70 + 0.60 - 0.50, 0.70 * 0.60)                    #THE CARDS: P(V OR M) = 0.8; THE PRODUCT 0.42 IS NOT THE JOINT 0.50
+rct &lt;- matrix(c(1085, 1625, 1003, 1128), nrow = 2, byrow = TRUE, dimnames = list(arm = c("Control", "Incentives"), result = c("Passed", "Did not pass")))
+round(prop.table(rct, 1), 3)                          #P(PASSED | CONTROL) = 0.400 AND P(PASSED | INCENTIVES) = 0.471
+round(sum(rct[, 1]) / sum(rct), 3)                    #P(PASSED) = 0.431
+
+###########################################################################
+##STEP 6 (PART 6): ODDS.                                                 ##
+###########################################################################
+
+#EXPERIMENT 12
+odds_against_to_prob &lt;- function(b, a = 1) a / (a + b)
+p &lt;- 1 / 6; c(in_favor = p / (1 - p), against = (1 - p) / p)   #A 7 WITH TWO DICE: 0.2 (1 TO 5) IN FAVOR, 5 TO 1 AGAINST
+odds_against_to_prob(4)                               #A HORSE AT 4 TO 1: 0.20
+odds_against_to_prob(c(18, 8))                        #TEAMS AT 18 TO 1 AND 8 TO 1: 0.0526 AND 0.1111
+odds_against_to_prob(2, 3)                            #A FAVORITE AT 2 TO 3: 0.60
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U04_probability_fundamentals.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 4 LAB: SAMPLE SPACES, EVENTS AND THE RULES OF PROBABILITY    ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+from itertools import combinations, product
+from math import comb, factorial, perm
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+###########################################################################
+##STEP 1 (PART 1): RELATIVE FREQUENCY.                                   ##
+###########################################################################
+
+#EXPERIMENT 1: THE SHARE OF HEADS SETTLES TOWARD 1/2
+rng = np.random.default_rng(123)
+flips = rng.integers(0, 2, 10000)                                 #1 IS HEADS, 0 IS TAILS
+running = flips.cumsum() / np.arange(1, 10001)                    #THE SHARE OF HEADS AFTER EACH FLIP
+print(running[[9, 99, 999, 9999]].round(3))                       #SWINGS EARLY, THEN CLOSE TO 0.5
+plt.plot(np.arange(1, 10001), running); plt.xscale("log"); plt.axhline(0.5, linestyle="--")
+plt.xlabel("number of flips so far"); plt.ylabel("share of heads"); plt.ylim(0, 1); plt.show()
+
+#EXPERIMENT 2: TEN HEADS IN A ROW
+print(0.5 ** 10, 1 / 1024)                                        #THE PROBABILITY: 0.000977
+sets = rng.integers(0, 2, (10000, 10))                            #10,000 SETS OF TEN FLIPS
+print(int((sets.sum(axis=1) == 10).sum()))                        #ABOUT 10 OF THE 10,000 SETS ARE ALL HEADS ON AVERAGE; ANYWHERE FROM 5 TO 15 IS COMMON
+longest = run = 0
+for f in flips:
+    run = run + 1 if f == 1 else 0
+    longest = max(longest, run)
+print(longest)                                                    #THE LONGEST RUN OF HEADS IN 10,000 FLIPS: USUALLY 11 TO 15
+
+###########################################################################
+##STEP 2 (PART 2): SAMPLE SPACES.                                        ##
+###########################################################################
+
+#EXPERIMENT 3: FOUR FLIPS OF A COIN
+coins = ["".join(s) for s in product("HT", repeat=4)]
+print(len(coins))                                                 #2 x 2 x 2 x 2 = 16 OUTCOMES
+print([s for s in coins if s.count("H") == 3])                    #THE FOUR OUTCOMES WITH EXACTLY THREE HEADS
+share = lambda event: sum(event(s) for s in coins) / len(coins)
+print(share(lambda s: s.count("H") == 3), share(lambda s: s.count("H") == 2), share(lambda s: "H" in s), share(lambda s: "H" not in s))   #0.25, 0.375, 0.9375, 0.0625
+print(1 - share(lambda s: "H" not in s))                          #AT LEAST ONE HEAD, THROUGH THE COMPLEMENT: 0.9375
+
+#EXPERIMENT 4: TWO DICE
+dice = list(product(range(1, 7), repeat=2))
+print(len(dice))                                                  #6 x 6 = 36 OUTCOMES
+print([d for d in dice if sum(d) == 4])                           #(1, 3), (2, 2), (3, 1)
+pd_ = lambda event: round(sum(event(d) for d in dice) / 36, 3)
+print(pd_(lambda d: sum(d) == 4), pd_(lambda d: sum(d) == 7), pd_(lambda d: sum(d) &gt;= 11), pd_(lambda d: d == (4, 4)))   #0.083, 0.167, 0.083, 0.028
+A = [1, 2, 3, 5]
+print(sum(v % 2 == 0 for v in A) / len(A))                        #GIVEN THE ROLL IS 1, 2, 3 OR 5, THE PROBABILITY IT IS EVEN: 1/4
+
+###########################################################################
+##STEP 3 (PART 3, LONG COURSE): COUNTING METHODS.                        ##
+###########################################################################
+
+#EXPERIMENT 5: TWO PEOPLE FROM A TEAM OF SIX
+print(comb(6, 2), perm(6, 2))                                     #15 COMBINATIONS; 30 PERMUTATIONS
+print(list(combinations(["Ana", "Ben", "Cal", "Dee", "Eli", "Fay"], 2)))   #THE FIFTEEN PAIRS
+print(perm(6, 2) // factorial(2))                                 #PERMUTATIONS DIVIDED BY x! ARE THE COMBINATIONS: 15
+print([comb(6, x) for x in range(7)])                             #1, 6, 15, 20, 15, 6, 1
+
+#EXPERIMENT 6: MEDALS, HANDS AND FLIPS
+print(perm(8, 3), comb(8, 3))                                     #336 WAYS TO AWARD THREE MEDALS; 56 WAYS TO PICK THREE RUNNERS
+print(comb(52, 5), 1 / comb(52, 5), 4 / comb(52, 5))              #2,598,960 HANDS; ONE PARTICULAR HAND; ANY OF THE FOUR
+print(comb(4, 3), comb(4, 2))                                     #OUTCOMES OF FOUR FLIPS WITH EXACTLY THREE HEADS, AND WITH TWO: 4 AND 6
+
+###########################################################################
+##STEP 4 (PART 4): EVENTS ON A DECK OF CARDS.                            ##
+###########################################################################
+
+deck = pd.DataFrame(list(product(["spades", "hearts", "diamonds", "clubs"], ["A"] + [str(v) for v in range(2, 11)] + ["J", "Q", "K"])), columns=["suit", "rank"])
+print(len(deck))                                                  #52 CARDS
+queen = deck["rank"] == "Q"; red = deck["suit"].isin(["hearts", "diamonds"])
+ace = deck["rank"] == "A"; spade = deck["suit"] == "spades"; heart = deck["suit"] == "hearts"; king = deck["rank"] == "K"; face = deck["rank"].isin(["J", "Q", "K"])
+P = lambda event: float(event.mean())                             #THE SHARE OF THE 52 CARDS IN AN EVENT
+
+#EXPERIMENT 7: THE ADDITION RULE
+print(int(queen.sum()), int(red.sum()), int((queen &amp; red).sum())) #4, 26, 2
+print(round(P(queen) + P(red) - P(queen &amp; red), 4), round(P(queen | red), 4))   #28/52 = 0.538, BY THE RULE AND BY COUNTING
+print(round(P(ace | spade), 4))                                   #16/52 = 0.308
+print(P(heart &amp; spade), P(heart | spade), P(red | ~red))          #MUTUALLY EXCLUSIVE: 0. NOT EXHAUSTIVE: 0.5. RED AND BLACK: 1
+
+#EXPERIMENT 8: CONDITIONAL PROBABILITY AND INDEPENDENCE
+print(round((queen &amp; red).sum() / red.sum(), 4), round(P(queen), 4))   #P(QUEEN | RED) = P(QUEEN) = 0.0769: INDEPENDENT
+print(round(P(queen &amp; red), 4), round(P(queen) * P(red), 4))      #0.0385 BOTH WAYS
+print(round((face &amp; king).sum() / king.sum(), 4), round(P(face), 4))   #P(FACE | KING) = 1, P(FACE) = 0.231: DEPENDENT
+print(round((heart &amp; spade).sum() / spade.sum(), 4), P(heart))    #P(HEART | SPADE) = 0, P(HEART) = 0.25: DEPENDENT
+
+#EXPERIMENT 9: WITH AND WITHOUT REPLACEMENT
+print(round((4 / 52) * (4 / 51), 5), round((4 / 52) * (4 / 52), 5))   #A KING THEN A QUEEN: 0.00603 AND 0.00592
+print(round((4 / 52) * (3 / 51), 5), round((4 / 52) * (4 / 52), 5))   #TWO ACES: 0.00452 AND 0.00592
+print(round((1 / 6) * (1 / 6), 3))                                #BOTH DICE SHOW 4: 1/36 = 0.028
+
+###########################################################################
+##STEP 5 (PART 5): A CONTINGENCY TABLE.                                  ##
+###########################################################################
+
+#EXPERIMENT 10: AGE AND BRAND
+sport = pd.DataFrame([[174, 132, 90], [54, 72, 78]], index=["Under 35", "35 and older"], columns=["A", "B", "C"])
+total = sport.to_numpy().sum()
+print(sport.assign(Total=sport.sum(axis=1)))                      #THE COUNTS WITH THEIR ROW TOTALS
+print((sport / total).round(3))                                   #JOINT PROBABILITIES: EACH CELL / 600. UNDER 35 AND BRAND A: 0.29
+print((sport.sum(axis=1) / total).round(3))                       #MARGINAL PROBABILITIES OF AGE: 0.66 AND 0.34
+print((sport / sport.sum(axis=0)).round(3))                       #GIVEN THE BRAND (EACH COLUMN SUMS TO 1). UNDER 35 | BRAND A: 0.763
+print(sport.div(sport.sum(axis=1), axis=0).round(3))              #GIVEN THE AGE (EACH ROW SUMS TO 1). BRAND A | UNDER 35: 0.439
+print(pd.DataFrame(np.outer(sport.sum(axis=1), sport.sum(axis=0)) / total, index=sport.index, columns=sport.columns).round(1))   #THE COUNTS INDEPENDENCE WOULD GIVE: 150.5 WHERE THERE ARE 174
+
+#EXPERIMENT 11: FOUR MORE TABLES
+print(0.40 / 0.50)                                                #THE BROKER: P(U.S. | FOREIGN) = 0.8
+print(round(100 / 300, 3), 500 / 2000, 100 / 2000, (500 / 2000) * (300 / 2000))   #THE ADS: P(A | B) = 0.333, P(A) = 0.25; JOINT 0.05, PRODUCT 0.0375
+print(round(0.70 + 0.60 - 0.50, 2), round(0.70 * 0.60, 2))        #THE CARDS: P(V OR M) = 0.8; THE PRODUCT 0.42 IS NOT THE JOINT 0.50
+rct = pd.DataFrame([[1085, 1625], [1003, 1128]], index=["Control", "Incentives"], columns=["Passed", "Did not pass"])
+print(rct.div(rct.sum(axis=1), axis=0).round(3))                  #P(PASSED | CONTROL) = 0.400 AND P(PASSED | INCENTIVES) = 0.471
+print(round(rct["Passed"].sum() / rct.to_numpy().sum(), 3))       #P(PASSED) = 0.431
+
+###########################################################################
+##STEP 6 (PART 6): ODDS.                                                 ##
+###########################################################################
+
+#EXPERIMENT 12
+def odds_against_to_prob(b, a=1):
+    return a / (a + b)
+
+p = 1 / 6
+print(round(p / (1 - p), 3), round((1 - p) / p, 3))               #A 7 WITH TWO DICE: 0.2 (1 TO 5) IN FAVOR, 5 TO 1 AGAINST
+print(odds_against_to_prob(4))                                    #A HORSE AT 4 TO 1: 0.20
+print(round(odds_against_to_prob(18), 4), round(odds_against_to_prob(8), 4))   #TEAMS AT 18 TO 1 AND 8 TO 1: 0.0526 AND 0.1111
+print(odds_against_to_prob(2, 3))                                 #A FAVORITE AT 2 TO 3: 0.60
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions only; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Start a new workbook. Nothing needs to be imported.</p>
+    <h4>A. Relative frequency (Part 1)</h4>
+    <ol>
+      <li>In A2 type <code>=IF(RAND()&lt;0.5,1,0)</code> and fill down to A10001: 10,000 flips, with 1 for heads. In B2 type <code>=AVERAGE($A$2:A2)</code> and fill down: the share of heads so far.</li>
+      <li>Read B11, B101, B1001 and B10001 for the share after 10, 100, 1,000 and 10,000 flips. Press F9 to flip again. The early values swing; the last stays close to 0.5.</li>
+      <li>Ten heads in a row: <code>=0.5^10</code> gives 0.000977.</li>
+    </ol>
+    <h4>B. Counting outcomes (Part 2)</h4>
+    <ol>
+      <li>Two dice: put 1 to 6 in B1:G1 and in A2:A7, and in B2 type <code>=$A2+B$1</code>; fill the 6 by 6 block. <code>=COUNTIF(B2:G7,4)/36</code> gives 0.083, <code>=COUNTIF(B2:G7,7)/36</code> gives 0.167 and <code>=COUNTIF(B2:G7,"&gt;=11")/36</code> gives 0.083.</li>
+      <li>The number of outcomes of a sequence: <code>=2^4</code> gives 16 and <code>=6^2</code> gives 36.</li>
+    </ol>
+    <h4>C. Counting methods (Part 3, Long course)</h4>
+    <ol>
+      <li>Combinations: <code>=COMBIN(6,2)</code> gives 15 and <code>=COMBIN(52,5)</code> gives 2,598,960.</li>
+      <li>Permutations: <code>=PERMUT(6,2)</code> gives 30 and <code>=PERMUT(8,3)</code> gives 336.</li>
+      <li>Factorials: <code>=FACT(5)</code> gives 120. <code>=PERMUT(6,2)/FACT(2)</code> gives the 15 combinations again.</li>
+    </ol>
+    <h4>D. Cards (Part 4)</h4>
+    <ol>
+      <li>The addition rule: <code>=4/52+26/52-2/52</code> gives 0.538 for a queen or a red card.</li>
+      <li>Independence: <code>=2/26</code> and <code>=4/52</code> both give 0.0769, so a queen and a red card are independent.</li>
+      <li>A king and then a queen: <code>=(4/52)*(4/51)</code> gives 0.00603 without replacement and <code>=(4/52)*(4/52)</code> gives 0.00592 with it.</li>
+    </ol>
+    <h4>E. A contingency table (Part 5)</h4>
+    <ol>
+      <li>Type the counts 174, 132, 90 in B2:D2 and 54, 72, 78 in B3:D3. Row totals in E2 and E3 with <code>=SUM(B2:D2)</code>; column totals in B4:D4 with <code>=SUM(B2:B3)</code>; the grand total in E4.</li>
+      <li>Marginal: <code>=E2/$E$4</code> gives 0.66. Joint: <code>=B2/$E$4</code> gives 0.29. Conditional on the column: <code>=B2/B$4</code> gives 0.763. Conditional on the row: <code>=B2/$E2</code> gives 0.439.</li>
+      <li>Independence: <code>=$E2*B$4/$E$4</code> is the count independence would give, 150.5, against the 174 in B2.</li>
+    </ol>
+    <h4>F. Odds (Part 6)</h4>
+    <ol>
+      <li>With the odds against in A1 (b) and B1 (a): <code>=B1/(A1+B1)</code>. For 4 to 1 it gives 0.20; for 18 to 1, 0.0526.</li>
+      <li>From a probability in A2: odds against as "something to 1" are <code>=(1-A2)/A2</code>. For 1/6 it gives 5.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 4 core: relative frequencies, sample spaces, counting, events on a deck of cards, contingency tables and odds (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* Part 1: n trials of one experiment. Each trial is a success with probability p */
+const TRIALS={coin:{p:0.5,name:'Flip a fair coin',what:'heads',classical:'1/2'},six:{p:1/6,name:'Roll a fair die',what:'a six',classical:'1/6'},tack:{p:0.37,name:'Drop a thumbtack',what:'point up',classical:null}};
+function runTrials(kind,n,seed){const u=mulberry32(seed),p=TRIALS[kind].p,x=[];let s=0,run=0,best=0,tens=0;const prop=[];for(let i=0;i<n;i++){const h=u()<p?1:0;x.push(h);s+=h;prop.push(s/(i+1));if(h){run++;if(run>best)best=run;if(run===10)tens++;}else run=0;}
+  return{x,prop,successes:s,freq:s/n,longest:best,tens};}
+/* many sets of ten flips of a fair coin: how many sets are all heads */
+function tenHeadSets(sets,seed){const u=mulberry32(seed);let all=0;for(let k=0;k<sets;k++){let ok=true;for(let i=0;i<10;i++)if(u()>=0.5)ok=false;if(ok)all++;}return all;}
+/* Part 2: sample spaces */
+function spaceOf(exp){const out=[];if(/^coins/.test(exp)){const k=+exp.slice(5);for(let m=0;m<(1<<k);m++){let s='';for(let j=k-1;j>=0;j--)s+=(m>>j)&1?'T':'H';out.push(s);}}
+  else if(exp==='die'){for(let d=1;d<=6;d++)out.push(String(d));}else{for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)out.push(a+','+b);}return out;}
+const heads=s=>s.split('').filter(c=>c==='H').length,dsum=s=>{const p=s.split(',');return +p[0]+ +p[1];};
+const PRESETS={
+  coins1:{heads:['Heads',s=>s==='H']},
+  coins2:{one:['Exactly one head',s=>heads(s)===1],atleast:['At least one head',s=>heads(s)>=1],both:['Two heads',s=>heads(s)===2]},
+  coins3:{two:['Exactly two heads',s=>heads(s)===2],atleast:['At least one head',s=>heads(s)>=1],first:['The first flip is heads',s=>s[0]==='H']},
+  coins4:{three:['Exactly three heads',s=>heads(s)===3],two:['Exactly two heads',s=>heads(s)===2],atleast:['At least one head',s=>heads(s)>=1],all:['Four heads',s=>heads(s)===4],first:['The first flip is heads',s=>s[0]==='H']},
+  die:{even:['An even number',s=>+s%2===0],odd:['An odd number',s=>+s%2===1],big:['More than 4',s=>+s>4],set:['One of 1, 2, 3, 5',s=>[1,2,3,5].includes(+s)]},
+  dice:{sum4:['The sum is 4',s=>dsum(s)===4],sum7:['The sum is 7',s=>dsum(s)===7],sum11:['The sum is 11 or more',s=>dsum(s)>=11],both4:['Both dice show 4',s=>s==='4,4'],doubles:['Doubles',s=>s[0]===s[2]],first4:['The first die shows 4',s=>s[0]==='4']}};
+/* Part 3: counting. Exact while the result is below 2^53 */
+function fact(n){let f=1;for(let i=2;i<=n;i++)f*=i;return f;}
+function perm(n,x){if(x<0||x>n)return 0;let f=1;for(let i=0;i<x;i++)f*=n-i;return f;}
+function comb(n,x){if(x<0||x>n)return 0;const k=Math.min(x,n-x);let f=1;for(let i=1;i<=k;i++)f=f*(n-k+i)/i;return Math.round(f);}
+function combos(items,x){const out=[],n=items.length;(function rec(start,cur){if(cur.length===x){out.push(cur.slice());return;}for(let i=start;i<n;i++){cur.push(items[i]);rec(i+1,cur);cur.pop();}})(0,[]);return out;}
+function orderings(set){if(set.length<=1)return[set.slice()];const out=[];set.forEach((v,i)=>{orderings(set.filter((_,j)=>j!==i)).forEach(r=>out.push([v,...r]));});return out;}
+/* Part 4: a deck of 52 cards. Suit 0 spades, 1 hearts, 2 diamonds, 3 clubs; rank 1 (ace) to 13 (king) */
+const DECK=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)DECK.push({s,r});
+const CEV={ace:['an ace',c=>c.r===1],king:['a king',c=>c.r===13],queen:['a queen',c=>c.r===12],seven:['a 7',c=>c.r===7],face:['a face card (J, Q or K)',c=>c.r>=11],red:['a red card',c=>c.s===1||c.s===2],black:['a black card',c=>c.s===0||c.s===3],
+  spade:['a spade',c=>c.s===0],heart:['a heart',c=>c.s===1],diamond:['a diamond',c=>c.s===2],club:['a club',c=>c.s===3],low:['a card from 2 to 5',c=>c.r>=2&&c.r<=5]};
+function cardStats(a,b){const A=CEV[a][1],B=CEV[b][1];let nA=0,nB=0,nAB=0;for(const c of DECK){const x=A(c),y=B(c);if(x)nA++;if(y)nB++;if(x&&y)nAB++;}
+  return{nA,nB,nAB,nOr:nA+nB-nAB,pA:nA/52,pB:nB/52,pAB:nAB/52,pOr:(nA+nB-nAB)/52,pAgB:nB?nAB/nB:NaN,pBgA:nA?nAB/nA:NaN,prod:nA/52*nB/52,indep:nAB*52===nA*nB,exclusive:nAB===0,exhaustive:nA+nB-nAB===52};}
+/* two cards in a row: the first in event a and the second in event b, with or without putting the first back */
+function twoDraw(a,b,replace){const A=CEV[a][1],B=CEV[b][1];let nA=0,nB=0,nAB=0;for(const c of DECK){if(A(c))nA++;if(B(c))nB++;if(A(c)&&B(c))nAB++;}
+  if(replace)return{num:nA*nB,den:52*52,p:nA*nB/2704,first:[nA,52],second:[nB,52]};const num=nA*nB-nAB;return{num,den:52*51,p:num/2652,first:[nA,52],second:[num/nA,51]};}
+/* Part 5: contingency tables */
+const TABLES={
+  sport:{name:'600 purchases of sportswear, by age and brand',rows:['Under 35 years','35 years and older'],cols:['Brand A','Brand B','Brand C'],n:[[174,132,90],[54,72,78]],unit:'purchases'},
+  stocks:{name:'100 clients, by what they want in a portfolio',rows:['Foreign equity','No foreign equity'],cols:['U.S. equity','No U.S. equity'],n:[[40,10],[30,20]],unit:'clients'},
+  ads:{name:'An audience of 2,000,000, by which ads reached them (thousands)',rows:['Reached by ad A','Not reached by ad A'],cols:['Reached by ad B','Not reached by ad B'],n:[[100,400],[200,1300]],unit:'thousand viewers'},
+  cards:{name:'100 students, by which credit cards they hold',rows:['Has card V','No card V'],cols:['Has card M','No card M'],n:[[50,20],[10,20]],unit:'students'},
+  deck:{name:'The 52 cards, by color and by queen or not',rows:['Queen','Not a queen'],cols:['Red','Black'],n:[[2,2],[24,24]],unit:'cards'},
+  rct:{name:'The experiment: 4,841 rows, by arm and by result',rows:['Control','Instructor incentives'],cols:['Passed','Did not pass'],n:[[1085,1625],[1003,1128]],unit:'rows'}};
+function tableStats(n,i,j){const R=n.map(r=>r.reduce((a,b)=>a+b,0)),C=n[0].map((_,k)=>n.reduce((a,r)=>a+r[k],0)),T=R.reduce((a,b)=>a+b,0);let worst=0;n.forEach((r,a)=>r.forEach((v,b)=>{const d=Math.abs(v/T-R[a]/T*C[b]/T);if(d>worst)worst=d;}));
+  return{R,C,T,joint:n[i][j]/T,pRow:R[i]/T,pCol:C[j]/T,rowGivenCol:n[i][j]/C[j],colGivenRow:n[i][j]/R[i],union:(R[i]+C[j]-n[i][j])/T,prod:R[i]/T*C[j]/T,expected:R[i]*C[j]/T,worst};}
+/* Part 6: odds. Odds against of b to a mean a probability of a / (a + b) */
+function oddsToProb(b,a){return a/(a+b);}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+/* the simplest whole-number odds for a probability, searching denominators up to 1,000 */
+function probToOdds(p){let best=null;for(let d=1;d<=1000;d++){const a=Math.round(p*d);if(a<=0||a>=d)continue;const e=Math.abs(a/d-p);if(e<1e-9){const g=gcd(a,d-a);best={a:a/g,b:(d-a)/g,exact:true};break;}if(!best||e<best.e-1e-12)best={a,b:d-a,e,exact:false};}return best;}
+if(typeof module!=='undefined')module.exports={mulberry32,TRIALS,runTrials,tenHeadSets,spaceOf,PRESETS,fact,perm,comb,combos,orderings,DECK,CEV,cardStats,twoDraw,TABLES,tableStats,oddsToProb,probToOdds};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const pfix=(x,d)=>Number.isFinite(x)?(x<0?'−':'+')+Math.abs(x).toFixed(d):'–';
+const pct=(x,d)=>Number.isFinite(x)?(100*x).toFixed(d==null?1:d)+'%':'–';
+const big=x=>Number.isFinite(x)?(x<1e15?Math.round(x).toLocaleString('en-US'):x.toExponential(3).replace('e+',' × 10^')):'–';
+const frac=(a,b)=>{const g=gcd(a,b)||1;return a===0?'0':`${fmtN(a)}/${fmtN(b)}`+(g>1&&a!==b?` = ${fmtN(a/g)}/${fmtN(b/g)}`:'');};
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function tag(F,txt,x,y,color,align,base){const ctx=F.ctx;ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;const x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const y0=base==='bottom'?y-14:y;
+  ctx.fillStyle=F.th.panel;ctx.fillRect(x0-3,y0-1,tw+6,15);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,x,y0);ctx.restore();}
+
+/* ============================================================ Part 1: relative frequency settling down */
+const FR={kind:'coin',n:1000,seed:123,lock:false,sets:null};
+function fDraw(){const t=TRIALS[FR.kind],r=runTrials(FR.kind,FR.n,FR.seed),lg=Math.log10(FR.n);$('f-setwrap').hidden=FR.kind!=='coin';
+  const F=frame($('f-plot'),{xmin:0,xmax:lg,ymin:0,ymax:1,xlabel:'number of trials so far',ylabel:`share of trials giving ${t.what}`,left:56,right:24,top:16,xticks:[]});const ctx=F.ctx;
+  ctx.fillStyle=F.th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';for(let k=0;k<=lg+1e-9;k++){seg2(ctx,F.X(k),F.T,F.X(k),F.T+F.ph,F.th.ruleSoft,1);ctx.fillText(fmtN(Math.pow(10,k)),F.X(k),F.T+F.ph+4);}
+  seg2(ctx,F.L,F.Y(t.p),F.L+F.pw,F.Y(t.p),F.th.truth,2,[6,5]);tag(F,t.classical?`probability ${t.classical} = ${fix(t.p,3)}`:'the long-run share',F.L+F.pw-6,F.Y(t.p)-4,F.th.truth,'right','bottom');
+  ctx.save();ctx.strokeStyle=F.th.fit;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<FR.n;i++){const X=F.X(Math.log10(i+1)),Y=F.Y(r.prop[i]);if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);}ctx.stroke();ctx.restore();
+  $('fs-s').textContent=`${fmtN(r.successes)} of ${fmtN(FR.n)}`;$('fs-f').textContent=fix(r.freq,4);$('fs-p').textContent=t.classical?`${t.classical} = ${fix(t.p,4)}`:'not known in advance';$('fs-d').textContent=t.classical?pfix(r.freq-t.p,4):'–';$('fs-run').textContent=r.longest;
+  $('fs-at').textContent=[10,100,1000,10000].filter(k=>k<=FR.n).map(k=>`${fmtN(k)}: ${fix(r.prop[k-1],3)}`).join('; ');
+  $('fs-sets').textContent=FR.sets==null?'press the button':`${FR.sets} of 10,000 sets`;$('f-title').textContent=`${t.name} ${fmtN(FR.n)} times: the share giving ${t.what}`;
+  $('f-status').textContent=`${fmtN(r.successes)} of ${fmtN(FR.n)} trials gave ${t.what}: a relative frequency of ${fix(r.freq,4)}`+(t.classical?`, against a probability of ${fix(t.p,4)}.`:'. No formula gives this probability; trials are the only way to estimate it.')+` The longest run of ${t.what} was ${r.longest}. Seed ${fmtN(FR.seed)} (${FR.lock?'locked':'unlocked'}).`;}
+function fApply(s){['kind','n','seed'].forEach(k=>{if(s[k]!=null)FR[k]=s[k];});if(s.lock!=null)FR.lock=!!s.lock;FR.sets=s.sets?tenHeadSets(10000,FR.seed+1):null;$('f-kind').value=FR.kind;$('f-n').value=FR.n;$('f-seed').value=FR.seed;$('f-lock').checked=FR.lock;fDraw();}
+$('f-kind').addEventListener('change',()=>{FR.kind=$('f-kind').value;FR.sets=null;fDraw();});$('f-n').addEventListener('change',()=>{FR.n=+$('f-n').value;fDraw();});
+$('f-seed').addEventListener('change',()=>{const v=parseInt($('f-seed').value,10);if(Number.isFinite(v)){FR.seed=Math.max(0,v);$('f-seed').value=FR.seed;FR.sets=null;fDraw();}});
+$('f-lock').addEventListener('change',()=>{FR.lock=$('f-lock').checked;fDraw();});
+$('f-new').addEventListener('click',()=>{if(!FR.lock){FR.seed=newSeed();$('f-seed').value=FR.seed;}FR.sets=null;fDraw();});
+$('f-sets').addEventListener('click',()=>{FR.sets=tenHeadSets(10000,FR.seed+1);fDraw();});
+$('f-reset').addEventListener('click',()=>fApply({kind:'coin',n:1000,seed:123,lock:false}));
+fDraw();onResize([$('f-plot')],fDraw);redrawAll.push(fDraw);
+
+/* ============================================================ Part 2: sample spaces you can click */
+const SP={exp:'coins4',ev:'three',on:new Set()};
+const SPNAME={coins1:'Flip a coin once',coins2:'Flip a coin twice',coins3:'Flip a coin three times',coins4:'Flip a coin four times',die:'Roll one die',dice:'Roll two dice'};
+function sFill(){const S=spaceOf(SP.exp),pr=PRESETS[SP.exp];$('s-ev').innerHTML=Object.keys(pr).map(k=>`<option value="${k}"${k===SP.ev?' selected':''}>${pr[k][0]}</option>`).join('')+`<option value="custom"${SP.ev==='custom'?' selected':''}>My own event: click the outcomes</option>`;
+  if(SP.ev!=='custom'&&pr[SP.ev]){SP.on=new Set(S.filter(pr[SP.ev][1]));}}
+function sDraw(){const S=spaceOf(SP.exp),n=S.length,k=SP.on.size,g=$('s-grid');g.className='ogrid '+(SP.exp==='dice'?'six':SP.exp==='coins4'?'four':SP.exp==='die'?'six':'four');
+  g.innerHTML=S.map(o=>`<button type="button" class="ocell${SP.on.has(o)?' on':''}" data-o="${o}" aria-pressed="${SP.on.has(o)}">${SP.exp==='dice'?o.replace(',',', '):o}</button>`).join('');
+  const rule={coins1:'2',coins2:'2 × 2 = 4',coins3:'2 × 2 × 2 = 8',coins4:'2 × 2 × 2 × 2 = 16',die:'6',dice:'6 × 6 = 36'}[SP.exp];
+  $('ss-n').textContent=rule;$('ss-k').textContent=k;$('ss-p').textContent=`${frac(k,n)}`;$('ss-pd').textContent=fix(k/n,4);$('ss-c').textContent=`${frac(n-k,n)} = ${fix(1-k/n,4)}`;
+  $('s-title').textContent=`${SPNAME[SP.exp]}: the ${n} outcomes`;const nm=SP.ev==='custom'?'your event':'"'+PRESETS[SP.exp][SP.ev][0].toLowerCase()+'"';
+  $('s-status').textContent=`${k} of the ${n} equally likely outcomes are in ${nm}, so its probability is ${k}/${n} = ${fix(k/n,4)}. The probability that it does not happen is ${fix(1-k/n,4)}.`;}
+function sApply(s){if(s.exp&&SPNAME[s.exp]){SP.exp=s.exp;$('s-exp').value=s.exp;if(!s.ev)SP.ev=Object.keys(PRESETS[SP.exp])[0];}if(s.ev)SP.ev=s.ev;if(s.on){SP.ev='custom';SP.on=new Set(s.on);}sFill();sDraw();}
+$('s-exp').addEventListener('change',()=>{SP.exp=$('s-exp').value;SP.ev=Object.keys(PRESETS[SP.exp])[0];sFill();sDraw();});
+$('s-ev').addEventListener('change',()=>{SP.ev=$('s-ev').value;if(SP.ev==='custom')SP.on=new Set();sFill();sDraw();});
+$('s-grid').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=b.dataset.o;if(SP.on.has(o))SP.on.delete(o);else SP.on.add(o);SP.ev='custom';$('s-ev').value='custom';sDraw();});
+$('s-comp').addEventListener('click',()=>{const S=spaceOf(SP.exp);SP.on=new Set(S.filter(o=>!SP.on.has(o)));SP.ev='custom';$('s-ev').value='custom';sDraw();});
+$('s-clear').addEventListener('click',()=>{SP.on=new Set();SP.ev='custom';$('s-ev').value='custom';sDraw();});
+$('s-reset').addEventListener('click',()=>sApply({exp:'coins4',ev:'three'}));
+sFill();sDraw();
+
+/* ============================================================ Part 3: counting methods */
+const KP={top:{n:6,x:2,items:['Ana','Ben','Cal','Dee','Eli','Fay'],what:'people from the',noun:'people'},medal:{n:8,x:3,items:null,what:'medalists from the',noun:'runners'},hand:{n:52,x:5,items:null,what:'cards from the',noun:'cards'},
+  flips:{n:4,x:3,items:['flip 1','flip 2','flip 3','flip 4'],what:'flips to be heads from the',noun:'flips'},comm:{n:10,x:3,items:null,what:'people from the',noun:'people'},own:{n:7,x:3,items:null,what:'items from the',noun:'items'}};
+const K={pre:'top',n:6,x:2};
+function kDraw(){const n=K.n,x=K.x,P=perm(n,x),C=comb(n,x),pr=KP[K.pre],items=(pr.items&&pr.items.length===n)?pr.items:Array.from({length:n},(_,i)=>String.fromCharCode(65+i));
+  $('k-n-v').textContent=n;$('k-x-v').textContent=x;$('k-x').max=n;
+  $('ks-p').textContent=big(P);$('ks-c').textContent=big(C);$('ks-xf').textContent=big(fact(x));
+  const prod=x?Array.from({length:x},(_,i)=>n-i).join(' × '):'1';$('ks-pw').textContent=x<=8?`${prod} = ${big(P)}`:`${n}!/${n-x}! = ${big(P)}`;$('ks-cw').textContent=`${big(P)} ÷ ${big(fact(x))} = ${big(C)}`;
+  const show=n<=8&&C<=70&&x>=1;$('k-listwrap').hidden=!show;
+  if(show){const cs=combos(items,x);$('k-list').innerHTML='<thead><tr><th>#</th><th>The choice, order ignored</th><th>The same choice in every order</th></tr></thead><tbody>'+cs.map((c,i)=>{const os=orderings(c);return `<tr><td>${i+1}</td><td>${c.join(', ')}</td><td>${os.length<=6?os.map(o=>o.join(' → ')).join('; '):os.length+' orders'}</td></tr>`;}).join('')+'</tbody>';
+    $('k-listcap').textContent=`${big(C)} choices, each of which can be put in ${big(fact(x))} order${fact(x)===1?'':'s'}: ${big(C)} × ${big(fact(x))} = ${big(P)} ordered choices.`;}
+  $('k-title').textContent=`Choosing ${x} of ${n} ${pr.noun}`;
+  $('k-status').textContent=`Choose ${x} ${pr.what} ${n}. If the order matters there are ${big(P)} ways (permutations). If it does not, there are ${big(C)} ways (combinations): each choice is counted ${big(fact(x))} time${fact(x)===1?'':'s'} among the permutations.`;}
+function kApply(s){if(s.pre&&KP[s.pre]){K.pre=s.pre;$('k-pre').value=s.pre;K.n=KP[s.pre].n;K.x=KP[s.pre].x;}if(s.n!=null)K.n=s.n;if(s.x!=null)K.x=Math.min(s.x,K.n);$('k-n').value=K.n;$('k-x').max=K.n;$('k-x').value=K.x;kDraw();}
+$('k-pre').addEventListener('change',()=>kApply({pre:$('k-pre').value}));
+$('k-n').addEventListener('input',()=>{K.n=+$('k-n').value;if(K.x>K.n)K.x=K.n;$('k-x').max=K.n;$('k-x').value=K.x;if(KP[K.pre].n!==K.n){K.pre='own';$('k-pre').value='own';}kDraw();});
+$('k-x').addEventListener('input',()=>{K.x=Math.min(+$('k-x').value,K.n);kDraw();});
+$('k-reset').addEventListener('click',()=>kApply({pre:'top'}));
+kApply({});
+
+/* ============================================================ Part 4: events on a deck of cards */
+const CD={a:'queen',b:'red',show:'or',first:'king',second:'queen',rep:'no'};
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['♠','♥','♦','♣'];
+function cDraw(){const A=CEV[CD.a][1],B=CEV[CD.b][1],st=cardStats(CD.a,CD.b);
+  $('c-grid').innerHTML=DECK.map(c=>{const x=A(c),y=B(c),hit={a:x,b:y,or:x||y,and:x&&y,nota:!x}[CD.show];return `<span class="card${c.s===1||c.s===2?' red':''}${hit?' hit':''}${x&&y?' both':''}" title="${RANKS[c.r-1]} of ${['spades','hearts','diamonds','clubs'][c.s]}">${RANKS[c.r-1]}${SUITS[c.s]}</span>`;}).join('');
+  const an=CEV[CD.a][0],bn=CEV[CD.b][0];
+  $('cs-a').textContent=`${frac(st.nA,52)}`;$('cs-b').textContent=`${frac(st.nB,52)}`;$('cs-and').textContent=`${frac(st.nAB,52)}`;$('cs-or').textContent=`${st.nA}/52 + ${st.nB}/52 − ${st.nAB}/52 = ${frac(st.nOr,52)}`;
+  $('cs-not').textContent=`1 − ${st.nA}/52 = ${frac(52-st.nA,52)}`;$('cs-agb').textContent=st.nB?`${frac(st.nAB,st.nB)} = ${fix(st.pAgB,4)}`:'–';$('cs-bga').textContent=st.nA?`${frac(st.nAB,st.nA)} = ${fix(st.pBgA,4)}`:'–';
+  $('cs-prod').textContent=`${fix(st.pA,4)} × ${fix(st.pB,4)} = ${fix(st.prod,4)}`;$('cs-pand').textContent=fix(st.pAB,4);$('cs-ind').textContent=st.indep?'independent':'dependent';$('cs-ex').textContent=st.exclusive?(st.exhaustive?'mutually exclusive and exhaustive':'mutually exclusive'):(st.exhaustive?'exhaustive, not mutually exclusive':'neither');
+  const lab={a:`A: ${an}`,b:`B: ${bn}`,or:`A or B: ${an} or ${bn}`,and:`A and B: ${an} and ${bn}`,nota:`not A: not ${an}`}[CD.show],cnt={a:st.nA,b:st.nB,or:st.nOr,and:st.nAB,nota:52-st.nA}[CD.show];
+  $('c-title').textContent=`${lab.charAt(0).toUpperCase()+lab.slice(1)}: ${cnt} of the 52 cards`;
+  $('c-status').textContent=`Draw one card. P(A) = ${st.nA}/52 and P(B) = ${st.nB}/52; ${st.nAB} card${st.nAB===1?' is':'s are'} in both. P(A or B) = ${fix(st.pOr,4)}. `+(st.exclusive?'A and B cannot happen together.':`Given B, the probability of A is ${fix(st.pAgB,4)}, ${st.indep?'the same as':'not the same as'} P(A) = ${fix(st.pA,4)}: the events are ${st.indep?'independent':'dependent'}.`);
+  /* two cards */
+  const t=twoDraw(CD.first,CD.second,CD.rep==='yes'),fn=CEV[CD.first][0],sn=CEV[CD.second][0],g=gcd(t.num,t.den)||1;
+  $('cs-two').textContent=`${fmtN(t.num)}/${fmtN(t.den)}`+(g>1&&t.num>0?` = ${fmtN(t.num/g)}/${fmtN(t.den/g)}`:'')+` = ${fix(t.p,5)}`;
+  $('cs-twow').textContent=`${t.first[0]}/${t.first[1]} × ${Number.isInteger(t.second[0])?t.second[0]:fix(t.second[0],3)}/${t.second[1]}`;
+  $('c-two-status').textContent=`First ${fn}, then ${sn}, ${CD.rep==='yes'?'putting the first card back and reshuffling':'without putting the first card back'}: ${fix(t.p,5)}.`+(CD.rep==='yes'?' The second draw is from all 52 cards again, so the two draws are independent.':' The second draw is from the 51 cards that are left, so it depends on the first.');}
+function cFill(){const o=sel=>Object.keys(CEV).map(k=>`<option value="${k}"${k===sel?' selected':''}>${CEV[k][0]}</option>`).join('');$('c-a').innerHTML=o(CD.a);$('c-b').innerHTML=o(CD.b);$('c-first').innerHTML=o(CD.first);$('c-second').innerHTML=o(CD.second);}
+function cApply(s){['a','b','show','first','second','rep'].forEach(k=>{if(s[k]!=null&&(!/^(a|b|first|second)$/.test(k)||CEV[s[k]]))CD[k]=s[k];});cFill();segSet($('c-show'),'show',CD.show);segSet($('c-rep'),'rep',CD.rep);cDraw();}
+['a','b','first','second'].forEach(k=>$('c-'+k).addEventListener('change',()=>{CD[k]=$('c-'+k).value;cDraw();}));
+$('c-show').addEventListener('click',e=>{const b=e.target.closest('button[data-show]');if(!b)return;CD.show=b.dataset.show;segSet($('c-show'),'show',CD.show);cDraw();});
+$('c-rep').addEventListener('click',e=>{const b=e.target.closest('button[data-rep]');if(!b)return;CD.rep=b.dataset.rep;segSet($('c-rep'),'rep',CD.rep);cDraw();});
+$('c-reset').addEventListener('click',()=>cApply({a:'queen',b:'red',show:'or',first:'king',second:'queen',rep:'no'}));
+cApply({});
+
+/* ============================================================ Part 5: a contingency table */
+const TB={d:'sport',view:'count',i:0,j:0};
+function tDraw(){const t=TABLES[TB.d],n=t.n;if(TB.i>=n.length)TB.i=0;if(TB.j>=n[0].length)TB.j=0;const s=tableStats(n,TB.i,TB.j),v=TB.view;
+  const cell=(a,b)=>{const x=n[a][b];return v==='count'?fmtN(x):v==='joint'?fix(x/s.T,3):v==='row'?fix(x/s.R[a],3):v==='col'?fix(x/s.C[b],3):num(s.R[a]*s.C[b]/s.T,1);};
+  const rt=a=>v==='count'||v==='ind'?fmtN(s.R[a]):v==='joint'||v==='col'?fix(s.R[a]/s.T,3):'1.000',ct=b=>v==='count'||v==='ind'?fmtN(s.C[b]):v==='joint'||v==='row'?fix(s.C[b]/s.T,3):'1.000';
+  $('t-table').innerHTML='<thead><tr><th></th>'+t.cols.map((c,b)=>`<th class="${b===TB.j?'on':''}">${c}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+
+    n.map((r,a)=>`<tr><td class="${a===TB.i?'on':''}">${t.rows[a]}</td>`+r.map((_,b)=>`<td><button type="button" class="tcell${a===TB.i&&b===TB.j?' on':''}" data-i="${a}" data-j="${b}" aria-pressed="${a===TB.i&&b===TB.j}">${cell(a,b)}</button></td>`).join('')+`<td class="tot">${rt(a)}</td></tr>`).join('')+
+    '<tr class="tot"><td>Total</td>'+t.cols.map((_,b)=>`<td>${ct(b)}</td>`).join('')+`<td>${v==='count'||v==='ind'?fmtN(s.T):'1.000'}</td></tr></tbody>`;
+  const rn=t.rows[TB.i],cn=t.cols[TB.j],x=n[TB.i][TB.j];
+  $('ts-row').textContent=`${fmtN(s.R[TB.i])}/${fmtN(s.T)} = ${fix(s.pRow,4)}`;$('ts-col').textContent=`${fmtN(s.C[TB.j])}/${fmtN(s.T)} = ${fix(s.pCol,4)}`;$('ts-joint').textContent=`${fmtN(x)}/${fmtN(s.T)} = ${fix(s.joint,4)}`;
+  $('ts-rgc').textContent=`${fmtN(x)}/${fmtN(s.C[TB.j])} = ${fix(s.rowGivenCol,4)}`;$('ts-cgr').textContent=`${fmtN(x)}/${fmtN(s.R[TB.i])} = ${fix(s.colGivenRow,4)}`;$('ts-union').textContent=`${fix(s.pRow,4)} + ${fix(s.pCol,4)} − ${fix(s.joint,4)} = ${fix(s.union,4)}`;
+  $('ts-prod').textContent=`${fix(s.pRow,4)} × ${fix(s.pCol,4)} = ${fix(s.prod,4)}`;const ind=Math.abs(s.joint-s.prod)<5e-7;$('ts-ind').textContent=ind?'independent':'dependent';$('ts-exp').textContent=num(s.expected,1);
+  $('ts-rowk').textContent=`P(${rn})`;$('ts-colk').textContent=`P(${cn})`;$('ts-jointk').textContent=`P(${rn} and ${cn})`;$('ts-rgck').textContent=`P(${rn} | ${cn})`;$('ts-cgrk').textContent=`P(${cn} | ${rn})`;$('ts-unionk').textContent=`P(${rn} or ${cn})`;
+  $('t-title').textContent=t.name+({count:'',joint:': joint probabilities',row:': probabilities given the row',col:': probabilities given the column',ind:': the counts independence would give'}[v]);
+  $('t-status').textContent=`${fmtN(x)} of the ${fmtN(s.T)} ${t.unit} are "${rn}" and "${cn}". Given "${cn}", the probability of "${rn}" is ${fix(s.rowGivenCol,4)}; without that knowledge it is ${fix(s.pRow,4)}. `+(ind?'They are the same, so the two are independent.':'They differ, so the two are dependent.')+(s.worst<5e-7?' Every cell of this table equals the product of its margins.':'');}
+function tApply(s){if(s.d&&TABLES[s.d]){TB.d=s.d;$('t-data').value=s.d;}['view','i','j'].forEach(k=>{if(s[k]!=null)TB[k]=s[k];});segSet($('t-view'),'view',TB.view);tDraw();}
+$('t-data').addEventListener('change',()=>{TB.d=$('t-data').value;TB.i=0;TB.j=0;tDraw();});
+$('t-view').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;TB.view=b.dataset.view;segSet($('t-view'),'view',TB.view);tDraw();});
+$('t-table').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;TB.i=+b.dataset.i;TB.j=+b.dataset.j;tDraw();});
+$('t-reset').addEventListener('click',()=>tApply({d:'sport',view:'count',i:0,j:0}));
+tDraw();
+
+/* ============================================================ Part 6: odds and probability */
+const OD={b:5,a:1};
+function oDraw(){const p=oddsToProb(OD.b,OD.a),tot=OD.a+OD.b;$('o-b').value=OD.b;$('o-a').value=OD.a;$('o-p').value=Math.round(p*1000);$('o-p-v').textContent=fix(p,3);
+  $('os-p').textContent=`${num(OD.a,3)}/(${num(OD.a,3)} + ${num(OD.b,3)}) = ${fix(p,4)}`;$('os-pc').textContent=pct(p,2);$('os-for').textContent=`${num(OD.a,3)} to ${num(OD.b,3)}`;$('os-against').textContent=`${num(OD.b,3)} to ${num(OD.a,3)}`;
+  $('os-one').textContent=`${num(OD.b/OD.a,2)} to 1 against`;$('o-bar-a').style.width=(100*p)+'%';$('o-bar-b').style.width=(100*(1-p))+'%';$('o-bar-a').textContent=p>0.08?`happens: ${num(OD.a,3)}`:'';$('o-bar-b').textContent=p<0.92?`does not: ${num(OD.b,3)}`:'';
+  $('o-status').textContent=`Odds of ${num(OD.b,3)} to ${num(OD.a,3)} against mean that for every ${num(OD.a,3)} time${OD.a===1?'':'s'} the event happens there are ${num(OD.b,3)} when it does not: a probability of ${num(OD.a,3)} in ${num(tot,3)}, or ${fix(p,4)}.`;}
+function oApply(s){if(s.p!=null){const o=probToOdds(s.p);OD.a=o.a;OD.b=o.b;}if(s.b!=null)OD.b=s.b;if(s.a!=null)OD.a=s.a;$('o-pre').value=s.pre||'own';oDraw();}
+const OPRE={seven:{b:5,a:1},horse:{b:4,a:1},t18:{b:18,a:1},t8:{b:8,a:1},coin:{b:1,a:1},fav:{b:2,a:3}};
+$('o-pre').addEventListener('change',()=>{const k=$('o-pre').value;if(OPRE[k]){OD.b=OPRE[k].b;OD.a=OPRE[k].a;oDraw();$('o-pre').value=k;}});
+['o-b','o-a'].forEach(id=>$(id).addEventListener('change',()=>{const b=parseFloat($('o-b').value),a=parseFloat($('o-a').value);if(b>0&&a>0){OD.b=b;OD.a=a;}$('o-pre').value='own';oDraw();}));
+$('o-p').addEventListener('input',()=>{const p=Math.min(0.999,Math.max(0.001,+$('o-p').value/1000)),o=probToOdds(p);OD.a=o.a;OD.b=o.b;$('o-pre').value='own';oDraw();});
+$('o-reset').addEventListener('click',()=>{OD.b=5;OD.a=1;oDraw();$('o-pre').value='seven';});
+oDraw();$('o-pre').value='seven';
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={freq:[fApply,'lab-freq'],space:[sApply,'lab-space'],count:[kApply,'lab-count'],cards:[cApply,'lab-cards'],table:[tApply,'lab-table'],odds:[oApply,'lab-odds']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;const host=$(go[1]).closest('details.longpart');if(host&&!host.open)host.open=true;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const q=new URLSearchParams(location.search);
+  document.querySelectorAll('details.longpart').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)redrawAll.forEach(f=>f());}));
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('details.longpart').forEach(d=>{d.open=false;});document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;const host=$(go[1]).closest('details.longpart');if(host)host.open=true;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'):not(details.longpart){display:none!important}details.longpart>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['kind','n','sets','exp','ev','pre','x','a','b','show','first','second','rep','d','view','i','j','p'].forEach(p=>{if(p==='exp')return;if(q.get(p)!=null){const v=q.get(p);s[p]=isNaN(+v)?v:+v;}});
+  if(q.get('space'))s.exp=q.get('space');
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

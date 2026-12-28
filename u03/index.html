@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 3: Measures of Association</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, and Units 1 to 3 ---------- */
+canvas.short{height:150px;}
+canvas.tall{height:400px;}
+canvas.dragme{touch-action:none;cursor:grab;}
+.legend i.mean.solid{border-top:3px solid var(--mean);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.dot.ambdot{background:var(--mean);}
+.legend i.band.truthc{background:var(--truth);}
+.controls select,.controls input[type=text]{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;box-sizing:border-box;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.params.three{grid-template-columns:1fr 1fr 1fr;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);} .stat .v.mean{color:var(--mean);}
+.stat .v.small{font-size:1rem;}
+.stat .k .b.inline{font-size:inherit;padding:0;margin-left:4px;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.freq td:first-child{white-space:nowrap;}
+table.cmp.freq tr.tot td{font-weight:600;border-top:2px solid var(--rule);}
+table.cmp.freq tr.min td{background:color-mix(in srgb,var(--mean) 14%,transparent);font-weight:600;}
+table.cmp.matrix td.on{background:color-mix(in srgb,var(--mean) 22%,transparent);font-weight:600;}
+table.cmp.matrix td:first-child{font-weight:600;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U03%20-%20Measures%20of%20Association.pptx" download>Download the Unit 3 slides</a></p>
+<h1>Covariance, correlation and diversification</h1>
+<p class="lede">Units 1 and 2 described one column at a time. This lab asks how two columns move together. You will build the covariance out of rectangles, see why the correlation is the number to report, read it on a year of sales and on the experiment of the opening case study, and then use it to lower the risk of a portfolio of two stocks.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: covariance, one rectangle at a time</a></li>
+  <li><a href="#part2">Part 2: units, and the correlation</a></li>
+  <li><a href="#part3">Part 3: two points</a></li>
+  <li><a href="#part4">Part 4: reading a correlation in data</a></li>
+  <li><a href="#part5">Part 5: two stocks in one portfolio</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Covariance, one rectangle at a time</h2>
+<p>Three people are asked two things: how many younger siblings they have, and how old they are. The answers are (0, 1), (1, 3) and (2, 5), with the number of siblings first. Older children have had more time to acquire younger siblings, so the two should rise together. The covariance measures that.</p>
+<div class="formula">
+  <p><span class="r">Sample covariance:</span> <span class="math">s<sub>x,y</sub> = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / (n − 1)</span> &nbsp;&nbsp;&nbsp; <span class="r">Population covariance:</span> <span class="math">σ<sub>x,y</sub> = Σ(x<sub>i</sub> − μ<sub>x</sub>)(y<sub>i</sub> − μ<sub>y</sub>) / N</span></p>
+</div>
+<p>Each point contributes one product: its deviation from the mean of x times its deviation from the mean of y. In the panel the two means are drawn as dashed lines, and each product is a rectangle with one corner at the point and the opposite corner where the two means cross. A point above both means, or below both, gives a positive product, drawn in blue. A point above one mean and below the other gives a negative product, drawn in red. The covariance adds the rectangles up, blue minus red, and divides.</p>
+
+<section class="lab" id="lab-rect" aria-label="Interactive: a few points on a scatter diagram with their means, and a rectangle for each product of deviations">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-preset">Start from</label>
+      <select id="a-preset">
+        <option value="sib">Siblings and age: 3 people</option>
+        <option value="off">Siblings and age, one point moved</option>
+        <option value="d12">Samples D₁ and D₂: 4 people</option>
+        <option value="two">Two points</option>
+        <option value="self">D₁ against itself</option>
+        <option value="down">Price and quantity: 5 weeks</option>
+        <option value="none">Five points with no pattern</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">The points</span>
+      <div class="params">
+        <div class="g"><span>x values</span><input type="text" id="a-xs" value="0, 1, 2" aria-label="The x values, separated by commas"></div>
+        <div class="g"><span>y values</span><input type="text" id="a-ys" value="1, 3, 5" aria-label="The y values, separated by commas"></div>
+      </div>
+      <div class="hint">Drag a point, or type the values, separated by commas, and press Enter.</div>
+    </div>
+    <div class="btns">
+      <button class="b" type="button" id="a-add">Add a point</button>
+      <button class="b" type="button" id="a-drop">Remove the last</button>
+    </div>
+    <div class="ctl">
+      <span class="t">Draw</span>
+      <div class="seg" role="group" aria-label="What to draw" id="a-show">
+        <button type="button" data-show="pts">Points</button>
+        <button type="button" data-show="dev">Deviations</button>
+        <button type="button" data-show="rect" aria-pressed="true">Rectangles</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Change the units</span>
+      <div class="params three">
+        <div class="g"><span>multiply x by</span><input type="text" id="a-ax" value="1" inputmode="decimal" aria-label="Multiply every x by"></div>
+        <div class="g"><span>multiply y by</span><input type="text" id="a-ay" value="1" inputmode="decimal" aria-label="Multiply every y by"></div>
+        <div class="g"><span>then add to y</span><input type="text" id="a-by" value="0" inputmode="decimal" aria-label="Then add to every y"></div>
+      </div>
+      <div class="hint">Years to months: multiply y by 12.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Divide the sum of products by</span>
+      <div class="seg" role="group" aria-label="Divisor of the covariance" id="a-div">
+        <button type="button" data-div="n1" aria-pressed="true">n − 1 (sample)</button>
+        <button type="button" data-div="N">N (population)</button>
+      </div>
+    </div>
+    <div class="statusline" id="a-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="a-title">Each product of deviations drawn as a rectangle</h3>
+      <canvas id="a-plot" class="tall dragme" role="img" aria-label="The points on a scatter diagram, with dashed lines at the two means and a rectangle from each point to where the means cross. The table under the panel gives the same information as text."></canvas>
+      <div class="legend"><span><i class="dot"></i>one point: drag it</span><span><i class="mean"></i>the two means</span><span><i class="band fitc"></i>a positive product</span><span><i class="band truthc"></i>a negative product</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Number of points, n</div><div class="v" id="as-n">–</div></div>
+        <div class="stat"><div class="k">Mean of x, mean of y</div><div class="v mean"><span id="as-mx">–</span>, <span id="as-my">–</span></div></div>
+        <div class="stat"><div class="k">Standard deviation of x</div><div class="v" id="as-sx">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of y</div><div class="v" id="as-sy">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Sum of the products</div><div class="v" id="as-sp">–</div></div>
+        <div class="stat"><div class="k" id="as-covk">Covariance</div><div class="v fit" id="as-cov">–</div></div>
+        <div class="stat"><div class="k">Covariance ÷ (the two standard deviations)</div><div class="v small" id="as-work">–</div></div>
+        <div class="stat"><div class="k">Correlation</div><div class="v truth" id="as-r">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The arithmetic</h3>
+      <div class="cmp-wrap"><table class="cmp coef freq" id="a-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Three people, three rectangles <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>siblings 0, 1, 2</span><span>ages 1, 3, 5</span><button class="b link" data-lab="rect" data-load='{"preset":"sib","show":"rect","div":"n1","ax":1,"ay":1,"by":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Before reading the panel, compute the two means and the three products of deviations by hand. Then check them against the table and the rectangles.</p><details class="sol"><summary>Solution</summary><p>The mean of x is (0 + 1 + 2)/3 = 1 and the mean of y is (1 + 3 + 5)/3 = 3. Point 1: (0 − 1)(1 − 3) = (−1)(−2) = 2. Point 2: (1 − 1)(3 − 3) = 0. Point 3: (2 − 1)(5 − 3) = (1)(2) = 2. Two blue rectangles of area 2 each, and one point sitting exactly where the means cross, with no rectangle at all.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The products sum to 4. Divided by n − 1 = 2, the sample covariance is 2.</p><details class="sol"><summary>Solution</summary><p>s<sub>x,y</sub> = (2 + 0 + 2)/(3 − 1) = 2. It is positive, as expected: the person below the mean in siblings is also below the mean in age, and the person above in one is above in the other. Its units are siblings times years, which is not a unit anyone thinks in. Part 2 deals with that.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why does a point below both means add to the covariance, exactly as a point above both means does?</p><details class="sol"><summary>Solution</summary><p>Its two deviations are both negative, and a negative times a negative is positive. Both kinds of point say the same thing: when x is unusually low or high, y is unusually low or high in the same direction. The points that subtract from the covariance are the ones on opposite sides of the two means.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Move a point <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>siblings 0, 1, 2</span><span>ages 1, 3, 5</span><span>then drag point 3</span><button class="b link" data-lab="rect" data-load='{"preset":"sib","show":"rect","div":"n1","ax":1,"ay":1,"by":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Drag point 3 from (2, 5) one step to the right, to (3, 5), or choose "Siblings and age, one point moved". Read the covariance and the correlation. Then drag point 3 straight down to (2, 0) and read them again.</p><details class="sol"><summary>Solution</summary><p>At (3, 5) the mean of x becomes 1.333, the products are 2.667, 0 and 3.333, their sum is 6 and the covariance is 3. The correlation is +0.982. At (2, 0) the products are 0.333, 0 and −1.333: there is now a red rectangle, the sum is −1, the covariance is −0.5 and the correlation is −0.327.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Moving one point moves both means, so every rectangle changes, not only the one for the point you moved.</p><details class="sol"><summary>Solution</summary><p>At (3, 5) the covariance went up, from 2 to 3, although the three points no longer lie on one line and the relationship is, if anything, a little less tight. The covariance is larger simply because the x values are more spread out. That is the second thing wrong with the covariance as a measure, after its units: its size mixes together how closely the points follow a line and how spread out each variable is. Only its sign can be read directly.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "Five points with no pattern". The covariance is exactly zero. What do the rectangles look like when that happens?</p><details class="sol"><summary>Solution</summary><p>Four points sit at the corners of a square around the fifth, which is at the means. There are two blue rectangles and two red ones, each of area 4, and they cancel: 4 + 4 − 4 − 4 = 0. A covariance of zero does not mean that there are no products. It means that the positive and the negative ones balance. Unlike the squared deviations of the variance, products of deviations can cancel.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Two samples of four <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>D₁ = {2, 4, 5, 5} as x</span><span>D₂ = {3, 3, 4, 6} as y</span><button class="b link" data-lab="rect" data-load='{"preset":"d12","show":"rect","div":"n1","ax":1,"ay":1,"by":0}' type="button">Load these settings</button></div>
+  <p>Unit 2 treated D₁ and D₂ as two separate samples. Suppose instead that they are two characteristics of the same four people, in the same order.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Compute the covariance by hand. Both means are 4 and both standard deviations are 1.414, from Unit 2. Then compute the correlation, which is the covariance divided by the product of the two standard deviations.</p><details class="sol"><summary>Solution</summary><p>The products are (2 − 4)(3 − 4) = 2, (4 − 4)(3 − 4) = 0, (5 − 4)(4 − 4) = 0 and (5 − 4)(6 − 4) = 2. Their sum is 4 and the covariance is 4/3 = 1.333. The correlation is 1.333/(1.414 × 1.414) = 1.333/2 = 0.667.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The two characteristics are positively associated, and the correlation says how strongly on a scale that ends at 1.</p><details class="sol"><summary>Solution</summary><p>Two of the four people contribute nothing, because each is exactly average in one of the two characteristics. The other two both contribute positively. A correlation of 0.667 is a moderately strong positive association. The covariance, 1.333, has no scale to judge it against.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "D₁ against itself", where y is the same list as x. What is the covariance of a variable with itself?</p><details class="sol"><summary>Solution</summary><p>Every product is (x − x̄)(x − x̄), a squared deviation, and every rectangle is a square. Their sum is 6 and the covariance is 6/3 = 2, which is the variance of D₁. The variance is the covariance of a variable with itself, so the variance is a special case of the covariance, not the other way round. The correlation of a variable with itself is 2/(1.414 × 1.414) = 1.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Units, and the correlation</h2>
+<p>The covariance carries the units of both variables, so its size can be changed at will by changing a unit of measurement. The correlation divides those units out.</p>
+<div class="formula">
+  <p><span class="r">Correlation:</span> <span class="math">ρ<sub>x,y</sub> = σ<sub>x,y</sub> / (σ<sub>x</sub> σ<sub>y</sub>)</span> <span class="r">for a population, and</span> <span class="math">r<sub>x,y</sub> = s<sub>x,y</sub> / (s<sub>x</sub> s<sub>y</sub>)</span> <span class="r">for a sample</span></p>
+  <p><span class="r">It has no units, it has the sign of the covariance, and it always lies between −1 and +1.</span></p>
+</div>
+<p>A correlation of +1 means that the points lie exactly on a line that slopes up, and −1 that they lie exactly on a line that slopes down. Zero means no linear relationship. In between, the closer to either end, the stronger the linear relationship. The slides write the sample correlation with the same Greek letter as the population's; this page writes r for a sample.</p>
+
+<div class="exp" id="exp4">
+  <h3>4. Years to months <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>siblings 0, 1, 2</span><span>ages 1, 3, 5 years</span><span>then multiply y by 12</span><button class="b link" data-lab="rect" data-load='{"preset":"sib","show":"rect","div":"n1","ax":1,"ay":1,"by":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Note the covariance, the two standard deviations and the correlation. Then measure age in months: type 12 in "multiply y by" and press Enter. Note all four again.</p><details class="sol"><summary>Solution</summary><p>In years: covariance 2, standard deviations 1 and 2, correlation 2/(1 × 2) = +1. In months the ages are 12, 36 and 60: covariance 24, standard deviations 1 and 24, correlation 24/(1 × 24) = +1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The covariance is 12 times as large. Nothing about the three people has changed.</p><details class="sol"><summary>Solution</summary><p>Multiplying y by 12 multiplies every deviation of y by 12, so every product, and so the covariance, by 12. It also multiplies the standard deviation of y by 12. In the correlation the two twelves cancel. The picture is the same picture with a relabeled axis, and the correlation says so. The correlation is +1 here because the three points lie on one line, age = 2 × siblings + 1.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Load "Siblings and age, one point moved" and change years to months there. Which number changes, and which stays?</p><details class="sol"><summary>Solution</summary><p>The covariance goes from 3 to 36. The correlation is +0.982 both times. A correlation below 1 is unaffected by units in the same way as a correlation of exactly 1.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. What else leaves the correlation alone <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>siblings 0, 1, 3</span><span>ages 1, 3, 5</span><span>then change one thing at a time</span><button class="b link" data-lab="rect" data-load='{"preset":"off","show":"rect","div":"n1","ax":1,"ay":1,"by":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Starting each time from the loaded settings, where the covariance is 3 and the correlation +0.982: (a) add 100 to every y; (b) multiply x by 10; (c) multiply y by −1; (d) divide by N in place of n − 1. Record the covariance and the correlation after each.</p><details class="sol"><summary>Solution</summary><p>(a) Covariance 3, correlation +0.982: nothing changes. (b) Covariance 30, correlation +0.982. (c) Covariance −3, correlation −0.982. (d) Covariance 2, correlation +0.982.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Adding a constant changes neither. Multiplying by a positive number changes the covariance only. Multiplying by a negative number flips the sign of both. The divisor changes the covariance only.</p><details class="sol"><summary>Solution</summary><p>Adding 100 to every y adds 100 to the mean of y, so no deviation changes. Multiplying by −1 turns the picture upside down: a line that sloped up now slopes down, and the correlation changes sign and keeps its size. With N as the divisor the covariance is 6/3 = 2 in place of 6/2 = 3, but each standard deviation shrinks by the same factor, and the correlation is unchanged. That is why using the population formulas throughout by mistake gives the right correlation, while mixing a sample covariance with population standard deviations does not.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The covariance and the correlation always have the same sign. The correlation is the covariance divided by two standard deviations, and a standard deviation is never negative.</p></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Two points</h2>
+<p>How much data does a correlation need? The smallest case shows what goes wrong with too little.</p>
+
+<div class="exp" id="exp6">
+  <h3>6. Two points always give +1 or −1 <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>points (1, 2) and (3, 4)</span><span>then drag either point</span><button class="b link" data-lab="rect" data-load='{"preset":"two","show":"rect","div":"n1","ax":1,"ay":1,"by":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Compute the covariance and the correlation of the two points (1, 2) and (3, 4) by hand, and check with the panel. Then drag point 2 anywhere you like, several times, and watch the correlation.</p><details class="sol"><summary>Solution</summary><p>The means are 2 and 3. The products are (1 − 2)(2 − 3) = 1 and (3 − 2)(4 − 3) = 1, so the covariance is (1 + 1)/(2 − 1) = 2. Each standard deviation is √2 = 1.414, and the correlation is 2/(1.414 × 1.414) = +1. Wherever point 2 goes, the correlation is +1 or −1. With point 2 at (3, 1), for example, the covariance is −1 and the correlation is −1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>You could have said so without computing anything: two points always lie on one line.</p><details class="sol"><summary>Solution</summary><p>A correlation of +1 or −1 means the points fall exactly on a line, and a line can always be drawn through two points. If it slopes up the correlation is +1, and if it slopes down it is −1. The result says nothing about the two variables. It is a property of having only two observations.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Drag point 2 to (3, 2), level with point 1. What happens to the correlation, and why?</p><details class="sol"><summary>Solution</summary><p>Both y values are 2, so the standard deviation of y is zero and the correlation would divide by zero: it is not defined. The covariance is 0. A variable that does not vary cannot vary together with anything.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>With very few observations a correlation near +1 or −1 is weak evidence. Part 4 gives a rule of thumb for how large a correlation has to be, given the number of observations, before it can be told apart from zero.</p></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Reading a correlation in data</h2>
+<p>With hundreds of points nobody draws rectangles, but the idea is the same. The dashed lines at the two means cut the scatter diagram into four quadrants. Points in the upper right and lower left have products of the same sign and push the correlation up; points in the other two push it down. The panel shades the quadrants and counts the points in each.</p>
+<p>The correlation computed from a sample is never exactly zero, even when the two variables have nothing to do with each other. A rule of thumb says when it is far enough from zero to count. Unit 10 explains where it comes from.</p>
+<div class="formula">
+  <p><span class="r">Rule of thumb: a sample correlation is different from zero if</span> <span class="math">|r| &gt; 2 / √n</span></p>
+  <p><span class="r">With n = 400 observations the correlation has to be farther from zero than 2/20 = 0.1.</span></p>
+</div>
+
+<section class="lab" id="lab-cloud" aria-label="Interactive: a scatter diagram with its two means, the four quadrants around them, and the correlation">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-src">Data</label>
+      <select id="c-src">
+        <option value="sim">Simulated: a cloud with a chosen correlation</option>
+        <option value="curve">Simulated: a curve</option>
+        <option value="sales">SALES: 365 days</option>
+        <option value="rct">Experiment: 4,841 students</option>
+      </select>
+    </div>
+    <div id="c-realwrap" hidden>
+      <div class="ctl">
+        <span class="t">Columns</span>
+        <div class="params">
+          <div class="g"><span>vertical axis, y</span><select id="c-y" aria-label="Column on the vertical axis"></select></div>
+          <div class="g"><span>horizontal axis, x</span><select id="c-x" aria-label="Column on the horizontal axis"></select></div>
+        </div>
+      </div>
+      <div class="ctl">
+        <label class="t" for="c-keep">Keep only</label>
+        <select id="c-keep"></select>
+      </div>
+    </div>
+    <div id="c-simwrap">
+      <div class="ctl" id="c-rhowrap">
+        <label class="t" for="c-rho">Correlation the points are drawn with</label>
+        <input type="range" id="c-rho" min="-100" max="100" step="5" value="70" aria-label="Correlation the points are drawn with">
+        <div class="hint">ρ = <span id="c-rho-v">0.70</span>. The sample's own correlation will differ a little.</div>
+      </div>
+      <div class="ctl">
+        <label class="t" for="c-n">Number of points, n</label>
+        <select id="c-n"><option value="10">10</option><option value="25">25</option><option value="100" selected>100</option><option value="400">400</option><option value="1000">1,000</option></select>
+      </div>
+      <div class="ctl">
+        <label class="t" for="c-seed">Random seed</label>
+        <div class="seedbox">
+          <input type="number" id="c-seed" min="0" max="999999999" step="1" value="123">
+          <label class="check"><input type="checkbox" id="c-lock"> Lock seed</label>
+        </div>
+      </div>
+      <div class="btns one"><button class="b primary" type="button" id="c-new">Draw a new sample</button></div>
+    </div>
+    <div class="statusline" id="c-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="c-title">A simulated cloud</h3>
+      <canvas id="c-plot" class="tall" role="img" aria-label="A scatter diagram with dashed lines at the two means. The quadrants where the two deviations have the same sign are shaded blue and the other two red, with the number of points in each. The figures under the panel give the same information as text."></canvas>
+      <div class="legend"><span><i class="dot"></i>one observation</span><span><i class="mean"></i>the two means</span><span><i class="band fitc"></i>deviations of the same sign</span><span><i class="band truthc"></i>deviations of opposite signs</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Observations, n</div><div class="v" id="cs-n">–</div></div>
+        <div class="stat"><div class="k">Covariance</div><div class="v fit" id="cs-cov">–</div></div>
+        <div class="stat"><div class="k">Correlation, r</div><div class="v truth" id="cs-r">–</div></div>
+        <div class="stat"><div class="k" id="cs-thk">Rule of thumb: 2 ÷ √n</div><div class="v" id="cs-th">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Points with deviations of the same sign</div><div class="v" id="cs-pos">–</div></div>
+        <div class="stat"><div class="k">Points with deviations of opposite signs</div><div class="v" id="cs-neg">–</div></div>
+        <div class="stat"><div class="k">Different from zero, by the rule of thumb?</div><div class="v" id="cs-verdict">–</div></div>
+        <div class="stat" id="c-repwrap"><div class="k">Of 1,000 new samples, the share that pass the rule <button class="b link inline" type="button" id="c-rep">Draw 1,000</button></div><div class="v small" id="cs-rep">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Mean of x</div><div class="v" id="cs-mx">–</div></div>
+        <div class="stat"><div class="k">Mean of y</div><div class="v" id="cs-my">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of x</div><div class="v" id="cs-sx">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of y</div><div class="v" id="cs-sy">–</div></div>
+      </div>
+    </div>
+    <div class="panel" id="c-matwrap" hidden>
+      <h3>Every pair of columns</h3>
+      <div class="cmp-wrap"><table class="cmp coef matrix" id="c-matrix"></table></div>
+      <p class="cap" id="c-matcap"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. What a correlation looks like <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>simulated cloud</span><span>ρ = 0.9, then 0.5, 0 and −0.5</span><span>n = 100</span><span>seed 123</span><button class="b link" data-lab="cloud" data-load='{"src":"sim","rho":0.9,"n":100,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the seed locked, set the correlation the points are drawn with to 0.9, 0.5, 0 and −0.5 in turn. For each, record the sample correlation and how many of the 100 points have deviations of the same sign.</p><details class="sol"><summary>Solution</summary><p>With seed 123: ρ = 0.9 gives r = +0.883 with 87 points in the blue quadrants; ρ = 0.5 gives r = +0.440 with 68; ρ = 0 gives r = −0.048 with 50; ρ = −0.5 gives r = −0.506 with 36. With another seed the numbers differ a little; the pattern does not.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At 0.9 the points hug a rising line and almost all are in the two blue quadrants. At 0 the cloud is round and the points split evenly. A negative correlation fills the red quadrants.</p><details class="sol"><summary>Solution</summary><p>The share of points in the blue quadrants moves with the correlation: 87, 68, 50 and 36 of 100. A correlation of 0.5 is far from a tight line: about a third of the points are still in the "wrong" quadrants. Correlations between 0.3 and 0.7 are what most real business data show, so it is worth fixing in mind what such a cloud looks like.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose "Simulated: a curve". The points follow a clear pattern. What is the correlation, and what does that tell you about what the correlation measures?</p><details class="sol"><summary>Solution</summary><p>With seed 123 and 100 points, r = +0.045, which cannot be told from zero. Yet y is almost perfectly determined by x: it rises to a peak in the middle and falls again. The left half of the curve gives positive products and the right half negative ones, and they cancel. The covariance and the correlation measure linear association only. A correlation near zero says there is no straight-line relationship. It does not say there is no relationship. Always look at the scatter diagram.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Is it different from zero? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>simulated cloud</span><span>ρ = 0</span><span>n = 100, then 25 and 400</span><span>seed 123</span><button class="b link" data-lab="cloud" data-load='{"src":"sim","rho":0,"n":100,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>These points are drawn with a correlation of exactly zero. Press "Draw 1,000" to see how often 1,000 such samples pass the rule of thumb. Repeat with n = 25 and n = 400, and note the threshold 2/√n each time. Then untick "Lock seed", press "Draw a new sample" ten times and watch the sample correlation.</p><details class="sol"><summary>Solution</summary><p>The sample correlation is never exactly zero: with n = 100 it wanders between about −0.2 and +0.2. The thresholds are 2/√25 = 0.4, 2/√100 = 0.2 and 2/√400 = 0.1. In each case only about 5% of samples give a correlation farther from zero than the threshold. With seed 123 the three shares are 4.7%, 4.6% and 4.5%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The rule of thumb is set so that, when the true correlation is zero, a sample is fooled only about one time in twenty.</p><details class="sol"><summary>Solution</summary><p>The threshold shrinks as n grows because a larger sample pins the correlation down more tightly: with 25 points a correlation of 0.3 is well within what chance alone produces, and with 400 points it is not. So the same correlation can be noise in a small sample and a finding in a large one. The rule says only that the correlation is not zero. It does not say that the relationship is strong or important.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Set the correlation to 0.2 and press "Draw 1,000" with n = 25, 100 and 400. How often does a real but weak correlation pass the rule?</p><details class="sol"><summary>Solution</summary><p>With seed 123: 14.0% of samples at n = 25, 49.0% at n = 100 and 97.9% at n = 400. A true correlation of 0.2 is usually missed with 25 observations and almost always found with 400. Failing the rule of thumb therefore does not show that the correlation is zero. It shows that this sample cannot tell.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Sales and advertising <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>Sales against AdSpend</span><span>all 365 days</span><button class="b link" data-lab="cloud" data-load='{"src":"sales","y":"Sales","x":"AdSpend","keep":"all"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Look at the scatter diagram before the numbers. What kind of relationship do you see? Then read the correlation, the threshold, and how the 365 days split among the quadrants.</p><details class="sol"><summary>Solution</summary><p>The cloud rises from lower left to upper right: days with more advertising tend to be days with more sales. The correlation is +0.734. The threshold is 2/√365 = 0.105, so the correlation is far from zero. 290 days are in the two blue quadrants (143 above both means and 147 below both) and 75 in the two red ones.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The covariance is 1,508,046. The correlation, +0.734, is the number that can be read.</p><details class="sol"><summary>Solution</summary><p>The covariance is in sales units times dollars and is large only because sales are counted in tens of thousands. Divided by the two standard deviations, 7,264 and 282.9, it becomes 1,508,046/(7,264 × 282.9) = 0.734: a strong positive linear association. The table under the panel shows every pair of columns at once; Sales and AdSpend is the strongest pair.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Does a correlation of 0.73 show that advertising causes sales?</p><details class="sol"><summary>Solution</summary><p>Not by itself. It shows that the two moved together over this year. Advertising may raise sales. The firm may also advertise more at times when it expects to sell more, such as holidays, in which case both follow the calendar. Experiment 11 takes this up.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. Price and sales: the law of demand <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>Price against Sales</span><span>all 365 days</span><button class="b link" data-lab="cloud" data-load='{"src":"sales","y":"Price","x":"Sales","keep":"all"}' type="button">Load these settings</button></div>
+  <p>The law of demand says that, holding other factors fixed, a higher price goes with a lower quantity sold.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Does this product seem to satisfy the law of demand? Read the scatter diagram, the correlation and the rule of thumb.</p><details class="sol"><summary>Solution</summary><p>The cloud has no visible slope. The correlation is −0.040: it has the sign the law of demand predicts, but it is well inside the threshold of 0.105, so it cannot be told from zero. 163 days are in the blue quadrants and 202 in the red.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The data neither confirm nor contradict the law of demand. The phrase that matters is "holding other factors fixed".</p><details class="sol"><summary>Solution</summary><p>The law of demand compares two prices with everything else the same. Across these 365 days everything else was not the same: advertising changed from day to day, and experiment 9 showed how strongly sales follow it. If advertising moves sales far more than price does, the effect of price is buried.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>One way to hold advertising roughly fixed is to look only at days with similar advertising. Use "Keep only" to take the lowest, the middle and the highest third of days by advertising spend. What happens to the correlation between Price and Sales?</p><details class="sol"><summary>Solution</summary><p>It is +0.065 in the lowest third (122 days), −0.028 in the middle third (121 days) and −0.110 in the highest third (122 days). The threshold for about 122 days is 2/√122 = 0.181, so none of the three can be told from zero. Holding advertising roughly fixed did not uncover a price effect. Either price has little effect over the range charged here, $10 to $20, or it takes a sharper tool to find it. Units 12 to 14 build that tool: a regression holds several factors fixed at once.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. A correlation is not a cause <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>Sales against Promo</span><span>then the experiment</span><button class="b link" data-lab="cloud" data-load='{"src":"sales","y":"Sales","x":"Promo","keep":"all"}' type="button">Load these settings</button></div>
+  <p>Promo is 1 on the 36 days when a promotion ran and 0 on the other 329. A column of zeros and ones has a mean, a standard deviation and a correlation like any other. The panel spreads the points sideways a little so that they can be seen.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the correlation between Sales and Promo. Then, in the table of every pair of columns, find how Promo is correlated with AdSpend and with Impressions.</p><details class="sol"><summary>Solution</summary><p>Sales and Promo: +0.317, well beyond the threshold of 0.105. Promo and AdSpend: +0.471. Promo and Impressions: +0.480.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Sales were higher on promotion days. So was advertising, and so were impressions. The correlation cannot say which of them raised sales.</p><details class="sol"><summary>Solution</summary><p>The firm chose its promotion days, and it chose days on which it was also advertising heavily. Promotion days therefore differ from other days in more than the promotion. Keep only the highest third of days by advertising spend, where 33 of the 36 promotions fall, and the correlation between Sales and Promo drops from +0.317 to +0.243: comparing like with like removes part of it. When Unit 14 holds advertising fixed with a regression, the promotion's apparent effect disappears.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Now choose "Experiment: 4,841 students". Treated is 1 for a student whose instructor was offered the incentive and 0 otherwise. Read the correlation of Score with Treated, and of Age with Treated.</p><details class="sol"><summary>Solution</summary><p>Score and Treated: +0.065. The threshold is 2/√4,841 = 0.029, so the correlation is different from zero. Age and Treated: −0.003, which is not.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The correlation of 0.065 in the experiment is much smaller than the 0.317 for promotions. Why is it nevertheless the one that can be read as a cause?</p><details class="sol"><summary>Solution</summary><p>In the experiment a lottery decided which instructors were offered the incentive. A lottery cannot favor older students, or better prepared ones, or anything else, and the data agree: Treated is uncorrelated with Age. The two groups differ in one thing only, so the difference in scores is the effect of the incentive, apart from chance. Promotion days were chosen, not drawn, and they differ from other days in advertising and impressions as well. What makes a correlation a cause is how the data came about, not how large the correlation is.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A small correlation is not a small effect. Treated students scored 4.4 points higher on average, 56.5 against 52.1. The correlation is small because scores vary a great deal for other reasons: their standard deviation is 33.5 points.</p></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Two stocks in one portfolio</h2>
+<p>Covariance earns its place in finance. Two stocks, A and B, both have a mean return of 0.15 a year. They differ in risk: the variance of A's return is 0.0025 and the variance of B's is 0.02, so B is the riskier of the two. Their returns are uncorrelated.</p>
+<p>A portfolio puts a share w of the money in A and the rest, 1 − w, in B. Its return is a weighted sum of two returns, and the variance of a weighted sum is not the weighted sum of the variances.</p>
+<div class="formula">
+  <p><span class="r">Mean of the portfolio's return:</span> <span class="math">w μ<sub>A</sub> + (1 − w) μ<sub>B</sub></span></p>
+  <p><span class="r">Variance of the portfolio's return:</span> <span class="math">w² σ<sub>A</sub>² + 2 w (1 − w) σ<sub>A,B</sub> + (1 − w)² σ<sub>B</sub>²</span></p>
+  <p><span class="r">where the covariance is</span> <span class="math">σ<sub>A,B</sub> = ρ σ<sub>A</sub> σ<sub>B</sub></span></p>
+</div>
+<p>The panel draws the variance of the portfolio for every weight from 0 to 1, marks the weight you have chosen, and marks the lowest variance among the weights 0.00, 0.01, and so on to 1.00, the same grid a spreadsheet with 101 rows would search.</p>
+
+<section class="lab" id="lab-port" aria-label="Interactive: the variance of a portfolio of two stocks as the weight on stock A goes from 0 to 1">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="p-w">Weight on stock A</label>
+      <input type="range" id="p-w" min="0" max="100" step="1" value="50" aria-label="Weight on stock A, in percent">
+      <div class="hint"><span id="p-w-v">50% in A, 50% in B</span>. Use the arrow keys for single steps.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="p-rho">Correlation between the two returns</label>
+      <input type="range" id="p-rho" min="-100" max="100" step="5" value="0" aria-label="Correlation between the two returns">
+      <div class="hint">ρ = <span id="p-rho-v">0.00</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Stock A</span>
+      <div class="params">
+        <div class="g"><span>mean return</span><input type="text" id="p-ma" value="0.15" inputmode="decimal" aria-label="Mean return of stock A"></div>
+        <div class="g"><span>variance</span><input type="text" id="p-va" value="0.0025" inputmode="decimal" aria-label="Variance of the return of stock A"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Stock B</span>
+      <div class="params">
+        <div class="g"><span>mean return</span><input type="text" id="p-mb" value="0.15" inputmode="decimal" aria-label="Mean return of stock B"></div>
+        <div class="g"><span>variance</span><input type="text" id="p-vb" value="0.02" inputmode="decimal" aria-label="Variance of the return of stock B"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Chart the portfolio's</span>
+      <div class="seg" role="group" aria-label="Chart the variance or the standard deviation" id="p-chart">
+        <button type="button" data-chart="var" aria-pressed="true">Variance</button>
+        <button type="button" data-chart="sd">Standard deviation</button>
+      </div>
+    </div>
+    <div class="statusline" id="p-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="p-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Risk of the portfolio at every weight</h3>
+      <canvas id="p-plot" class="mid" role="img" aria-label="A curve of the portfolio's variance against the weight on stock A, with the chosen weight and the lowest variance marked, and dashed lines at the variance of each stock alone. The table under the panel gives the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>the portfolio</span><span><i class="dot"></i>your weight</span><span><i class="dot ambdot"></i>the lowest variance</span><span><i class="const dash"></i>stock A alone</span><span><i class="truth dash"></i>stock B alone</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Mean return of the portfolio</div><div class="v" id="ps-mean">–</div></div>
+        <div class="stat"><div class="k">Covariance of the two returns</div><div class="v" id="ps-cov">–</div></div>
+        <div class="stat"><div class="k">Variance of the portfolio</div><div class="v fit" id="ps-var">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of the portfolio</div><div class="v" id="ps-sd">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">The three terms: w²σ<sub>A</sub>² + 2w(1 − w)σ<sub>A,B</sub> + (1 − w)²σ<sub>B</sub>²</div><div class="v small" id="ps-work">–</div></div>
+        <div class="stat"><div class="k">Lowest variance on the grid is at</div><div class="v mean small" id="ps-minw">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Lowest variance</div><div class="v mean" id="ps-minv">–</div></div>
+        <div class="stat"><div class="k">Its standard deviation</div><div class="v" id="ps-minsd">–</div></div>
+        <div class="stat"><div class="k">Exact weight on A, by formula</div><div class="v small" id="ps-exact">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Rows of the spreadsheet</h3>
+      <div class="cmp-wrap"><table class="cmp coef freq" id="p-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. The least risky mix <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>mean returns 0.15 and 0.15</span><span>variances 0.0025 and 0.02</span><span>ρ = 0</span><button class="b link" data-lab="port" data-load='{"w":50,"rho":0,"mA":0.15,"mB":0.15,"vA":0.0025,"vB":0.02,"chart":"var"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Move the weight on A from 0 to 100% and watch the mean return. Then compute the variance of the half-and-half portfolio by hand and check it. Finally, read the lowest variance and the weight that gives it.</p><details class="sol"><summary>Solution</summary><p>The mean return is 0.15 at every weight: w(0.15) + (1 − w)(0.15) = 0.15. At w = 0.5 the variance is (0.25)(0.0025) + 0 + (0.25)(0.02) = 0.000625 + 0.005 = 0.005625. The lowest variance on the grid is 0.00222225, with 89% in A and 11% in B.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The least risky portfolio is not all of the less risky stock. It holds some of the riskier one.</p><details class="sol"><summary>Solution</summary><p>All in A, the variance is 0.0025. With 11% moved into B it is 0.00222225, which is lower than the variance of either stock alone. The weights enter the formula squared: at w = 0.89 stock B's variance of 0.02 is multiplied by 0.11² = 0.0121 and contributes only 0.000242, while A's contribution falls from 0.0025 to 0.89² × 0.0025 = 0.00198. Because the returns are uncorrelated there is no middle term, so the bad years of one stock do not line up with the bad years of the other. That is diversification. The exact minimum is at w = 0.02/(0.0025 + 0.02) = 0.8889.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Both stocks have the same mean return. Why would an investor who can hold A alone bother with B?</p><details class="sol"><summary>Solution</summary><p>Because the mean return is 0.15 whatever the weights, B costs nothing in expected return, and adding a little of it lowers the risk. A standard deviation of 0.0471 in place of 0.05 for the same expected return is a better portfolio by any measure. If B had a lower mean return, there would be a trade-off to weigh.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. Correlation and diversification <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>same two stocks</span><span>ρ = 0, then −0.5, −1, +0.5 and +1</span><button class="b link" data-lab="port" data-load='{"w":50,"rho":0,"mA":0.15,"mB":0.15,"vA":0.0025,"vB":0.02,"chart":"var"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Set the correlation between the two returns to −0.5, −1, +0.5 and +1 in turn. For each, record the lowest variance on the grid and the weight on A that gives it.</p><details class="sol"><summary>Solution</summary><p>ρ = −0.5: 0.00126863 at 80% in A. ρ = −1: 0.0000000531, in effect zero, at 74% in A. ρ = +0.5: 0.0025 at 100% in A. ρ = +1: 0.0025 at 100% in A. At ρ = 0 it was 0.00222225 at 89%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The lower the correlation, the more risk a mix removes. With a correlation of −1 a portfolio can have almost no risk at all. With a high positive correlation, mixing does not help.</p><details class="sol"><summary>Solution</summary><p>The correlation enters through the middle term, 2w(1 − w)σ<sub>A,B</sub>. When it is negative that term is subtracted: one stock tends to be up when the other is down, and their swings offset. At ρ = −1 the offset can be made exact, with weights in inverse proportion to the standard deviations: w = 0.1414/(0.05 + 0.1414) = 0.739. When the correlation is positive the term is added: the stocks rise and fall together and holding both offsets little. For these two stocks the benefit disappears once the correlation reaches σ<sub>A</sub>/σ<sub>B</sub> = 0.05/0.1414 = 0.354; above that the exact formula asks for more than 100% in A, which is not allowed here, and the lowest variance is that of A alone.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>An investor holds twenty technology stocks and calls the portfolio diversified. What would you want to know?</p><details class="sol"><summary>Solution</summary><p>How their returns are correlated. Stocks in one industry tend to rise and fall together, so their correlations are high and the middle terms of the variance are large and positive. Diversification comes from holding assets whose returns have low or negative correlations with one another, not from the number of names.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The curve is drawn for variance. Switch the chart to standard deviation, which is in the units of the return: at ρ = −1 it is two straight lines meeting at zero, and at ρ = +1 it is one straight line from 0.1414 down to 0.05.</p></div>
+</div>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiment 1, show the four steps that lead to the correlation between siblings and age for the three people: the means, the standard deviations, the covariance and the correlation.<details class="sol"><summary>Solution</summary><p>Means: x̄ = 1 and ȳ = 3. Standard deviations: s<sub>x</sub> = √[(1 + 0 + 1)/2] = 1 and s<sub>y</sub> = √[(4 + 0 + 4)/2] = 2. Covariance: (2 + 0 + 2)/2 = 2. Correlation: 2/(1 × 2) = +1. The three points lie on the line age = 2 × siblings + 1, a perfect positive linear relationship.</p></details></li>
+  <li>From experiments 4 and 5, say what happens to the covariance and to the correlation when age is measured in months, when 100 is added to every age, when every age is multiplied by −1, and when the divisor is N. Explain why the correlation is the easier measure to interpret.<details class="sol"><summary>Solution</summary><p>Months: the covariance is multiplied by 12 (2 becomes 24) and the correlation is unchanged. Adding 100: neither changes. Multiplying by −1: both change sign and keep their size. Dividing by N: the covariance is smaller and the correlation is unchanged. The correlation has no units, always lies between −1 and +1, and has the sign of the covariance, so its size can be read: near ±1 is a strong linear relationship and near 0 a weak one. The size of a covariance depends on the units and on how spread out each variable is.</p></details></li>
+  <li>From experiments 3 and 6, give the covariance and the correlation of D₁ = {2, 4, 5, 5} with D₂ = {3, 3, 4, 6}, and of the two points (1, 2) and (3, 4). Explain how the second correlation could have been known without computing it.<details class="sol"><summary>Solution</summary><p>D₁ and D₂: covariance 4/3 = 1.333, correlation 1.333/(1.414 × 1.414) = 0.667. The two points: covariance 2, correlation 2/(1.414 × 1.414) = +1. Two points always lie on one line, and this one slopes up, so the correlation has to be +1. It says nothing about the variables.</p></details></li>
+  <li>From experiments 7 and 8, state the rule of thumb and apply it to a correlation of 0.15 found in 100 observations and in 400. Then explain what a correlation near zero does and does not show, using the simulated curve.<details class="sol"><summary>Solution</summary><p>A sample correlation is different from zero if it is farther from zero than 2/√n. With n = 100 the threshold is 0.2, and 0.15 cannot be told from zero. With n = 400 the threshold is 0.1, and 0.15 is different from zero. A correlation near zero shows that there is no straight-line relationship. The simulated curve has a correlation of about 0.05 although y depends on x almost exactly, because the relationship rises and then falls.</p></details></li>
+  <li>From experiments 9 to 11, report the correlation of Sales with AdSpend, of Price with Sales, and of Sales with Promo, and say which pass the rule of thumb. Then explain why the experiment's correlation between Score and Treated can be read as a cause and the correlation between Sales and Promo cannot.<details class="sol"><summary>Solution</summary><p>Sales and AdSpend: +0.734. Price and Sales: −0.040. Sales and Promo: +0.317. The threshold for 365 days is 0.105, so the first and third pass and the second does not. Promotion days were chosen by the firm and were also days of heavy advertising: Promo has a correlation of +0.471 with AdSpend. In the experiment the incentive was assigned by lottery, so the two groups of students differ in nothing else on average: the correlation between Treated and Age is −0.003. Score and Treated have a correlation of +0.065, beyond the threshold of 0.029.</p></details></li>
+  <li>From experiments 12 and 13, give the portfolio of stocks A and B with the lowest variance when their returns are uncorrelated, and its variance. Compare it with each stock alone, and say how the answer changes as the correlation moves toward −1 and toward +1.<details class="sol"><summary>Solution</summary><p>89% in A and 11% in B, with a variance of 0.00222225, below A's 0.0025 and B's 0.02. The mean return is 0.15 at every weight. As the correlation falls toward −1 the lowest variance falls toward zero (0.00126863 at −0.5, with 80% in A; in effect zero at −1, with 74% in A). As it rises, the benefit shrinks, and from a correlation of about 0.35 upward the least risky choice is A alone.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
+  <li>For every covariance: its sign, and whether it divides by n − 1 or by N.</li>
+  <li>For every correlation from data: the number of observations and the threshold 2/√n beside it.</li>
+  <li>One screenshot of the Part 4 panel with a sentence on what the quadrants show.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulated data. Uses matching divisors in the covariance and the standard deviations.</td></tr>
+    <tr><td>Reasoning</td><td>Reads the sign from the covariance and the strength from the correlation. Checks a correlation against 2/√n before interpreting it. Separates association from cause by asking how the data came about.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: the products, the quadrant counts, the correlation, the weight with the lowest variance.</td></tr>
+    <tr><td>Communication</td><td>Says what each number means for the people, days or stocks it describes, and looks at the scatter diagram before quoting a correlation.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: the covariance and the correlation step by step, the effect of changing units, the two-point case, the rule of thumb, the correlations in the sales file and in the experiment, and the two-stock portfolio. Everything computed from data matches the page exactly; the simulated clouds of experiments 7 and 8 match in behavior, not digit for digit, because the random generators differ.</p>
+<p>The data. <code>SALES.csv</code> and <code>instructor_incentives_RCT.csv</code> are in the class data repository; the scripts read them from the folder they are run in, or from the repository if they are not there. The small examples are typed into the scripts.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U03_measures_of_association.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 3 LAB: COVARIANCE, CORRELATION AND DIVERSIFICATION           ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+repo &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+get_csv &lt;- function(name) if (file.exists(name)) read.csv(name, strip.white = TRUE) else read.csv(paste0(repo, name), strip.white = TRUE)
+
+sales &lt;- get_csv("SALES.csv")                         #ONE ROW FOR EACH DAY OF 2018
+rct &lt;- get_csv("instructor_incentives_RCT.csv")       #THE EXPERIMENT OF THE OPENING CASE STUDY
+rct$Treated &lt;- as.integer(rct$Treatment != "Control") #1 IF THE STUDENT'S INSTRUCTOR WAS OFFERED THE INCENTIVE
+
+###########################################################################
+##STEP 1 (PART 1): COVARIANCE, ONE PRODUCT AT A TIME.                    ##
+###########################################################################
+
+#EXPERIMENT 1: THREE PEOPLE. x IS YOUNGER SIBLINGS, y IS AGE IN YEARS
+x &lt;- c(0, 1, 2); y &lt;- c(1, 3, 5)
+c(mean(x), mean(y))                                   #THE MEANS: 1 AND 3
+prod &lt;- (x - mean(x)) * (y - mean(y))                 #ONE PRODUCT OF DEVIATIONS FOR EACH PERSON
+data.frame(x, y, dev_x = x - mean(x), dev_y = y - mean(y), product = prod)   #THE PRODUCTS ARE 2, 0, 2
+sum(prod) / (length(x) - 1)                           #THE SAMPLE COVARIANCE: 4 / 2 = 2
+cov(x, y)                                             #THE SAME: cov() DIVIDES BY n - 1
+
+#EXPERIMENT 2: MOVE THE THIRD POINT
+cov(c(0, 1, 3), c(1, 3, 5)); cor(c(0, 1, 3), c(1, 3, 5))   #TO (3, 5): COVARIANCE 3, CORRELATION 0.982
+cov(c(0, 1, 2), c(1, 3, 0)); cor(c(0, 1, 2), c(1, 3, 0))   #TO (2, 0): COVARIANCE -0.5, CORRELATION -0.327
+u &lt;- c(1, 1, 5, 5, 3); v &lt;- c(3, 7, 3, 7, 5)
+(u - mean(u)) * (v - mean(v)); cov(u, v)              #FOUR PRODUCTS THAT CANCEL, 4, -4, -4, 4: COVARIANCE 0
+
+#EXPERIMENT 3: D1 AND D2 AS TWO CHARACTERISTICS OF THE SAME FOUR PEOPLE
+d1 &lt;- c(2, 4, 5, 5); d2 &lt;- c(3, 3, 4, 6)
+cov(d1, d2)                                           #1.333
+cov(d1, d2) / (sd(d1) * sd(d2)); cor(d1, d2)          #THE CORRELATION: 1.333 / (1.414 x 1.414) = 0.667
+c(cov(d1, d1), var(d1))                               #THE COVARIANCE OF A VARIABLE WITH ITSELF IS ITS VARIANCE: 2 AND 2
+
+###########################################################################
+##STEP 2 (PART 2): UNITS, AND THE CORRELATION.                           ##
+###########################################################################
+
+#EXPERIMENT 4: AGE IN YEARS, THEN IN MONTHS
+c(cov(x, y), cor(x, y))                               #YEARS: COVARIANCE 2, CORRELATION 1
+c(cov(x, 12 * y), cor(x, 12 * y))                     #MONTHS: COVARIANCE 24, CORRELATION 1
+x2 &lt;- c(0, 1, 3)                                      #THE THREE POINTS WITH ONE MOVED OFF THE LINE
+c(cov(x2, y), cor(x2, y), cov(x2, 12 * y), cor(x2, 12 * y))   #COVARIANCE 3 THEN 36; CORRELATION 0.982 BOTH TIMES
+
+#EXPERIMENT 5: WHAT ELSE LEAVES THE CORRELATION ALONE
+c(cov(x2, y + 100), cor(x2, y + 100))                 #ADD 100: 3 AND 0.982, NOTHING CHANGES
+c(cov(10 * x2, y), cor(10 * x2, y))                   #MULTIPLY x BY 10: 30 AND 0.982
+c(cov(x2, -y), cor(x2, -y))                           #MULTIPLY y BY -1: -3 AND -0.982
+pop_sd &lt;- function(v) sqrt(mean((v - mean(v))^2))     #THE POPULATION FORMULAS DIVIDE BY N
+pop_cov &lt;- mean((x2 - mean(x2)) * (y - mean(y)))
+c(pop_cov, pop_cov / (pop_sd(x2) * pop_sd(y)))        #COVARIANCE 2, CORRELATION STILL 0.982
+
+###########################################################################
+##STEP 3 (PART 3): TWO POINTS.                                           ##
+###########################################################################
+
+#EXPERIMENT 6
+c(cov(c(1, 3), c(2, 4)), cor(c(1, 3), c(2, 4)))       #(1, 2) AND (3, 4): COVARIANCE 2, CORRELATION 1
+c(cov(c(1, 3), c(2, 1)), cor(c(1, 3), c(2, 1)))       #(1, 2) AND (3, 1): COVARIANCE -1, CORRELATION -1
+suppressWarnings(cor(c(1, 3), c(2, 2)))               #(1, 2) AND (3, 2): y DOES NOT VARY, SO THE CORRELATION IS NOT DEFINED (NA)
+
+###########################################################################
+##STEP 4 (PART 4): READING A CORRELATION IN DATA.                        ##
+###########################################################################
+
+#EVERYTHING THE PANEL REPORTS FOR ONE PAIR OF COLUMNS
+assoc &lt;- function(x, y) {
+  dx &lt;- x - mean(x); dy &lt;- y - mean(y); n &lt;- length(x)
+  round(c(n = n, covariance = cov(x, y), r = cor(x, y), threshold = 2 / sqrt(n), same_sign = sum(dx * dy &gt; 0), opposite = sum(dx * dy &lt; 0)), 3)
+}
+#A CLOUD OF n POINTS DRAWN WITH CORRELATION rho
+cloud &lt;- function(n, rho) { z1 &lt;- rnorm(n); z2 &lt;- rnorm(n); data.frame(x = 50 + 10 * z1, y = 50 + 10 * (rho * z1 + sqrt(1 - rho^2) * z2)) }
+
+#EXPERIMENT 7: WHAT A CORRELATION LOOKS LIKE
+set.seed(123)
+for (rho in c(0.9, 0.5, 0, -0.5)) { d &lt;- cloud(100, rho); print(c(rho = rho, assoc(d$x, d$y))) }   #EACH SAMPLE'S r IS NEAR rho, NOT EQUAL TO IT
+d &lt;- cloud(100, 0.9); plot(d$x, d$y, pch = 19, col = "steelblue"); abline(v = mean(d$x), h = mean(d$y), lty = 2)
+cx &lt;- seq(0, 100, length.out = 100); cy &lt;- 100 - (cx - 50)^2 / 25 + rnorm(100, 0, 4)   #A CURVE: y RISES AND THEN FALLS
+assoc(cx, cy)                                         #A CORRELATION NEAR ZERO, ALTHOUGH y DEPENDS ON x ALMOST EXACTLY
+
+#EXPERIMENT 8: THE RULE OF THUMB, |r| &gt; 2 / ROOT n
+pass &lt;- function(n, rho, reps = 1000) mean(replicate(reps, { d &lt;- cloud(n, rho); abs(cor(d$x, d$y)) &gt; 2 / sqrt(n) }))
+sapply(c(25, 100, 400), function(n) pass(n, 0))       #TRUE CORRELATION 0: ABOUT 0.05 AT EVERY n
+sapply(c(25, 100, 400), function(n) pass(n, 0.2))     #TRUE CORRELATION 0.2: ROUGHLY 0.15, 0.5 AND 0.98
+
+#EXPERIMENT 9: SALES AND ADVERTISING
+plot(sales$AdSpend, sales$Sales, pch = 19, col = "steelblue", xlab = "AdSpend", ylab = "Sales"); abline(v = mean(sales$AdSpend), h = mean(sales$Sales), lty = 2)
+assoc(sales$AdSpend, sales$Sales)                     #r = 0.734; THRESHOLD 0.105; 290 DAYS SAME SIGN, 75 OPPOSITE
+num &lt;- sales[, c("Sales", "Price", "AdSpend", "Impressions", "Promo")]
+round(cor(num), 3)                                    #EVERY PAIR OF COLUMNS
+
+#EXPERIMENT 10: PRICE AND SALES, AND HOLDING ADVERTISING ROUGHLY FIXED
+assoc(sales$Sales, sales$Price)                       #r = -0.040: INSIDE THE THRESHOLD. 163 SAME SIGN, 202 OPPOSITE
+third &lt;- cut(rank(sales$AdSpend, ties.method = "first"), 3, labels = c("lowest", "middle", "highest"))   #THIRDS OF THE DAYS BY ADVERTISING SPEND
+sapply(split(sales, third), function(d) round(c(days = nrow(d), r = cor(d$Price, d$Sales), threshold = 2 / sqrt(nrow(d))), 3))   #0.065, -0.028, -0.110
+
+#EXPERIMENT 11: A CORRELATION IS NOT A CAUSE
+round(c(cor(sales$Promo, sales$Sales), cor(sales$Promo, sales$AdSpend), cor(sales$Promo, sales$Impressions)), 3)   #0.317, 0.471, 0.480
+table(third, sales$Promo)                             #33 OF THE 36 PROMOTION DAYS ARE IN THE HIGHEST THIRD
+with(sales[third == "highest", ], round(cor(Promo, Sales), 3))   #AMONG THOSE DAYS: 0.243
+assoc(rct$Treated, rct$Score)                         #THE EXPERIMENT: r = 0.065, THRESHOLD 0.029
+round(cor(rct$Treated, rct$Age), 3)                   #-0.003: THE LOTTERY DID NOT SORT STUDENTS BY AGE
+round(tapply(rct$Score, rct$Treated, mean), 2)        #MEAN SCORES 52.13 AND 56.55
+
+###########################################################################
+##STEP 5 (PART 5): TWO STOCKS IN ONE PORTFOLIO.                          ##
+###########################################################################
+
+mu_a &lt;- 0.15; mu_b &lt;- 0.15; var_a &lt;- 0.0025; var_b &lt;- 0.02
+port &lt;- function(rho) {                               #THE SPREADSHEET: ONE ROW FOR EACH WEIGHT 0.00, 0.01, ..., 1.00
+  w &lt;- seq(0, 1, by = 0.01); cov_ab &lt;- rho * sqrt(var_a * var_b)
+  data.frame(w_a = w, w_b = 1 - w, mean = w * mu_a + (1 - w) * mu_b, variance = w^2 * var_a + 2 * w * (1 - w) * cov_ab + (1 - w)^2 * var_b)
+}
+#EXPERIMENT 12: UNCORRELATED RETURNS
+p &lt;- port(0)
+range(p$mean)                                         #THE MEAN RETURN IS 0.15 AT EVERY WEIGHT
+p[p$w_a == 0.5, ]                                     #HALF AND HALF: VARIANCE 0.005625
+p[which.min(p$variance), ]                            #THE LOWEST VARIANCE: 0.00222225, WITH 0.89 IN A AND 0.11 IN B
+var_b / (var_a + var_b)                               #THE EXACT WEIGHT: 0.8889
+plot(p$w_a, p$variance, type = "l", xlab = "weight on stock A", ylab = "variance of the portfolio"); abline(h = c(var_a, var_b), lty = 2)
+
+#EXPERIMENT 13: OTHER CORRELATIONS
+t(sapply(c(-1, -0.5, 0, 0.5, 1), function(rho) { p &lt;- port(rho); i &lt;- which.min(p$variance); c(rho = rho, w_a = p$w_a[i], variance = signif(p$variance[i], 6)) }))
+sqrt(var_a) / sqrt(var_b)                             #ABOVE A CORRELATION OF 0.354 THE LEAST RISKY CHOICE IS A ALONE
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U03_measures_of_association.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 3 LAB: COVARIANCE, CORRELATION AND DIVERSIFICATION           ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+REPO = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+
+def get_csv(name):
+    df = pd.read_csv(name if os.path.exists(name) else REPO + name, skipinitialspace=True)
+    df.columns = df.columns.str.strip()                           #ONE FILE HAS A SPACE AFTER A COLUMN NAME
+    return df
+
+sales = get_csv("SALES.csv")                                      #ONE ROW FOR EACH DAY OF 2018
+rct = get_csv("instructor_incentives_RCT.csv")                    #THE EXPERIMENT OF THE OPENING CASE STUDY
+rct["Treated"] = (rct["Treatment"].str.strip() != "Control").astype(int)   #1 IF THE STUDENT'S INSTRUCTOR WAS OFFERED THE INCENTIVE
+
+def cov(x, y):
+    """Sample covariance: the sum of the products of deviations, divided by n - 1."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    return float(((x - x.mean()) * (y - y.mean())).sum() / (len(x) - 1))
+
+def cor(x, y):
+    """Sample correlation: the covariance divided by the two standard deviations."""
+    return cov(x, y) / (float(np.std(x, ddof=1)) * float(np.std(y, ddof=1)))
+
+###########################################################################
+##STEP 1 (PART 1): COVARIANCE, ONE PRODUCT AT A TIME.                    ##
+###########################################################################
+
+#EXPERIMENT 1: THREE PEOPLE. x IS YOUNGER SIBLINGS, y IS AGE IN YEARS
+x = np.array([0, 1, 2]); y = np.array([1, 3, 5])
+print(x.mean(), y.mean())                                         #THE MEANS: 1 AND 3
+prod = (x - x.mean()) * (y - y.mean())                            #ONE PRODUCT OF DEVIATIONS FOR EACH PERSON
+print(pd.DataFrame({"x": x, "y": y, "dev_x": x - x.mean(), "dev_y": y - y.mean(), "product": prod}))   #THE PRODUCTS ARE 2, 0, 2
+print(prod.sum() / (len(x) - 1))                                  #THE SAMPLE COVARIANCE: 4 / 2 = 2
+print(np.cov(x, y)[0, 1])                                         #THE SAME: np.cov DIVIDES BY n - 1
+
+#EXPERIMENT 2: MOVE THE THIRD POINT
+print(cov([0, 1, 3], [1, 3, 5]), round(cor([0, 1, 3], [1, 3, 5]), 3))   #TO (3, 5): COVARIANCE 3, CORRELATION 0.982
+print(cov([0, 1, 2], [1, 3, 0]), round(cor([0, 1, 2], [1, 3, 0]), 3))   #TO (2, 0): COVARIANCE -0.5, CORRELATION -0.327
+u = np.array([1, 1, 5, 5, 3]); v = np.array([3, 7, 3, 7, 5])
+print((u - u.mean()) * (v - v.mean()), cov(u, v))                 #FOUR PRODUCTS THAT CANCEL, 4, -4, -4, 4: COVARIANCE 0
+
+#EXPERIMENT 3: D1 AND D2 AS TWO CHARACTERISTICS OF THE SAME FOUR PEOPLE
+d1 = [2, 4, 5, 5]; d2 = [3, 3, 4, 6]
+print(round(cov(d1, d2), 3))                                      #1.333
+print(round(cor(d1, d2), 3), round(float(np.corrcoef(d1, d2)[0, 1]), 3))   #THE CORRELATION: 1.333 / (1.414 x 1.414) = 0.667
+print(cov(d1, d1), float(np.var(d1, ddof=1)))                     #THE COVARIANCE OF A VARIABLE WITH ITSELF IS ITS VARIANCE: 2 AND 2
+
+###########################################################################
+##STEP 2 (PART 2): UNITS, AND THE CORRELATION.                           ##
+###########################################################################
+
+#EXPERIMENT 4: AGE IN YEARS, THEN IN MONTHS
+print(cov(x, y), cor(x, y))                                       #YEARS: COVARIANCE 2, CORRELATION 1
+print(cov(x, 12 * y), cor(x, 12 * y))                             #MONTHS: COVARIANCE 24, CORRELATION 1
+x2 = np.array([0, 1, 3])                                          #THE THREE POINTS WITH ONE MOVED OFF THE LINE
+print(cov(x2, y), round(cor(x2, y), 3), cov(x2, 12 * y), round(cor(x2, 12 * y), 3))   #COVARIANCE 3 THEN 36; CORRELATION 0.982 BOTH TIMES
+
+#EXPERIMENT 5: WHAT ELSE LEAVES THE CORRELATION ALONE
+print(cov(x2, y + 100), round(cor(x2, y + 100), 3))               #ADD 100: 3 AND 0.982, NOTHING CHANGES
+print(cov(10 * x2, y), round(cor(10 * x2, y), 3))                 #MULTIPLY x BY 10: 30 AND 0.982
+print(cov(x2, -y), round(cor(x2, -y), 3))                         #MULTIPLY y BY -1: -3 AND -0.982
+pop_cov = float(((x2 - x2.mean()) * (y - y.mean())).mean())       #THE POPULATION FORMULAS DIVIDE BY N
+print(pop_cov, round(pop_cov / (float(np.std(x2)) * float(np.std(y))), 3))   #COVARIANCE 2, CORRELATION STILL 0.982. np.std DIVIDES BY N UNLESS ddof=1
+
+###########################################################################
+##STEP 3 (PART 3): TWO POINTS.                                           ##
+###########################################################################
+
+#EXPERIMENT 6
+print(cov([1, 3], [2, 4]), round(cor([1, 3], [2, 4]), 3))         #(1, 2) AND (3, 4): COVARIANCE 2, CORRELATION 1
+print(cov([1, 3], [2, 1]), round(cor([1, 3], [2, 1]), 3))         #(1, 2) AND (3, 1): COVARIANCE -1, CORRELATION -1
+print(float(np.std([2, 2], ddof=1)))                              #(1, 2) AND (3, 2): THE STANDARD DEVIATION OF y IS 0, SO THE CORRELATION IS NOT DEFINED
+
+###########################################################################
+##STEP 4 (PART 4): READING A CORRELATION IN DATA.                        ##
+###########################################################################
+
+def assoc(x, y):
+    """Everything the panel reports for one pair of columns."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float); n = len(x)
+    p = (x - x.mean()) * (y - y.mean())
+    return {"n": n, "covariance": round(cov(x, y), 3), "r": round(cor(x, y), 3), "threshold": round(float(2 / np.sqrt(n)), 3), "same_sign": int((p &gt; 0).sum()), "opposite": int((p &lt; 0).sum())}
+
+rng = np.random.default_rng(123)
+
+def cloud(n, rho):
+    """A cloud of n points drawn with correlation rho."""
+    z1, z2 = rng.standard_normal(n), rng.standard_normal(n)
+    return 50 + 10 * z1, 50 + 10 * (rho * z1 + np.sqrt(1 - rho ** 2) * z2)
+
+#EXPERIMENT 7: WHAT A CORRELATION LOOKS LIKE
+for rho in (0.9, 0.5, 0, -0.5):
+    print(rho, assoc(*cloud(100, rho)))                           #EACH SAMPLE'S r IS NEAR rho, NOT EQUAL TO IT
+cx, cy = cloud(100, 0.9)
+plt.scatter(cx, cy); plt.axvline(cx.mean(), linestyle="--"); plt.axhline(cy.mean(), linestyle="--"); plt.show()
+kx = np.linspace(0, 100, 100); ky = 100 - (kx - 50) ** 2 / 25 + rng.normal(0, 4, 100)   #A CURVE: y RISES AND THEN FALLS
+print(assoc(kx, ky))                                              #A CORRELATION NEAR ZERO, ALTHOUGH y DEPENDS ON x ALMOST EXACTLY
+
+#EXPERIMENT 8: THE RULE OF THUMB, |r| &gt; 2 / ROOT n
+def passes(n, rho, reps=1000):
+    return float(np.mean([abs(cor(*cloud(n, rho))) &gt; 2 / np.sqrt(n) for _ in range(reps)]))
+print([passes(n, 0) for n in (25, 100, 400)])                     #TRUE CORRELATION 0: ABOUT 0.05 AT EVERY n
+print([passes(n, 0.2) for n in (25, 100, 400)])                   #TRUE CORRELATION 0.2: ROUGHLY 0.15, 0.5 AND 0.98
+
+#EXPERIMENT 9: SALES AND ADVERTISING
+plt.scatter(sales["AdSpend"], sales["Sales"]); plt.axvline(sales["AdSpend"].mean(), linestyle="--"); plt.axhline(sales["Sales"].mean(), linestyle="--")
+plt.xlabel("AdSpend"); plt.ylabel("Sales"); plt.show()
+print(assoc(sales["AdSpend"], sales["Sales"]))                    #r = 0.734; THRESHOLD 0.105; 290 DAYS SAME SIGN, 75 OPPOSITE
+num = sales[["Sales", "Price", "AdSpend", "Impressions", "Promo"]]
+print(num.corr().round(3))                                        #EVERY PAIR OF COLUMNS
+
+#EXPERIMENT 10: PRICE AND SALES, AND HOLDING ADVERTISING ROUGHLY FIXED
+print(assoc(sales["Sales"], sales["Price"]))                      #r = -0.040: INSIDE THE THRESHOLD. 163 SAME SIGN, 202 OPPOSITE
+third = pd.cut(sales["AdSpend"].rank(method="first"), 3, labels=["lowest", "middle", "highest"])   #THIRDS OF THE DAYS BY ADVERTISING SPEND
+for name, d in sales.groupby(third, observed=True):
+    print(name, len(d), round(cor(d["Price"], d["Sales"]), 3), round(2 / np.sqrt(len(d)), 3))   #0.065, -0.028, -0.110
+
+#EXPERIMENT 11: A CORRELATION IS NOT A CAUSE
+print([round(cor(sales["Promo"], sales[c]), 3) for c in ("Sales", "AdSpend", "Impressions")])   #0.317, 0.471, 0.480
+print(pd.crosstab(third, sales["Promo"]))                         #33 OF THE 36 PROMOTION DAYS ARE IN THE HIGHEST THIRD
+high = sales[third == "highest"]
+print(round(cor(high["Promo"], high["Sales"]), 3))                #AMONG THOSE DAYS: 0.243
+print(assoc(rct["Treated"], rct["Score"]))                        #THE EXPERIMENT: r = 0.065, THRESHOLD 0.029
+print(round(cor(rct["Treated"], rct["Age"]), 3))                  #-0.003: THE LOTTERY DID NOT SORT STUDENTS BY AGE
+print(rct.groupby("Treated")["Score"].mean().round(2))            #MEAN SCORES 52.13 AND 56.55
+
+###########################################################################
+##STEP 5 (PART 5): TWO STOCKS IN ONE PORTFOLIO.                          ##
+###########################################################################
+
+mu_a, mu_b, var_a, var_b = 0.15, 0.15, 0.0025, 0.02
+
+def port(rho):
+    """The spreadsheet: one row for each weight 0.00, 0.01, ..., 1.00."""
+    w = np.round(np.arange(0, 1.005, 0.01), 2); cov_ab = rho * np.sqrt(var_a * var_b)
+    return pd.DataFrame({"w_a": w, "w_b": 1 - w, "mean": w * mu_a + (1 - w) * mu_b, "variance": w ** 2 * var_a + 2 * w * (1 - w) * cov_ab + (1 - w) ** 2 * var_b})
+
+#EXPERIMENT 12: UNCORRELATED RETURNS
+p = port(0)
+print(round(float(p["mean"].min()), 6), round(float(p["mean"].max()), 6))   #THE MEAN RETURN IS 0.15 AT EVERY WEIGHT
+show = lambda rows: print(rows.to_string(float_format=lambda v: f"{v:.8g}"))
+show(p[p["w_a"] == 0.5])                                          #HALF AND HALF: VARIANCE 0.005625
+show(p.loc[[p["variance"].idxmin()]])                             #THE LOWEST VARIANCE: 0.00222225, WITH 0.89 IN A AND 0.11 IN B
+print(round(var_b / (var_a + var_b), 4))                          #THE EXACT WEIGHT: 0.8889
+plt.plot(p["w_a"], p["variance"]); plt.axhline(var_a, linestyle="--"); plt.axhline(var_b, linestyle="--")
+plt.xlabel("weight on stock A"); plt.ylabel("variance of the portfolio"); plt.show()
+
+#EXPERIMENT 13: OTHER CORRELATIONS
+for rho in (-1, -0.5, 0, 0.5, 1):
+    q = port(rho); i = q["variance"].idxmin()
+    print(rho, float(q.loc[i, "w_a"]), float(f"{q.loc[i, 'variance']:.6g}"))
+print(round(float(np.sqrt(var_a) / np.sqrt(var_b)), 3))           #ABOVE A CORRELATION OF 0.354 THE LEAST RISKY CHOICE IS A ALONE
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions and one chart; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Open <code>SALES.csv</code>. The columns are Date (A), Day (B), Month (C), Promo (D), Sales (E), Price (F), AdSpend (G) and Impressions (H), with headings in row 1 and the 365 days in rows 2 to 366. For the small examples, type x into column A and y into column B of a new sheet.</p>
+    <h4>A. Covariance and correlation by hand (Parts 1 to 3)</h4>
+    <ol>
+      <li>With siblings 0, 1, 2 in A2:A4 and ages 1, 3, 5 in B2:B4: the means in A6 and B6, <code>=AVERAGE(A2:A4)</code> and <code>=AVERAGE(B2:B4)</code>. Each product of deviations in column C, <code>=(A2-$A$6)*(B2-$B$6)</code>, gives 2, 0 and 2.</li>
+      <li>The sample covariance: <code>=SUM(C2:C4)/(COUNT(A2:A4)-1)</code> gives 2, and so does <code>=COVARIANCE.S(A2:A4,B2:B4)</code>. <code>=COVARIANCE.P</code> divides by N and gives 1.333.</li>
+      <li>The correlation: <code>=COVARIANCE.S(A2:A4,B2:B4)/(STDEV.S(A2:A4)*STDEV.S(B2:B4))</code> gives 1, and so does <code>=CORREL(A2:A4,B2:B4)</code>. CORREL has no sample and population versions, because the divisor cancels.</li>
+      <li>Years to months: in column D put <code>=12*B2</code> and repeat steps 2 and 3 with column D. The covariance is 24 and the correlation is still 1.</li>
+      <li>Two points: with 1, 3 in A2:A3 and 2, 4 in B2:B3, <code>=CORREL(A2:A3,B2:B3)</code> gives 1. Change B3 to 2 and it returns #DIV/0!, because y no longer varies.</li>
+    </ol>
+    <h4>B. The sales file (Part 4)</h4>
+    <ol>
+      <li>Excel puts the left-hand column of a selection on the horizontal axis, and Sales (E) is to the left of AdSpend (G). So copy the Sales column into column I, select columns G and I (hold Ctrl to select the second), then Insert, Scatter. AdSpend is on the horizontal axis and Sales on the vertical.</li>
+      <li><code>=CORREL(E2:E366,G2:G366)</code> gives 0.734 and <code>=COVARIANCE.S(E2:E366,G2:G366)</code> gives 1,508,046.</li>
+      <li>The rule of thumb: <code>=2/SQRT(COUNT(E2:E366))</code> gives 0.105.</li>
+      <li>Price and Sales: <code>=CORREL(F2:F366,E2:E366)</code> gives −0.040. Sales and Promo: <code>=CORREL(E2:E366,D2:D366)</code> gives 0.317. Promo and AdSpend: <code>=CORREL(D2:D366,G2:G366)</code> gives 0.471.</li>
+      <li>Thirds by advertising spend: sort the rows by AdSpend, smallest to largest (Data, Sort). The lowest third is rows 2 to 123, the middle third rows 124 to 244 and the highest third rows 245 to 366. <code>=CORREL(F2:F123,E2:E123)</code> gives 0.065; the other two give −0.028 and −0.110.</li>
+    </ol>
+    <h4>C. The two-stock portfolio (Part 5)</h4>
+    <ol>
+      <li>On a new sheet put the two variances in F1 and F2 (0.0025 and 0.02) and the correlation in F3 (0). In F4 put the covariance, <code>=F3*SQRT(F1*F2)</code>.</li>
+      <li>In A2 type 0 and in A3 <code>=A2+0.01</code>; fill down to A102, which shows 1. In B2 put <code>=1-A2</code>. In C2 put the variance of the portfolio, <code>=A2^2*$F$1+2*A2*B2*$F$4+B2^2*$F$2</code>. Fill B and C down to row 102.</li>
+      <li>The lowest variance: <code>=MIN(C2:C102)</code> gives 0.00222225. The weight that gives it: <code>=INDEX(A2:A102,MATCH(MIN(C2:C102),C2:C102,0))</code> gives 0.89.</li>
+      <li>Change F3 to −0.5, −1, 0.5 and 1 and read the two results again: 0.00126863 at 0.80; in effect zero at 0.74; 0.0025 at 1.00 twice.</li>
+      <li>Select A1:A102 and C1:C102 and insert a scatter chart with smooth lines to see the curve.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 3 core: covariance, correlation, simulated clouds and the variance of a two-stock portfolio (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+function normals(u){return()=>{const u1=1-u(),u2=u();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);};}
+/* everything about one set of (x, y) pairs. cov divides the sum of products by n − 1 (sample), pcov by N (population); the correlation is the same either way */
+function pair(x,y){const n=x.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=x[i];my+=y[i];}mx/=n;my/=n;let sxx=0,syy=0,sxy=0,pp=0,mm=0,pm=0,mp=0,zero=0;
+  for(let i=0;i<n;i++){const dx=x[i]-mx,dy=y[i]-my,pr=dx*dy;sxx+=dx*dx;syy+=dy*dy;sxy+=pr;if(pr>1e-12){if(dx>0)pp++;else mm++;}else if(pr<-1e-12){if(dx>0)pm++;else mp++;}else zero++;}
+  const ok=sxx>1e-12&&syy>1e-12;
+  return{n,mx,my,sxx,syy,sxy,cov:n>1?sxy/(n-1):NaN,pcov:sxy/n,sx:n>1?Math.sqrt(sxx/(n-1)):NaN,sy:n>1?Math.sqrt(syy/(n-1)):NaN,psx:Math.sqrt(sxx/n),psy:Math.sqrt(syy/n),r:ok?sxy/Math.sqrt(sxx*syy):NaN,pp,mm,pm,mp,zero,thresh:2/Math.sqrt(n)};}
+/* a simulated cloud with a chosen correlation, or a curve whose correlation is near zero */
+function simCloud(kind,rho,n,seed){const u=mulberry32(seed),z=normals(u),x=[],y=[],r1=v=>Math.round(v*10)/10;
+  for(let i=0;i<n;i++){if(kind==='curve'){const a=100*u();x.push(r1(a));y.push(r1(100-(a-50)*(a-50)/25+4*z()));}else{const z1=z(),z2=z();x.push(r1(50+10*z1));y.push(r1(50+10*(rho*z1+Math.sqrt(1-rho*rho)*z2)));}}return{x,y};}
+/* the share of many samples whose correlation is farther from zero than 2 / root n */
+function repeatR(rho,n,seed,reps){const u=mulberry32(seed),z=normals(u),t=2/Math.sqrt(n);let above=0;
+  for(let k=0;k<reps;k++){let sx=0,sy=0,sxx=0,syy=0,sxy=0;for(let i=0;i<n;i++){const z1=z(),z2=z(),a=z1,b=rho*z1+Math.sqrt(1-rho*rho)*z2;sx+=a;sy+=b;sxx+=a*a;syy+=b*b;sxy+=a*b;}
+    const r=(sxy-sx*sy/n)/Math.sqrt((sxx-sx*sx/n)*(syy-sy*sy/n));if(Math.abs(r)>t)above++;}return above/reps;}
+/* a portfolio with weight w on stock A and 1 − w on stock B: Var = w²σA² + 2w(1 − w)σAB + (1 − w)²σB² */
+function portfolio(w,mA,mB,vA,vB,rho){const cov=rho*Math.sqrt(vA*vB),a=w*w*vA,b=2*w*(1-w)*cov,c=(1-w)*(1-w)*vB;return{w,mean:w*mA+(1-w)*mB,cov,a,b,c,variance:a+b+c,sd:Math.sqrt(Math.max(0,a+b+c))};}
+function minVar(mA,mB,vA,vB,rho){let best=null;for(let i=0;i<=100;i++){const p=portfolio(i/100,mA,mB,vA,vB,rho);if(!best||p.variance<best.variance-1e-15)best=p;}const cov=rho*Math.sqrt(vA*vB),den=vA+vB-2*cov;return{grid:best,exact:den>1e-15?(vB-cov)/den:NaN};}
+const DATA={"sales":{"Sales":[56199,58000,44754,50303,50835,45594,48085,55418,49774,50692,57991,62964,43140,43776,53455,55951,51558,56520,66536,46137,48995,52163,60140,43982,44255,42349,51890,46204,40913,59333,57394,46307,39193,37955,45807,46916,42475,55474,49457,58915,72162,45969,43592,45913,55495,49798,52641,47164,51691,46994,56839,49173,53583,54514,59516,47356,44091,48958,37199,53505,49019,56130,52165,44097,54723,39953,47201,52665,53658,59622,36843,58638,60137,42993,38865,48236,40763,52358,52533,64193,58449,44388,44448,55941,47755,44692,44887,50003,58263,53925,47054,45888,51992,50100,70135,63451,48257,67715,52555,54057,55264,48192,39045,35397,62126,57235,51545,47998,53419,59757,48377,49854,54696,50500,54860,58175,54910,53290,49919,48503,47428,50807,45886,49514,59344,57276,51620,56088,44718,50598,53978,42114,59270,51084,37303,45815,44705,60325,55857,53521,45282,53263,53692,50057,41696,36559,45193,56842,57519,46377,45141,46869,52434,60222,56815,48308,36654,41954,47718,42443,64078,51876,46378,55397,51062,56712,53163,44917,45741,56841,58044,47923,50320,52352,46033,54458,44723,44715,64129,56000,39921,36722,55509,59090,36552,60557,51691,46937,46354,49978,59601,52475,44307,40405,52958,43372,44875,63370,50581,61542,42342,40688,59559,44776,47435,56247,51397,50510,35677,61679,36127,49079,57048,72038,56890,49255,47812,64413,56190,43824,42308,54149,52486,58587,62834,60968,62766,43704,44318,44186,50045,42775,39558,55503,51608,41659,32841,50985,43697,43304,48106,53029,56901,54758,44415,60061,53563,39379,43756,47163,47315,46671,55847,47039,48897,35508,49094,44839,47128,44733,44443,54186,60790,50032,60029,50250,55730,59728,52336,55519,53511,52241,50401,55620,57890,41926,49304,62389,42488,50004,49844,34795,57954,54266,57938,54475,59608,44625,59974,42308,57933,58030,48048,55296,55938,38937,42746,50100,39922,47501,36052,45367,39784,44479,55267,65923,48856,61148,51720,54189,50318,39984,47956,48553,51818,50969,52128,45101,64237,54234,53501,37412,43241,50255,58056,60404,55209,45463,43188,55666,48975,38903,50371,57350,51159,62751,45978,53519,52470,49671,64974,46183,43435,40010,49648,64857,44842,41757,54451,56417,47727,61395,57935,51216,48128,48816,54680,58255,49297,62418,56214,60066,52623,67318,60657],"Price":[10.66,10.16,12.77,11.68,16.1,17.66,13.2,16.76,18.86,15.52,13.18,10.53,14.35,10.74,18.65,12.31,19.25,19.67,14.52,15.69,18.1,17.78,18.32,16,17.77,11.95,17.89,14.67,13.5,19.08,13.46,14.8,11.36,13.39,19.17,14.52,19.03,14.22,10.11,17.07,12.77,17.01,12.82,12.57,12,16.99,19.64,19.21,14.12,11.59,18.23,19.22,12.35,16.1,10.63,13.06,18.44,15.05,13.69,16.42,16.46,20,18.03,16.39,11.34,12.78,10.74,18.05,10.56,14.31,11.87,14.35,11.03,19.94,10.18,19.42,12.66,12.03,10.46,17.78,11.88,10.63,18.51,16.87,16.85,10.27,16.23,15.13,11.91,18.92,17.09,13.28,16.92,18.32,16.86,17.57,19.56,10.13,12.44,10.39,17.32,11.54,18.65,11.4,10.29,15.77,12.84,17.26,19.52,12.3,17.44,10.97,13,15.52,15.4,15.92,19.79,19.81,15,16.32,19.64,15.56,19.02,13.28,18.11,16.17,12.72,11.86,11.41,19.72,17.21,13.56,13.07,16.4,13.66,18.43,17.69,16.75,10.58,13.75,16.66,10.18,17.58,10.09,15.38,13.05,15.18,14.37,11.05,19.64,10.24,15.42,12.31,14.76,11.33,14.82,15.52,17.75,15.28,19.65,17.26,17.83,19.92,13.22,12.29,19.87,11.81,16.25,11.53,15.27,10.96,13.87,15.76,16.95,12.63,16.47,11.82,18.47,13.35,15.47,17.32,19.23,12.29,17.79,10.06,16.88,18.63,18.24,10.95,13.6,18.03,10.16,10.2,18.18,16.5,18.39,17.48,19.22,14.65,11.26,17.66,12.15,17.24,19.37,16.16,12.86,13.9,16.73,12.73,10.87,19.86,18.79,10.79,12.4,11.15,16.95,14.55,19.94,15.81,18.02,18.09,12.22,13.14,13.44,18.93,15.66,10.28,15.48,19.02,10.69,15.27,10.3,19.01,10.41,14.03,17.24,12.36,12.23,15.33,18.69,13.69,17.3,16.62,18.58,11.6,12.2,16.4,12.42,11.51,15.79,12.37,13.41,17.6,10.53,18.16,13.66,19.88,14.62,13.63,17.95,16.75,12.2,14.38,16.74,13.94,16.2,10.59,18.64,15.52,12.87,12.83,14.34,14.01,10.64,18.22,11.41,10.46,11.91,17.2,17.76,16.22,12.29,18.35,16.09,11.48,10.05,10.83,16.55,10.75,10.62,17.03,12.55,11.86,16.59,17.57,11.68,15.29,15.46,11.72,10.79,12.31,18.41,11.95,17.16,13.91,14.24,13.87,18.1,15.63,18.32,18.35,16.86,16.63,19.27,17.81,12.66,10.62,15.19,12.42,12.07,12.67,15.64,14.45,13.25,16.4,13.65,16.38,18.04,18.86,13.4,18.3,15.92,13.01,11.98,10.36,10.55,19.48,10.92,10.05,15.14,15.63,14.38,10.96,10.42,17.72,12.59,16.92,16.92,13.8,19.39,16.14,14.88,13.39,19.75,15.23,11.57,18.66,17.39,10.51,19.72,10.37,11.26,17.08,17.17,12.07],"AdSpend":[1785.85,2549.9,2089.87,2443.31,1931.54,2149.91,2273.17,2100.67,2074.9,1907.92,2231.48,2083.77,1806.33,1963.04,2009.35,2053.65,1891.17,2095.76,2478.67,1788.51,1786.71,2524.28,2045.31,1911.98,1788.02,1832.87,2061.92,1905.45,1484.26,1950.47,2461.33,2020.82,1503.94,1814.34,2002.01,1694.84,1810.82,2260.46,1830.73,2225.72,2868.06,1701.38,1855.81,1886.45,2364.09,1980.43,2147.61,1647.05,2033.87,2186.19,2131.7,1933.86,1828.67,2088.84,2493.44,1910.38,1837.38,2289.24,1388.57,2472.39,1828.88,2095.87,2167.16,2049.11,2329.91,1731.61,2056.15,2309.92,2169.02,2609.47,1283.19,2030.91,2081.42,2107.76,1927.59,2028.45,1701.41,1881.48,2069.54,2332.74,2219.38,1887.71,1592.49,1824.47,1939.48,1723.04,1383.22,2008.15,2225.96,2159.74,1842.02,2070.66,1995.16,2177.42,3010.43,2664.91,1755.99,2414.17,1762.42,1841.79,1956.69,1896.43,1994.72,1603.45,2452.27,2390.8,1783.14,1839.26,2369.58,2501.66,1991.65,1927.6,2077.34,1887.37,2020.88,2158.96,2079.61,2042.94,2460.18,2266.47,1820.59,2090.18,2087.05,1866.66,2092.81,2300.9,1813.94,2098.73,1540.02,2034.05,1632.42,1554.49,2384.05,1715.07,1675.84,1989.95,1699.54,2374.68,2181.8,2194.69,1777.64,2395.93,2161.26,1701.41,1903.84,1636.43,1537.11,1893.22,2305.64,2010.31,1667.79,2050.92,1882.03,2108.8,2385.44,1886.64,1719.33,1827.34,1821.14,1965.82,2336.88,2101.14,2068.97,2140.17,2240.8,1924.41,2115.53,1679.65,1952.55,2144.85,2475.66,2185.8,1873.6,2133.25,2026.5,2146.26,1819.88,1789.29,2141.16,2202.16,1829.78,1735.9,1925.27,2110.13,1617.48,2156.95,2124.39,2027.62,1993.13,1916.27,2497.09,2153.17,1652.13,1520.96,2158.65,1650.91,1802.36,2029.55,1905.55,2380.44,1616.88,1541.44,2180.24,1852.18,1690.27,2471.83,1912.82,1908.34,1714.79,2338.91,1683.29,1959.13,2100.39,2707.46,2120.54,1981.57,2014.03,2095.76,2198.88,1804.85,1643.42,2235.69,2331.96,2212.09,2598.39,2119.33,2448.78,2200.07,2164.35,2088.53,1844.7,1883.89,1944.41,2382.24,2077.49,1878.22,1588.18,1892.91,1756.5,1897.84,1905.07,2066.71,2152.85,2268.36,1806.07,2131.06,1819.26,1667.2,1951.59,1942.66,2060.98,2249.57,2735.01,1649.09,1908.03,1681.7,1967.68,2233.8,1917.8,2118.39,1950.03,2395.96,2513.04,1731.9,2569.48,1699.08,2167.95,2280.76,2439.35,2288.42,2163.62,2072.66,2191.81,2208.23,2330.06,1670.02,2463.25,2400.81,1859.55,2108.65,1773.08,1474.95,2312.79,2265.25,2492.42,2069.79,2282.47,1913.05,2103.44,1736.67,2104.9,2226,1695.61,2071.96,2754.37,1599.19,1693.25,1736.18,1469.54,1839.87,1757.1,2076.58,1806.68,1904.59,1974.62,2850.51,1553.3,2099.92,1927.25,2063.23,2104,1856.79,1784.12,2326.46,2252.12,2108.56,1926.46,1885.5,2589.54,2432.61,2050.96,1428.11,1644.91,2221.98,2001.63,2323.82,2126.08,2180.64,2001.61,2241.68,1874.14,1622.69,2280.21,2287,2164.57,2612.07,1766.79,1838.74,2149.36,2404.4,2453.22,2142.19,1850.65,2057.85,2388.56,2920.5,1796.39,1701.27,2269,2170.13,1827.83,1776.58,1968.44,1871.53,2022.33,1837.74,2184.66,2326.18,2157.43,2171.68,2141.72,2357.77,2241.21,2687.57,2228.64],"Impressions":[4200,5891,7133,6028,4863,6231,6043,4067,4433,6670,4153,5400,3872,5849,5743,7622,4628,5048,7025,4574,2714,6616,5602,6376,5808,4459,4340,7301,2876,7142,7190,5213,4955,5353,3527,4698,5900,5538,5525,4689,8320,4854,6523,5590,5645,5808,5561,6235,5198,6249,7907,5625,4166,4719,5143,3705,5295,4957,5113,7495,5082,4012,5254,4040,6237,3676,5724,7836,5550,6818,5574,4377,5714,4149,4327,4401,5005,5580,5371,4691,4084,6737,5245,5838,5450,6071,5189,7155,4121,4142,5146,5071,4285,7165,6722,6478,3706,6479,4093,3766,5486,5152,4654,3261,4244,4439,5146,6004,6462,7475,4118,5670,5129,4596,3621,4517,5564,3902,3351,7636,3477,4662,3376,6991,4712,3906,5054,4042,7753,4112,5140,3942,3227,5741,5210,6053,5088,5062,7036,5579,6852,4347,5509,5052,4947,4919,6128,3410,5900,5998,4681,5130,5765,4116,3922,5797,5765,3807,3920,4706,7110,5832,4686,3997,5139,2558,5418,4868,4737,5998,5511,4631,3638,4367,4966,5271,6997,4475,3615,2475,4468,5909,5817,5981,5924,4371,6084,3107,4054,6086,8542,4444,4980,2938,5119,4868,5077,5104,5664,7403,6943,4488,4497,4755,4570,7057,3821,5407,4035,5571,5670,5446,3525,5369,4414,5485,6085,6250,6084,7080,5049,2388,7828,4997,8108,6361,4893,5315,3532,5297,4453,4528,3782,4354,6480,5877,3694,5641,6790,4849,5703,5501,4972,4172,5216,4888,6175,6154,5267,4684,5700,5556,7254,4791,5342,4687,4765,4739,5487,4243,6277,6215,8230,5382,7753,6042,6093,7184,5376,6049,3207,5449,5732,5360,7733,6591,3837,4263,5716,6345,3807,3837,5027,6125,5483,5023,3798,5429,4115,5610,2950,4640,8037,3676,7304,5907,4777,4337,4462,5575,5384,5408,5455,4160,5148,6491,2955,4969,5486,4924,6622,3382,4394,2785,6871,4640,6029,4210,5751,4563,3400,4669,5242,4123,6002,4797,5307,5229,4776,3786,5742,5091,4059,4061,3628,7928,4408,4148,4303,5257,7153,5000,4977,6990,8404,5897,4165,5729,3688,5006,6538,5326,4867,4571,4623,5466,3372,4963,7394,5971,5581,7975,3515,5214,4999],"Promo":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0]},"rct":{"Score":[68,52,66,47,96,0,0,72,48,54,78,43,84,42,0,0,55,82,0,91,89,64,0,84,62,88,94,83,67,66,88,87,71,0,50,0,80,80,0,87,80,76,84,41,63,71,0,100,53,59,84,0,100,48,0,64,96,87,0,50,70,52,80,38,76,63,80,52,73,67,88,97,68,86,78,56,0,48,0,84,0,0,74,73,93,31,69,73,72,0,58,0,68,80,0,76,72,93,72,56,76,61,0,0,0,0,0,60,56,0,0,70,45,58,0,78,50,86,56,58,0,47,0,92,52,84,56,0,0,0,53,76,0,0,46,78,78,0,86,84,40,81,0,100,90,0,73,86,0,91,52,0,0,88,55,86,67,57,37,100,48,0,0,74,52,0,86,96,55,88,63,42,59,78,65,82,80,80,0,58,90,0,80,87,0,80,0,96,63,85,48,48,55,64,56,0,72,0,57,71,74,0,80,0,0,0,84,92,0,52,0,78,57,90,0,0,0,0,82,80,62,54,96,80,38,88,40,0,0,67,57,53,0,52,69,76,66,0,0,78,23,40,0,84,0,52,0,50,48,0,38,0,0,80,94,60,0,95,53,0,60,59,77,47,92,92,67,44,70,0,91,73,0,88,91,86,70,59,52,79,0,0,82,89,68,0,80,44,83,89,0,96,78,78,47,76,84,58,80,0,56,0,47,66,0,64,78,88,81,40,0,36,66,84,0,76,85,48,76,94,69,0,0,50,54,0,67,88,0,73,0,87,0,79,69,79,0,88,0,0,0,84,0,60,56,84,93,44,52,80,0,78,64,92,91,57,0,96,80,80,0,45,0,77,0,80,80,93,60,72,79,72,96,59,0,76,76,0,0,39,88,62,66,0,0,52,78,93,54,0,0,0,58,100,0,0,77,94,96,0,0,0,87,56,73,58,0,0,0,78,81,90,0,84,87,82,58,96,78,56,70,52,74,0,56,64,52,72,0,67,80,84,0,0,60,58,88,60,83,0,82,64,86,64,90,0,90,74,0,60,0,0,0,80,83,62,88,72,44,0,84,64,93,78,67,90,83,38,63,46,90,78,60,68,52,88,0,96,86,86,0,0,66,76,69,0,0,0,37,64,64,0,0,63,92,0,44,47,88,38,93,58,72,0,60,100,71,47,78,88,76,0,68,64,0,0,74,0,0,98,84,50,76,83,54,88,56,0,80,0,0,73,0,78,0,84,0,69,79,76,80,81,0,0,62,67,70,68,46,92,75,81,74,78,90,74,76,52,96,53,60,0,96,48,97,64,88,0,0,0,0,53,76,68,69,77,51,84,0,88,76,42,96,87,75,73,42,62,45,0,52,83,0,88,82,76,77,71,50,65,56,0,59,83,49,88,78,68,87,55,38,56,89,0,0,68,0,0,0,76,0,68,48,99,88,60,0,55,0,43,0,0,79,96,92,54,76,100,71,76,0,70,0,0,96,56,53,79,81,73,86,72,70,0,0,47,79,77,85,100,55,61,80,78,0,56,97,0,0,100,72,73,0,88,82,54,84,34,65,57,84,0,80,63,0,69,0,0,0,86,56,64,0,0,48,0,0,21,0,81,96,77,92,84,73,0,62,88,33,65,0,84,88,61,71,0,67,60,60,0,52,64,62,88,0,84,80,0,88,63,97,46,0,0,0,0,72,76,0,86,57,34,60,52,70,62,73,43,65,88,43,84,70,83,34,93,51,84,58,77,74,87,72,73,91,71,0,0,76,58,56,55,70,92,64,87,38,61,0,91,66,57,64,82,50,73,84,51,84,0,44,0,60,33,58,0,61,56,0,50,88,63,57,70,81,67,84,53,57,40,91,80,62,76,70,67,80,48,90,0,88,60,78,92,0,98,0,0,76,90,0,85,0,83,82,82,52,37,90,0,0,76,68,0,73,68,78,54,60,89,0,74,44,61,77,84,60,70,66,0,78,0,0,76,0,80,82,68,68,61,0,80,86,51,88,78,0,72,85,78,53,76,0,0,0,92,88,74,0,92,100,87,88,75,92,72,50,79,65,69,54,60,78,66,82,0,0,76,52,68,40,97,28,0,47,85,0,76,89,80,87,36,60,64,70,67,68,59,0,82,0,67,78,0,52,0,0,73,0,30,76,0,0,0,76,0,47,0,68,85,64,92,96,0,60,93,86,53,0,67,84,64,71,0,0,96,0,86,44,50,77,0,0,84,55,48,78,80,83,91,54,0,56,90,70,0,72,20,45,0,82,48,91,53,0,69,84,72,0,87,0,88,80,87,0,77,68,48,88,66,0,100,80,63,62,0,87,78,91,80,73,95,41,80,89,48,0,96,0,60,87,53,0,0,0,0,96,70,68,79,77,90,72,0,62,95,0,66,71,76,67,100,88,66,64,0,48,82,42,60,96,43,77,74,43,64,68,53,73,0,80,0,84,94,36,0,79,76,44,0,64,0,54,87,72,72,93,65,0,87,38,52,0,0,0,0,90,0,0,84,0,0,0,65,60,67,78,68,73,0,67,96,0,36,88,76,54,95,0,79,40,68,98,76,73,100,70,0,0,0,0,69,86,74,90,78,54,67,71,83,77,56,88,56,80,0,0,44,67,0,93,0,0,0,0,60,92,68,37,71,53,70,59,64,80,82,61,0,63,82,67,33,76,91,80,80,72,0,50,74,100,52,60,54,73,76,79,0,76,36,80,0,63,76,76,0,96,70,80,64,68,0,89,45,52,80,89,73,63,33,0,0,0,68,69,53,90,0,100,38,64,42,72,83,82,56,96,52,57,0,0,100,0,84,97,0,60,44,87,0,68,68,38,53,0,58,0,85,84,72,79,72,84,68,0,0,76,84,76,0,77,0,82,0,70,87,78,63,66,84,76,42,70,34,72,92,0,0,22,0,50,80,45,52,43,74,0,77,56,84,48,51,66,72,0,91,0,93,0,0,65,0,48,0,87,84,43,70,0,0,0,66,0,78,62,90,66,0,0,72,78,32,77,54,52,69,72,71,92,76,95,60,90,84,62,61,0,0,68,0,0,76,83,67,84,80,90,0,56,65,61,0,81,72,0,0,68,86,0,92,66,0,60,78,62,64,91,82,72,40,96,0,73,81,28,64,88,0,51,69,0,88,96,0,0,88,56,69,68,83,92,97,49,60,60,0,13,70,0,62,0,46,0,66,67,0,60,76,0,0,84,0,73,90,52,91,94,88,72,66,53,96,54,53,73,96,0,0,43,38,72,64,55,80,78,88,94,50,54,62,68,80,0,86,0,50,98,68,0,80,63,38,61,62,80,0,70,96,86,79,76,89,0,66,0,80,76,71,76,64,0,85,80,79,84,60,67,0,66,0,91,90,74,66,0,96,100,68,90,60,76,96,0,87,0,65,88,74,63,66,57,0,67,76,72,37,32,91,0,61,76,56,88,0,0,72,0,85,58,70,75,0,88,69,96,0,76,0,91,92,62,46,0,0,30,71,50,0,60,59,52,0,70,73,82,0,0,42,60,62,0,90,69,53,80,92,92,92,0,64,0,65,87,62,60,92,48,82,73,80,44,0,0,40,67,74,0,92,89,87,76,62,93,48,56,64,73,84,71,36,0,74,84,0,88,0,84,58,80,79,56,86,80,100,88,64,92,48,72,88,0,59,71,43,57,89,79,78,73,0,64,84,0,73,64,83,80,82,88,47,78,0,96,80,48,65,0,0,83,76,76,0,84,0,0,38,0,70,0,0,70,77,82,93,0,64,54,80,56,78,71,56,73,77,0,70,90,40,52,86,42,30,0,0,62,0,48,91,0,34,80,47,0,60,0,92,79,0,70,83,62,71,62,96,68,0,96,67,0,56,60,69,65,88,62,73,57,0,0,0,48,60,69,0,60,0,70,36,77,0,64,76,74,53,82,0,52,0,0,72,65,80,99,88,68,64,60,0,54,88,57,50,47,54,0,72,72,50,72,84,0,64,57,64,0,89,76,0,72,0,0,56,64,38,73,47,0,0,60,59,0,0,0,0,0,0,68,61,69,0,77,70,82,56,80,60,90,0,34,96,80,0,0,0,56,84,91,74,84,76,88,54,33,98,88,68,68,72,69,84,48,84,67,60,52,78,46,0,76,82,62,52,83,78,80,0,0,83,49,76,76,64,64,92,83,68,0,63,60,70,60,45,47,69,72,61,100,72,69,85,0,0,60,88,70,88,87,80,88,0,0,59,0,0,0,60,64,84,71,61,88,73,81,76,100,38,0,67,74,82,0,68,0,79,47,56,100,68,0,65,47,0,100,47,0,70,76,0,98,93,0,79,78,68,72,0,70,87,0,48,63,71,67,27,0,75,93,87,94,60,93,92,79,82,44,0,0,80,0,75,46,62,36,20,0,0,86,0,80,0,0,52,47,88,0,48,47,73,68,96,83,86,64,50,38,98,0,48,96,84,92,46,0,0,0,0,0,96,69,0,68,0,76,82,69,80,56,40,89,66,67,97,0,84,70,68,37,48,76,52,48,84,87,70,52,51,82,72,47,58,60,60,72,0,66,0,88,80,0,58,92,78,71,67,67,87,66,0,54,51,83,50,64,88,77,88,96,72,92,64,53,48,0,52,85,80,68,73,71,77,90,0,89,49,93,68,80,53,68,0,62,0,58,62,68,84,43,88,62,100,84,74,0,74,96,83,88,0,69,0,61,73,77,60,54,96,43,87,90,74,80,92,0,0,87,88,69,60,68,0,80,68,72,68,95,47,77,80,44,55,0,52,64,84,73,90,66,64,0,52,66,43,0,76,0,88,64,62,67,71,97,60,73,83,58,77,72,0,63,0,50,76,84,78,45,61,68,61,72,88,0,65,68,57,0,0,60,58,67,0,0,87,0,74,88,84,97,0,0,66,69,58,0,62,0,40,36,49,0,46,62,0,57,85,92,0,94,61,0,64,68,64,76,71,64,69,91,0,48,88,0,96,96,84,88,69,88,0,68,64,66,0,0,0,62,72,0,81,28,76,73,0,87,71,0,56,100,73,79,86,92,77,95,62,60,0,70,0,88,39,100,0,72,68,0,26,40,91,78,64,56,0,0,68,60,88,77,88,68,83,73,64,0,50,48,95,0,84,68,0,80,0,76,73,77,77,100,0,87,54,73,88,86,89,88,36,57,90,36,0,83,0,0,75,0,79,72,89,86,0,47,76,87,60,40,93,0,79,93,79,0,77,84,55,0,84,52,0,74,68,57,100,83,0,76,60,60,90,0,0,0,0,0,100,0,72,0,71,69,76,92,0,70,0,64,88,86,60,63,83,93,0,0,91,0,0,55,88,0,40,53,0,83,77,78,43,0,100,80,82,0,70,80,0,76,82,87,87,0,52,88,84,80,68,95,0,67,70,92,0,0,100,47,63,86,0,69,0,57,80,100,0,0,37,44,0,0,81,95,76,85,48,98,48,41,43,0,43,94,37,0,58,78,80,78,48,0,75,57,44,46,0,83,50,44,84,94,56,67,0,0,72,78,0,0,46,0,70,0,75,0,70,44,0,0,81,98,0,0,60,87,60,66,0,90,84,80,0,80,88,60,84,50,50,82,62,32,40,66,57,67,43,67,0,79,74,0,76,72,51,60,38,64,0,84,63,80,100,56,86,72,0,0,80,80,64,41,0,93,89,67,77,0,51,74,0,0,92,58,0,48,96,96,0,0,33,0,0,85,84,0,83,0,33,76,68,0,0,42,77,69,0,64,0,24,46,80,52,96,90,76,98,0,87,43,56,80,74,0,0,65,0,92,0,44,92,52,0,58,0,82,84,0,0,87,94,84,43,62,0,0,77,0,84,72,68,0,61,49,23,0,92,69,0,77,0,0,64,56,77,80,70,40,88,87,96,82,94,0,0,56,67,60,64,76,64,77,47,0,0,56,48,82,47,69,64,0,100,79,68,85,0,65,60,60,76,78,82,85,0,87,0,0,44,62,60,0,0,0,33,50,88,86,0,97,92,0,69,82,77,59,87,0,0,96,0,89,80,100,92,71,79,0,63,88,0,0,73,0,74,70,54,93,84,0,71,68,76,0,74,53,79,87,88,96,42,88,96,0,87,72,0,87,0,53,0,84,68,40,85,82,92,78,0,70,100,52,0,0,0,56,56,78,52,76,0,51,65,77,96,76,0,74,91,67,60,89,91,57,84,87,0,100,50,88,72,43,76,0,54,0,0,60,67,36,0,77,80,0,67,0,0,72,57,72,81,0,94,64,84,70,69,52,0,0,0,82,71,82,90,0,0,68,0,40,72,55,80,50,90,79,60,88,45,96,69,93,60,72,84,0,33,52,0,63,44,0,84,72,0,0,54,60,76,0,0,90,78,64,52,67,58,0,87,72,53,74,0,86,52,80,90,90,64,76,60,52,80,88,77,52,0,80,0,69,0,0,55,86,66,98,0,90,55,87,87,77,43,87,64,63,0,80,52,92,66,37,55,0,83,50,96,0,73,0,0,70,85,0,96,60,0,91,37,0,58,80,0,0,0,72,87,74,48,60,0,70,68,63,66,70,88,72,0,0,45,32,60,58,48,84,0,84,76,0,96,44,82,0,0,0,69,0,54,0,64,0,68,71,53,60,33,85,80,86,55,52,77,50,52,94,65,41,0,0,72,0,84,77,92,62,0,74,56,0,92,0,50,54,0,76,73,55,56,72,100,75,97,54,0,56,84,0,92,80,0,0,60,0,38,0,81,0,92,56,88,72,0,42,87,53,80,0,0,76,58,34,58,0,53,72,0,53,83,0,72,39,54,0,50,84,57,68,60,82,87,76,76,72,92,60,100,88,0,72,57,64,0,77,55,90,86,0,54,27,53,80,72,73,33,56,68,67,0,71,0,90,0,0,88,0,100,57,79,96,0,50,0,56,67,70,72,82,72,0,100,64,92,0,60,0,76,72,97,70,55,88,93,0,0,0,0,76,0,68,77,62,77,69,62,81,73,76,80,73,84,49,68,57,51,0,0,0,0,93,83,83,64,71,0,69,64,68,50,0,92,58,78,0,70,88,83,0,64,50,0,56,82,43,40,36,80,75,84,92,47,100,80,96,0,0,78,82,86,72,78,76,60,92,91,49,0,72,56,59,0,0,80,77,0,36,82,68,72,0,63,0,54,58,88,81,82,97,64,0,88,72,58,88,72,0,60,94,40,80,68,53,61,77,69,73,0,70,44,93,77,94,62,94,72,86,0,58,76,96,60,73,80,89,0,80,0,0,88,54,47,48,72,80,87,0,0,0,64,53,46,45,74,30,51,0,0,46,67,0,82,69,56,66,74,68,87,56,74,42,76,0,78,66,80,64,98,43,73,94,0,92,90,87,0,97,80,72,94,78,100,0,74,78,50,76,0,71,0,100,92,0,90,74,0,64,72,94,0,56,56,68,98,0,79,58,0,0,68,74,0,74,0,40,100,0,77,68,86,60,76,0,66,52,0,96,0,75,65,0,80,0,70,0,72,29,47,80,68,0,0,0,60,53,48,72,46,73,76,56,54,0,100,38,93,0,76,78,0,60,62,56,68,0,93,78,68,52,73,0,83,41,71,76,84,66,92,50,50,92,72,41,0,70,60,75,74,71,89,52,84,0,76,76,0,56,58,34,92,0,52,71,0,0,57,74,0,0,87,86,0,0,0,82,64,94,56,0,62,44,92,84,66,0,87,0,96,0,78,53,0,83,68,100,70,62,58,0,78,73,91,84,0,84,76,76,43,0,56,21,55,84,0,60,60,0,0,76,47,90,92,64,50,68,68,45,96,0,92,0,0,80,88,72,99,88,49,79,70,0,83,80,85,59,0,92,64,90,89,0,0,91,69,0,77,63,87,84,68,82,68,88,79,68,52,93,83,88,80,56,0,68,80,55,0,83,37,50,0,0,80,84,94,58,66,0,43,0,0,0,88,0,94,70,23,0,92,56,0,0,63,62,51,80,80,84,92,0,60,68,0,96,80,0,68,66,74,0,84,0,68,0,0,92,0,71,74,60,64,56,89,84,52,43,64,82,80,64,44,83,0,0,0,13,61,82,0,85,86,74,67,84,90,77,68,90,56,88,72,85,91,95,76,95,85,87,0,76,84,100,79,0,84,87,72,93,74,81,96,47,100,71,50,0,0,87,76,87,0,60,72,73,64,80,68,78,0,68,59,82,55,82,92,84,60,0,50,84,94,88,78,60,80,40,80,59,60,86,61,89,92,82,72,93,56,66,64,64,59,0,38,51,52,50,46,92,74,49,73,57,88,50,46,84,86,81,82,57,84,85,92,42,68,90,62,0,36,64,0,91,44,64,59,72,70,76,97,88,0,0,76,0,0,92,81,0,0,92,73,40,81,96,49,0,67,0,64,77,76,96,57,0,97,65,58,72,66,0,96,92,99,82,56,80,69,88,76,0,0,0,59,0,66,78,84,60,74,84,79,0,0,52,84,46,0,70,0,80,98,0,71,93,56,76,80,0,0,74,55,65,84,84,50,87,73,72,0,100,84,33,80,46,0,0,0,54,66,74,47,0,58,33,0,60,67,63,71,66,0,55,0,67,96,33,43,0,57,0,84,72,0,83,65,76,0,74,0,0,89,0,34,91,85,96,85,72,92,0,64,79,76,88,48,0,0,76,70,84,0,90,69,0,80,61,64,75,0,0,46,80,0,72,0,0,76,33,0,80,85,83,0,66,48,84,76,62,59,62,68,74,57,87,64,86,77,80,84,84,45,80,36,73,82,70,0,66,0,90,63,80,91,0,72,0,76,66,68,43,67,0,0,92,80,60,0,78,0,72,44,55,0,0,76,70,90,0,80,75,48,0,84,95,64,44,76,0,0,51,76,0,27,0,79,80,44,0,80,84,80,69,0,0,85,67,68,0,82,97,62,66,98,64,60,69,52,90,85,0,77,67,73,91,86,0,0,75,52,0,75,81,78,88,70,87,80,83,62,0,85,82,67,53,82,100,90,67,68,68,0,81,48,60,88,81,82,94,99,80,93,58,85,76,60,32,76,68,62,70,96,68,0,80,71,0,0,83,0,0,0,44,73,33,93,67,43,0,90,0,82,53,93,71,70,60,0,71,63,40,77,94,0,0,71,0,38,33,68,88,96,84,0,72,74,80,72,47,87,0,64,71,0,72,91,62,79,77,48,52,90,83,0,89,46,0,91,92,55,84,0,0,60,52,0,83,46,79,63,0,0,77,92,90,0,92,76,48,56,60,0,0,92,76,56,56,83,0,95,84,52,0,68,0,65,68,87,47,82,58,44,60,86,74,0,100,60,0,69,74,0,83,0,56,60,58,67,96,0,72,52,67,40,32,67,92,56,100,0,0,68,68,0,92,60,0,68,0,0,80,0,0,0,31,88,68,50,80,0,90,84,64,0,63,0,0,0,0,0,89,36,80,76,93,0,54,68,60,67,54,0,80,75,90,60,53,0,62,79,87,78,80,88,85,88,69,46,91,60,0,0,70,78,0,92,0,52,0,0,88,80,0,59,89,62,50,50,80,75,66,56,89,65,0,98,0,0,90,92,78,0,68,89,71,0,80,63,59,72,0,0,0,67,40,88,89,0,84,79,84,0,87,0,80,86,83,0,69,0,0,0,84,56,55,56,68,0,51,52,60,69,70,72,88,80,52,87,87,0,96,0,68,70,80,54,94,0,89,0,0,96,0,70,70,80,88,66,67,53,20,0,0,0,0,64,0,72,76,77,57,0,83,84,40,56,87,0,90,28,68,61,94,64,72,27,36,87,78,0,80,0,76,60,58,65,98,0,69,68,0,72,0,34,82,56,86,68,92,0,88,70,74,76,95,60,72,0,61,64,79,73,0,0,0,58,71,80,0,87,94,96,62,76,63,98,0,76,96,84,56,89,79,64,27,68,66,74,0,60,60,84,0,70,36,0,100,64,96,0,47,84,0,0,54,44,91,38,72,58,69,48,65,0,0,90,0,78,97,72,93,20,65,97,65,97,79,57,46,97,60,73,66,0,87,50,60,0,97,0,44,60,43,68,56,0,42,80,72,92,60,0,91,82,0,48,0,65,0,68,91,75,68,71,61,94,34,74,88,0,95,60,84,64,84,68,87,92,88,0,45,85,43,53,0,93,84,80,64,74,76,76,92,0,80,0,68,68,53,70,0,68,0,0,56,89,77,79,0,0,84,80,82,79,36,0,48,32,89,84,76,0,71,78,0,43,97,77,71,80,0,49,89,0,58,91,82,54,90,87,92,88,78,0,76,63,60,0,0,76,85,72,0,0,0,48,44,92,56,71,38,60,96,36,96,0,67,80,0,77,0,77,0,36,58,0,82,87,0,90,76,0,0,0,52,0,52,90,77,43,81,60,43,68,93,0,82,78,30,68,0,42,0,91,80,83,52,80,0,78,91,69,60,68,66,53,0,31,0,73,72,0,41,64,80,54,68,80,0,0,88,70,67,75,27,76,0,0,0,58,84,100,84,72,0,87,91,56,84,36,82,70,0,67,88,81,78,62,33,83,88,0,76,0,42,80,0,0,44,58,82,84,93,62,0,69,60,68,64,62,93,0,58,76,67,84,0,76,0,76,59,40,76,80,0,36,60,64,73,0,84,0,60,100,34,0,0,92,72,87,92,30,74,0,56,59,44,92,70,0,78,82,0,0,84,0,84,72,0,74,97,0,46,52,88,60,48,80,0,54,54,44,96,67,80,87,56,84,97,62,90,92,59,0,78,0,71,0,71,0,69,83,0,55,68,47,67,0,72,83,100,76,96,60,74,88,52,60,0,88,84,100,64,60,53,62,0,74,0,46,0,76,0,92,73,97,56,80,70,40,0,88,73,71,80,0,62,88,68,72,79,0,87,0,90,72,0,87,67,64,0,73,85,80,80,84,91,60,78,96,96,83,85,0,74,96,0,0,0,62,96,73,82,0,87,0,0,50,85],"Treated":[1,1,1,0,1,0,1,0,0,0,1,0,1,0,0,0,1,1,0,1,0,1,0,1,0,0,0,0,0,1,0,0,0,1,0,1,0,1,1,0,0,0,1,0,0,0,1,1,1,1,0,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,1,0,0,1,1,0,0,1,1,1,0,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,1,1,1,1,1,0,1,0,1,1,1,0,1,1,1,1,0,1,0,0,1,1,1,0,0,1,1,1,1,1,0,1,0,1,0,0,1,0,1,1,1,0,0,1,0,1,1,1,0,1,0,0,0,1,0,1,1,1,0,1,0,1,1,0,0,1,0,0,0,0,0,1,0,1,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,1,0,0,0,1,0,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,1,1,1,1,1,0,0,1,0,1,1,0,1,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,1,0,1,0,0,0,1,1,0,1,0,0,0,0,1,0,0,1,0,1,0,0,1,1,1,0,0,1,0,0,0,1,0,1,1,1,1,1,1,0,1,0,1,1,0,1,1,1,1,0,1,0,1,0,0,0,0,0,0,1,1,1,1,0,1,1,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,1,1,0,1,1,0,0,0,1,0,0,1,1,1,0,1,1,0,1,0,1,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,1,0,1,1,0,0,1,0,1,1,0,0,1,0,0,0,1,0,1,1,1,1,0,0,0,1,0,1,1,1,1,1,0,1,1,0,0,0,0,1,1,0,0,1,0,0,1,0,1,1,1,0,1,0,1,1,0,0,1,0,1,0,1,0,1,1,0,1,0,0,0,0,0,1,0,0,0,0,0,1,1,1,0,0,0,1,0,1,1,0,1,0,0,1,1,0,1,1,1,0,0,0,1,1,1,0,0,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,1,1,0,1,0,0,0,0,1,0,0,1,1,1,1,0,1,1,0,1,1,1,1,0,1,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,1,1,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,1,1,1,0,1,1,0,0,1,1,0,0,1,0,1,1,0,0,1,0,0,0,1,0,0,0,1,1,0,1,0,1,1,1,0,1,0,1,0,0,1,1,1,1,0,1,1,1,0,1,1,1,1,0,0,1,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,1,0,1,1,1,0,1,0,1,1,1,0,0,0,0,1,0,0,1,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,1,0,1,1,1,0,0,0,1,0,0,0,1,0,1,0,1,1,1,1,1,1,1,0,0,0,1,0,1,0,1,0,0,0,1,0,0,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,0,0,0,1,1,0,1,0,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,1,1,0,1,0,1,0,1,1,1,1,1,0,0,1,1,1,1,0,1,1,0,0,0,0,1,1,1,1,0,1,1,0,0,1,0,1,0,1,1,1,0,1,0,0,1,0,0,0,0,0,0,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,1,1,0,1,1,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,1,0,1,1,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,1,0,0,1,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,1,1,0,1,0,1,1,0,0,1,0,0,0,0,0,1,0,0,1,0,1,1,1,0,0,0,1,0,1,0,1,1,1,0,0,0,0,1,0,0,0,1,1,0,0,0,0,1,1,1,0,0,1,0,1,0,0,1,0,0,0,1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,0,0,1,0,1,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,1,1,0,0,1,0,0,0,1,1,1,1,0,1,0,0,0,1,1,0,1,0,0,1,1,1,0,1,1,1,1,0,1,1,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,1,0,1,0,0,1,0,0,0,1,0,1,0,0,1,1,0,1,1,0,0,1,1,0,0,1,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,1,0,1,0,1,0,0,1,1,0,0,0,1,1,1,0,0,0,0,0,1,1,1,0,1,0,0,0,1,1,0,1,0,1,1,0,0,1,1,1,1,1,0,0,0,0,1,0,0,1,1,0,0,0,0,1,0,1,0,1,0,0,0,0,1,0,1,0,0,1,0,0,1,1,1,1,1,0,0,1,0,1,1,0,0,1,0,0,0,0,1,1,0,0,1,1,0,0,0,1,1,0,0,0,0,1,1,0,0,1,1,1,1,0,1,1,0,0,0,0,1,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0,0,1,1,1,1,1,1,0,1,0,1,1,1,0,1,0,1,1,0,1,1,1,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,1,0,1,0,0,0,1,0,1,0,0,1,1,1,0,1,0,0,0,0,0,1,0,1,1,0,1,1,1,1,0,0,0,1,0,1,0,1,1,0,1,0,1,0,1,0,0,0,1,1,0,0,1,0,1,1,0,0,1,0,0,0,1,1,1,1,1,0,0,1,0,0,1,0,0,1,0,1,1,0,1,0,0,0,0,1,0,1,1,0,0,0,0,0,1,1,1,1,1,0,0,0,1,1,0,1,0,0,0,1,1,0,1,0,1,0,1,1,1,0,0,0,1,0,0,1,1,1,0,1,0,1,0,1,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,1,1,1,0,0,0,1,1,0,1,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,1,0,1,0,1,0,0,1,0,1,0,1,0,0,0,0,1,1,0,0,1,0,1,1,0,1,0,0,0,0,1,1,0,1,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,1,1,0,1,1,1,1,0,1,0,1,0,1,0,0,0,1,0,0,1,0,1,0,1,0,1,0,0,0,1,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,1,1,1,1,0,0,1,0,1,0,0,0,1,1,0,0,1,1,0,1,0,0,0,1,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1,0,0,1,0,1,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,0,1,1,1,1,1,1,0,0,0,1,1,0,1,1,0,1,0,0,1,1,1,0,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,1,1,1,1,1,0,0,1,0,0,1,0,0,1,1,0,0,0,0,1,0,0,0,1,0,1,0,0,0,1,1,0,0,0,0,0,0,1,1,1,0,1,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0,1,1,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,1,0,1,1,1,0,1,0,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,1,1,0,1,1,0,1,0,1,0,0,0,1,1,0,0,0,0,0,1,0,1,0,0,1,0,0,0,1,1,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,1,1,0,1,0,0,0,0,1,0,1,0,1,0,0,1,0,0,0,1,0,1,0,1,0,1,0,0,0,0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,1,0,1,1,0,0,0,1,0,0,0,1,0,0,0,1,1,1,0,0,1,0,1,0,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,1,0,1,0,0,0,0,1,0,1,0,1,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,1,0,1,1,0,0,0,0,1,1,1,0,0,1,1,0,1,1,1,1,1,0,1,1,1,1,0,0,1,1,0,0,1,0,1,0,1,0,1,0,0,0,0,0,0,0,1,1,1,0,1,1,1,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,1,0,0,0,1,1,0,1,1,0,1,1,0,0,0,0,0,1,1,0,1,0,0,0,0,1,1,1,0,1,0,0,1,1,1,1,0,0,0,1,1,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,1,1,1,0,0,1,0,1,1,0,0,1,1,1,1,0,1,0,1,0,0,0,0,1,1,1,1,0,1,0,0,0,0,0,1,1,0,0,1,0,0,1,1,0,1,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0,0,1,0,1,1,0,0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,1,1,0,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,1,0,0,1,0,1,0,0,0,1,1,0,0,0,1,1,0,1,1,0,0,0,1,0,0,1,0,1,0,1,1,1,0,0,0,1,1,0,0,0,1,0,0,0,1,0,1,1,1,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,0,1,0,1,1,1,0,0,1,0,1,1,1,0,0,1,0,1,1,1,0,1,0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,1,1,1,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,0,0,1,0,0,1,0,1,0,0,1,0,1,1,1,1,1,1,1,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,1,0,1,0,0,1,0,0,1,0,1,0,1,1,1,0,1,1,1,1,0,1,1,1,1,1,0,0,1,1,0,1,1,1,0,1,0,0,0,1,1,1,0,1,0,0,0,1,1,0,1,0,1,1,0,0,0,1,0,0,0,1,0,0,0,1,0,1,0,0,1,1,1,1,1,0,0,0,0,1,0,0,1,1,0,0,1,0,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0,1,0,1,0,0,1,0,1,0,1,1,0,0,0,1,0,1,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,1,0,1,0,0,0,0,1,1,0,0,0,0,1,1,1,0,1,1,0,1,0,0,0,0,0,0,1,0,1,1,1,1,0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,1,1,0,0,0,1,0,1,1,0,1,0,1,1,0,1,0,1,0,1,1,0,0,1,1,0,1,1,0,1,0,1,1,0,1,0,0,1,0,0,1,0,0,1,0,1,1,1,0,0,0,1,1,1,1,0,1,0,1,0,1,0,1,0,1,1,1,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,1,1,1,1,0,1,1,0,0,0,1,0,1,1,0,1,0,1,0,0,0,1,0,0,0,1,0,1,1,0,0,1,0,1,0,0,0,1,1,1,0,1,0,1,0,1,0,0,0,1,1,0,1,0,1,1,0,1,1,1,1,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,1,1,1,0,1,0,1,1,1,0,0,0,0,1,1,0,1,0,1,0,1,1,1,1,0,1,1,0,0,1,1,1,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,1,1,0,1,0,1,0,1,0,0,1,1,0,0,0,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,1,1,0,0,0,1,0,1,0,1,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,0,1,0,0,1,0,0,1,1,0,0,0,1,1,0,0,0,1,0,1,1,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,1,1,1,0,0,0,0,1,1,0,1,0,0,1,1,0,0,1,1,1,1,0,0,1,1,0,1,1,1,0,1,0,0,0,1,0,1,0,0,0,1,1,0,1,0,1,1,1,0,0,1,1,1,1,0,0,0,0,1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,1,1,1,0,1,1,0,0,1,1,1,0,0,1,1,0,1,1,0,1,1,1,1,1,0,1,0,0,1,1,0,1,0,0,0,1,1,0,1,0,0,0,1,1,1,0,1,0,1,0,1,0,0,0,0,0,1,1,0,1,1,1,1,1,0,0,0,0,1,1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0,1,1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0,1,0,0,1,1,0,0,1,0,0,0,1,0,0,0,1,1,1,1,0,0,0,1,1,1,1,0,1,1,1,0,0,0,0,1,1,0,0,0,0,1,1,1,1,1,0,1,0,0,1,1,0,1,0,0,0,1,0,0,1,1,0,0,1,1,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1,1,1,0,0,1,1,0,0,0,0,1,0,1,1,1,0,1,0,0,1,1,1,1,1,0,0,1,1,1,0,0,0,0,0,1,1,0,1,1,1,0,0,0,0,1,0,0,1,1,1,0,1,1,0,1,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,1,1,1,0,1,0,1,0,0,1,1,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,1,0,1,1,1,1,0,0,1,1,0,0,0,1,1,0,1,0,0,1,0,1,0,1,0,0,0,1,0,1,1,0,0,0,1,0,1,1,0,1,0,0,1,1,1,0,0,1,1,1,0,1,1,1,1,1,1,1,0,0,1,1,0,1,0,0,1,1,1,0,0,0,0,0,1,1,0,1,1,0,0,0,1,1,0,1,0,0,0,1,1,1,1,1,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,1,0,0,0,0,1,0,0,1,0,1,0,0,0,1,0,0,0,1,1,0,1,0,1,0,0,0,0,0,0,1,1,0,1,1,1,0,1,1,1,0,0,1,0,1,0,0,1,0,0,0,1,0,1,0,1,1,0,0,0,1,1,0,0,0,1,0,1,1,0,1,1,0,1,0,1,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,1,1,1,1,0,0,0,1,0,1,1,0,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,1,0,1,0,1,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1,1,1,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,1,0,1,0,0,0,0,0,1,0,0,1,0,0,1,0,1,0,1,0,0,1,0,1,1,1,0,0,1,0,1,0,1,1,1,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0,1,0,0,0,1,0,1,0,1,0,0,0,0,1,1,0,0,1,1,1,0,0,1,0,1,0,0,1,1,0,1,1,1,1,0,1,0,1,1,1,0,0,1,1,1,1,0,1,1,0,0,1,0,1,0,1,0,1,0,0,0,1,1,0,0,0,0,1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,1,1,1,0,1,1,0,1,0,0,0,0,0,0,1,1,0,1,0,1,0,0,0,0,0,0,0,1,0,0,1,1,1,1,0,0,0,0,1,1,1,0,0,1,1,0,0,1,0,0,0,1,1,1,0,0,1,0,0,0,0,1,0,0,1,0,0,1,0,0,1,1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,1,1,0,0,1,1,0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,1,0,1,1,0,0,1,0,0,0,1,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,1,0,0,0,0,1,1,1,0,1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,0,0,0,0,1,1,0,0,0,1,1,0,1,1,0,1,0,1,0,1,1,0,0,0,0,0,0,1,1,0,1,1,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,1,1,1,0,0,1,1,0,0,0,1,1,0,0,1,0,0,1,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,1,1,0,0,1,0,1,0,0,0,0,1,1,1,1,1,0,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,1,1,1,0,0,0,1,0,0,1,1,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,0,1,1,0,1,1,1,0,0,1,1,1,1,1,1,1,0,0,1,1,0,0,0,0,1,1,1,0,0,0,0,0,0,0,1,1,0,1,0,0,0,1,1,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,1,1,0,1,1,0,0,0,1,0,0,0,1,0,1,0,0,1,1,1,1,0,1,0,1,1,0,0,1,0,1,0,0,1,1,0,0,1,0,0,1,0,0,0,0,0,1,1,0,1,0,0,1,0,1,0,1,1,0,0,0,1,0,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,1,1,1,1,1,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,1,1,0,0,1,0,0,1,1,1,0,1,1,0,0,1,1,1,1,1,0,0,1,0,1,0,1,1,0,0,0,1,0,0,0,1,0,0,1,1,1,0,1,0,0,0,1,0,0,1,1,1,0,1,0,1,1,0,0,0,1,1,0,0,0,1,0,0,0,1,1,0,1,0,1,1,0,1,0,0,0,1,1,0,0,1,1,1,1,1,0,0,1,0,1,1,1,1,1,1,0,0,1,0,0,0,1,0,0,1,1,0,0,1,1,1,0,1,1,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,1,1,1,0,1,0,1,1,0,1,0,0,0,1,0,1,0,0,0,0,0,1,1,1,0,0,0,1,1,0,1,1,1,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,1,0,1,1,1,0,1,0,1,0,1,0,0,0,0,1,1,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,1,1,1,1,1,1,0,1,0,0,0,1,1,0,1,0,1,1,1,0,1,1,1,0,0,1,1,0,1,1,1,1,0,1,1,0,0,0,0,0,1,1,1,1,0,1,0,1,0,0,1,0,1,0,1,1,0,1,0,1,1,0,0,0,1,1,0,1,0,0,0,0,0,1],"Age":[25,18,22,20,18,19,19,18,20,20,18,18,20,19,20,18,21,46,21,22,26,19,18,20,20,19,20,20,28,20,31,19,19,19,20,17,23,28,18,22,19,53,20,19,22,19,19,21,19,29,19,61,21,19,25,20,30,20,35,19,20,21,21,19,20,21,19,18,38,20,20,20,21,21,19,18,22,20,19,19,21,20,22,28,19,24,21,28,18,20,26,31,17,21,18,20,49,33,18,20,21,34,18,18,21,22,54,21,19,22,19,40,47,19,18,33,47,25,20,23,18,22,32,19,21,20,20,19,21,41,20,18,19,25,19,23,26,21,19,19,25,21,19,21,19,30,21,21,19,41,21,23,20,42,20,49,19,18,19,37,19,22,25,43,19,40,37,25,19,38,19,24,19,41,19,18,17,19,19,28,19,17,19,19,54,19,18,19,19,28,19,18,19,22,24,22,26,19,41,30,19,19,21,26,19,25,20,60,25,22,20,64,37,19,19,22,25,39,33,19,17,34,19,30,21,39,32,19,20,21,20,19,22,34,33,40,30,29,22,18,50,19,19,20,23,26,19,22,20,18,22,26,36,40,35,21,20,30,23,19,19,18,35,34,42,22,21,25,29,20,21,20,23,42,38,19,26,27,19,34,19,19,24,22,19,25,18,19,19,19,19,20,24,22,18,19,19,19,42,19,36,19,19,23,19,19,43,20,19,18,21,44,27,24,18,19,20,20,19,19,20,29,44,22,18,22,28,18,20,19,26,24,18,42,21,29,19,21,21,20,54,19,23,22,20,19,18,19,22,23,34,29,19,25,21,21,36,21,19,19,19,18,19,19,19,23,30,19,19,20,23,25,23,18,21,35,18,19,18,39,32,29,19,19,42,23,19,20,20,19,19,19,20,29,24,20,51,21,17,46,42,19,22,20,22,28,56,21,18,19,20,19,23,19,34,29,19,18,20,30,36,19,18,20,30,42,19,28,23,19,20,35,19,20,18,30,19,19,22,18,29,18,50,19,22,20,52,20,18,24,19,59,33,25,23,20,25,20,20,20,21,19,41,17,19,24,24,18,20,20,25,28,23,19,20,32,47,20,19,19,20,18,28,24,30,18,20,19,24,42,40,19,19,19,18,19,19,28,49,19,24,19,26,19,25,20,19,20,19,19,18,17,19,19,19,18,31,28,18,21,21,19,19,41,21,19,27,31,23,32,24,21,20,21,19,49,22,21,33,20,19,20,23,24,19,21,20,20,19,18,22,35,18,21,20,19,20,19,19,20,20,19,23,19,30,20,19,23,18,35,18,19,20,23,19,21,22,36,19,21,19,20,19,22,42,25,22,22,19,18,18,25,28,20,19,18,19,56,18,21,19,61,34,22,20,32,46,19,43,30,19,19,39,21,19,20,18,19,19,19,19,23,18,22,20,18,25,22,19,19,22,26,39,43,18,21,25,19,30,30,25,28,48,22,20,20,19,20,21,42,18,21,21,24,33,20,28,45,20,19,21,19,19,19,19,19,23,19,20,43,19,24,20,19,27,19,21,31,20,20,37,20,19,47,19,19,38,19,45,27,19,19,37,33,21,19,18,19,21,24,35,22,21,33,27,19,33,20,40,34,19,23,20,39,18,21,26,22,20,19,21,19,21,31,20,22,20,20,27,18,28,36,18,35,19,18,20,19,45,28,20,19,26,17,19,20,30,21,21,20,18,19,36,46,20,20,19,18,19,22,19,33,20,25,23,19,50,18,17,20,19,20,19,41,23,27,35,20,21,28,23,55,19,20,18,20,22,19,18,41,19,34,30,19,17,17,18,20,29,20,22,29,26,21,32,29,28,20,19,18,21,17,19,20,22,22,20,20,41,26,26,19,20,20,18,47,29,18,22,29,24,25,23,18,35,20,19,19,47,20,34,33,46,20,37,19,20,19,21,20,25,21,18,33,19,19,19,44,20,23,19,18,19,43,18,19,18,19,19,19,28,24,23,20,24,20,27,22,64,39,19,21,27,35,19,20,19,25,19,19,19,20,47,20,18,21,20,25,34,29,18,21,19,47,19,18,19,21,21,18,21,17,22,19,27,21,20,45,31,19,24,19,54,20,22,43,19,24,39,18,66,21,23,18,18,17,45,19,18,19,18,18,20,25,18,39,22,19,20,24,19,18,25,19,20,22,28,25,23,20,21,26,30,18,19,24,19,23,19,21,18,19,22,22,42,36,17,34,44,20,35,20,19,19,20,20,21,19,23,19,19,37,19,21,20,20,25,22,70,21,19,40,21,36,18,18,18,18,22,19,23,28,22,18,28,23,19,23,21,19,21,44,19,25,19,19,35,21,19,41,37,21,20,18,22,18,18,21,19,19,19,19,20,32,19,21,28,36,19,21,22,51,20,41,21,18,20,20,27,18,19,19,18,41,27,17,22,19,39,25,30,20,19,20,23,20,20,19,19,18,21,19,45,18,18,20,24,25,19,19,19,25,18,42,19,19,19,24,19,24,25,43,19,18,18,19,21,24,25,20,20,29,20,18,27,25,25,20,20,19,18,21,18,20,22,19,22,19,19,19,20,19,22,22,26,18,19,35,19,19,27,19,19,18,44,19,19,19,20,35,24,18,32,18,28,38,33,26,42,38,63,21,22,20,20,20,45,19,31,19,19,34,19,47,20,19,18,47,20,18,29,64,20,20,34,19,18,18,19,20,19,43,48,19,18,24,21,27,19,36,60,18,20,19,29,19,22,31,20,24,18,18,19,20,21,20,46,45,20,21,20,24,51,56,19,19,25,20,19,21,19,20,26,19,46,19,18,19,41,49,29,19,19,20,19,20,19,18,21,20,19,26,20,25,50,19,19,20,19,20,21,19,22,20,23,20,42,19,48,18,21,22,22,20,34,19,21,18,19,19,21,19,19,19,19,39,18,20,32,22,21,19,19,32,17,31,21,52,18,18,21,19,18,32,60,24,19,43,20,18,17,23,21,34,22,53,19,19,25,19,22,19,31,20,24,57,43,19,19,42,25,47,29,19,18,18,24,47,39,18,21,41,20,23,20,28,19,18,23,37,22,26,19,18,21,39,20,25,20,17,19,19,19,25,27,19,34,35,19,20,24,55,19,26,19,23,19,18,23,32,19,18,20,23,18,19,19,19,20,34,19,25,20,25,19,21,20,21,31,29,19,24,20,21,26,18,22,20,23,22,20,21,41,17,25,19,24,23,26,24,20,42,23,45,51,21,18,19,20,21,19,19,21,32,18,18,24,22,19,21,23,20,19,17,21,19,19,27,19,19,24,34,19,22,20,32,20,23,18,22,51,40,29,50,19,19,19,19,19,20,19,21,18,36,43,20,23,28,19,34,42,19,19,37,18,18,18,19,30,23,20,23,19,42,25,33,33,33,19,27,19,28,23,41,19,20,18,21,21,20,51,19,35,17,27,17,28,24,25,20,20,18,20,19,21,24,17,37,20,19,21,20,21,51,23,19,20,19,43,31,20,20,35,49,19,18,19,19,39,22,20,20,18,20,19,31,31,20,33,20,22,24,37,20,18,20,24,19,28,29,19,19,18,19,60,23,21,18,38,20,18,18,20,20,25,20,44,20,19,34,23,20,19,36,19,20,21,36,18,36,35,24,21,20,31,20,19,20,19,20,21,21,21,19,19,39,21,22,23,20,19,38,19,19,21,21,20,33,26,19,25,20,26,24,18,32,20,19,43,19,19,20,27,18,23,23,19,38,18,20,53,21,23,27,27,21,39,19,20,24,18,21,20,27,18,18,21,22,19,35,19,18,21,18,21,30,21,28,20,27,19,40,23,19,20,19,19,21,47,19,40,19,22,19,57,24,38,24,59,34,45,19,19,21,27,28,29,39,36,20,23,18,20,23,19,21,20,20,18,18,24,19,43,24,31,18,21,21,18,19,19,22,29,19,37,18,26,20,23,33,37,20,20,19,21,23,21,28,19,51,36,19,21,19,26,18,21,19,18,21,19,28,20,21,22,18,18,19,20,49,20,23,41,20,21,28,22,18,19,19,23,20,31,21,20,19,31,20,20,17,18,33,20,18,21,19,21,27,23,22,18,20,20,18,51,18,21,59,26,19,21,23,33,21,21,22,20,19,18,18,33,50,20,19,40,19,19,25,19,19,18,18,30,19,26,26,19,33,17,19,30,24,21,19,19,34,35,19,19,36,20,22,19,18,21,20,20,20,19,37,21,21,36,21,19,20,19,19,24,18,20,19,19,21,19,19,45,44,45,20,19,23,19,32,30,51,26,19,18,36,20,23,19,23,20,18,33,22,33,27,47,30,25,18,19,39,29,38,22,24,23,29,19,18,18,18,23,31,34,20,36,19,30,20,20,21,58,33,20,20,18,29,20,19,32,56,31,25,22,28,35,19,22,21,60,19,39,47,20,21,21,27,19,17,18,28,30,20,38,51,41,20,18,44,19,45,19,20,20,20,19,19,34,22,19,17,20,21,20,50,23,19,26,18,20,18,24,19,24,19,18,24,19,27,39,19,34,18,35,19,19,41,20,19,22,25,20,27,19,19,25,19,21,22,18,20,30,27,20,23,19,31,19,48,21,41,19,47,24,18,19,37,19,19,21,28,18,43,42,19,19,19,24,23,19,19,20,23,39,19,20,56,20,21,19,22,20,20,25,23,27,20,36,28,23,28,21,23,33,48,32,19,20,18,19,18,35,39,30,22,19,18,43,19,25,25,19,19,19,32,18,19,21,23,19,18,18,27,35,24,19,37,20,19,17,32,35,22,32,19,23,18,23,42,18,20,19,18,19,19,39,19,21,21,21,27,20,20,19,54,26,18,34,22,19,22,18,19,19,20,34,20,21,25,16,23,19,18,19,20,32,34,40,41,40,19,25,19,20,19,21,19,18,24,19,63,19,21,27,20,20,20,20,20,19,22,19,19,24,18,42,17,53,29,24,19,26,21,21,19,21,20,28,29,23,18,26,26,20,18,21,25,19,20,21,20,18,36,18,49,31,20,26,21,19,20,43,20,30,49,19,24,19,23,42,20,19,33,17,18,19,47,19,18,18,26,19,28,47,34,21,18,20,21,19,21,40,22,22,20,39,35,20,20,47,49,18,18,41,43,34,18,26,24,22,20,53,18,19,20,19,19,28,43,18,28,24,48,41,55,21,19,38,28,19,42,22,28,20,25,46,42,36,20,19,33,25,47,31,19,19,17,18,23,25,18,41,18,17,19,19,20,19,23,26,42,18,19,20,34,20,18,20,19,25,25,33,28,28,21,25,18,21,20,19,25,19,20,32,22,39,19,22,20,20,19,24,19,21,23,18,44,20,21,19,20,22,20,21,21,53,21,20,18,18,34,45,18,21,37,29,19,19,20,38,21,27,19,19,24,20,21,21,20,38,32,20,19,20,20,27,43,18,19,19,21,40,19,32,24,25,18,17,20,20,20,28,18,47,20,21,19,20,19,19,18,19,27,19,19,50,36,19,18,21,19,27,19,19,18,19,19,22,19,19,21,19,41,19,19,19,20,41,19,18,39,22,39,20,22,35,19,21,46,20,21,17,18,24,19,19,19,42,19,20,44,31,20,21,37,20,20,20,20,21,21,19,23,19,21,19,20,17,32,29,25,59,26,20,18,34,19,19,22,17,23,20,19,20,29,20,41,35,21,21,18,18,18,22,29,24,37,19,18,21,21,21,19,25,40,19,19,19,21,19,28,29,17,18,23,22,30,26,20,19,20,23,19,35,18,23,20,25,46,22,19,19,22,25,21,18,19,28,45,26,25,24,36,20,21,30,66,70,21,39,20,18,19,21,45,58,21,26,31,18,20,18,23,18,21,23,20,24,20,30,52,18,19,22,19,18,19,19,32,20,18,20,21,19,45,18,20,16,19,19,22,20,21,21,20,24,17,18,19,41,19,37,19,68,18,37,20,21,53,21,35,19,18,22,19,25,28,32,21,19,17,44,21,19,30,19,24,47,20,24,19,21,28,21,24,24,18,21,21,18,20,20,18,44,22,20,17,21,35,25,20,22,37,28,32,21,22,28,19,19,24,22,18,44,21,41,27,21,21,22,21,35,31,36,43,19,18,25,18,18,37,19,19,20,31,28,17,42,18,35,24,22,21,25,19,20,19,19,19,21,19,22,20,25,21,19,21,19,19,19,37,18,23,19,21,22,19,19,18,21,26,17,22,20,19,41,19,23,51,20,32,19,19,50,23,33,24,20,18,19,42,26,18,36,20,43,19,20,31,23,26,19,20,27,28,40,19,28,20,20,19,20,19,58,44,23,19,19,19,20,25,25,19,25,37,37,22,20,18,20,20,23,19,31,19,20,57,18,29,19,41,29,19,20,19,24,20,19,20,20,20,18,28,24,18,49,29,19,19,27,20,18,21,27,23,21,20,17,34,24,18,19,25,49,24,19,19,19,19,58,19,20,18,18,18,21,21,18,18,17,36,20,20,30,47,19,17,27,39,22,19,19,23,44,31,20,34,30,28,27,20,20,18,22,21,19,43,25,19,33,22,21,32,34,20,20,20,36,30,20,20,22,22,17,36,19,18,20,19,20,20,20,21,18,22,19,36,18,22,27,18,19,19,31,19,19,22,20,18,21,53,19,19,17,31,44,19,20,18,19,20,22,20,22,19,35,46,23,19,21,26,21,18,20,30,31,28,21,19,20,19,18,22,20,21,18,19,22,24,19,52,19,22,36,31,18,23,22,27,31,34,17,52,21,24,19,21,18,18,28,19,19,20,18,20,19,20,19,47,40,45,31,19,18,20,19,20,19,20,48,19,21,30,19,28,19,25,20,19,19,19,18,18,20,22,38,20,26,43,52,32,22,19,19,19,19,35,21,19,20,18,34,32,19,20,18,38,19,23,17,19,51,25,19,28,24,20,31,28,19,21,19,20,25,20,18,19,21,33,23,25,19,19,20,24,19,22,19,24,46,21,26,19,24,19,20,44,20,51,22,21,20,18,20,27,19,23,19,19,20,19,25,29,21,20,19,19,53,29,17,21,22,18,19,20,19,29,21,19,18,18,19,29,20,27,20,21,54,20,18,19,18,20,18,18,23,19,20,41,20,19,35,24,19,34,24,18,20,20,20,20,18,25,20,36,21,25,19,28,19,20,26,24,20,20,19,18,27,18,19,20,19,19,21,19,21,38,39,19,18,29,20,21,19,26,26,18,20,20,43,20,33,20,18,19,20,19,20,37,43,20,19,19,20,20,24,30,20,22,29,24,19,18,21,19,24,25,24,20,41,19,48,19,19,21,35,19,19,19,20,20,19,18,25,41,29,38,19,19,19,20,21,17,34,19,21,24,24,20,18,18,20,19,19,18,22,18,20,34,18,25,21,20,20,51,19,19,23,23,19,26,33,25,22,22,31,20,19,20,23,51,23,24,19,21,18,30,25,20,19,19,20,19,22,22,22,23,20,25,39,19,18,26,18,18,20,20,19,32,22,20,34,20,37,21,38,34,26,19,18,20,28,22,30,19,22,20,20,19,19,48,18,20,24,19,17,21,19,22,19,20,20,18,19,18,36,20,20,21,19,20,22,22,28,17,18,20,42,19,47,21,19,26,19,39,21,26,21,33,21,23,19,26,22,23,33,21,22,19,25,19,19,20,18,47,22,19,19,21,30,19,19,19,21,24,23,20,18,19,30,20,19,24,20,29,49,33,37,26,19,23,26,35,19,20,18,19,19,19,22,19,24,18,20,30,27,20,19,23,19,21,18,19,19,19,35,26,46,20,22,35,55,20,19,26,19,20,26,29,36,18,18,57,19,19,35,28,19,18,19,30,19,29,24,20,61,38,22,23,21,18,33,19,22,26,18,20,19,19,40,19,25,23,20,34,30,23,19,26,24,19,36,18,19,34,21,18,22,27,37,30,19,21,32,19,24,41,23,30,31,30,27,21,28,20,23,19,27,19,24,19,37,37,20,20,17,25,19,41,19,19,25,48,19,21,21,20,34,19,21,23,34,25,23,19,19,19,20,19,27,43,21,33,20,19,19,27,41,20,30,22,18,39,22,19,19,19,30,20,36,45,24,19,28,24,23,20,44,19,20,30,33,21,43,30,19,18,19,18,19,19,21,19,19,28,38,33,28,20,20,56,23,20,19,18,44,22,19,31,41,19,60,21,19,19,23,37,19,19,43,19,30,27,21,19,19,19,21,22,18,20,18,18,19,26,38,35,29,20,20,41,42,35,45,19,24,24,19,20,47,21,19,30,20,39,27,18,23,19,20,52,19,19,31,20,25,20,19,22,28,19,20,63,32,20,19,20,19,23,43,22,37,19,25,21,24,22,35,19,36,31,18,33,21,48,20,24,21,43,20,20,27,35,20,19,24,26,33,22,39,20,23,49,20,26,20,22,20,18,23,54,25,19,22,20,23,20,20,25,33,22,36,34,19,47,35,18,20,20,21,19,22,19,30,18,19,19,19,19,18,19,33,21,19,27,21,18,26,21,20,48,34,19,36,21,18,18,22,30,21,23,19,21,19,32,19,29,19,55,18,19,33,25,20,23,21,25,19,22,51,28,20,19,20,19,36,24,20,41,21,33,25,22,20,19,20,20,26,46,28,48,38,27,20,29,18,26,18,20,18,27,20,28,21,17,23,22,26,25,19,49,50,19,53,20,20,19,33,24,21,30,17,16,21,25,19,18,19,19,25,36,19,29,40,19,19,19,20,19,20,21,19,18,30,30,24,19,35,19,20,17,19,33,19,31,20,23,23,19,20,19,31,20,18,19,21,36,39,22,18,19,19,37,19,19,19,69,26,18,20,57,19,20,18,43,29,19,20,19,20,19,34,52,21,21,19,46,20,19,19,32,20,30,20,28,23,19,20,30,28,27,18,34,32,53,36,25,30,20,20,22,21,32,20,19,35,20,29,34,19,19,37,29,21,19,47,20,16,22,20,20,19,32,20,37,21,19,19,34,28,19,20,20,19,22,19,22,19,20,36,25,19,27,25,35,19,24,20,21,20,19,19,23,52,20,18,22,19,21,18,35,33,20,25,27,34,19,47,27,19,39,19,20,26,23,19,28,33,31,23,25,34,21,23,23,21,47,36,19,35,19,21,21,26,21,33,28,17,19,36,20,19,19,18,20,21,47,19,21,20,41,19,24,19,43,21,18,19,20,46,24,19,37,37,31,38,18,18,22,20,18,19,21,21,28,20,19,22,20,20,19,30,19,19,28,19,22,19,33,24,41,19,39,19,33,43,19,26,19,30,19,19,54,34,29,21,23,51,20,43,20,19,18,25,20,19,20,20,20,21,20,25,21,20,20,19,18,23,19,28,20,19,19,23,19,20,22,22,22,19,20,19,20,18,19,18,21,34,25,27,22,26,41,20,19,24,29,36,26,48,21,19,46,27,18,22,19,19,20,42,19,26,19,28,19,20,19,30,18,19,28,38,18,18,20,26,21,21,23,24,30,18,26,29,24,31,52,19,18,17,23,44,21,19,25,19,18,40,34,29,26,24,24,21,19,21,20,25,19,30,36,19,24,25,18,20,24,19,18,19,18,26,18,22,21,22,34,27,19,23,19,19,18,55,20,21,59,20,45,25,27,19,26,25,20,20,52,25,20,17,20,18,19,26,23,19,19,28,19,18,22,19,20,22,44,29,21,20,19,19,32,26,20,25,22,20,19,33,24,25,21,22,19,18,19,20,19,35,18,18,22,18,19,24,20,20,37,19,20,21,18,27,21,35,22,21,19,22,21,58,18,19,21,20,19,27,40,19,18,22,19,49,18,19,35,41,20,18,33,25,20,51,19,64,19,17,19,21,31,24,20,29,25,22,19,51,19,47,48,20,20,23,26,22,23,29,32,28,28,21,43,19,19,19,20,19,19,24,21,20,19,43,19,23,22,24,19,19,23,20,20,20,26,20,19,21,20,20,21,26,22,22,24,23,25,20,20,21,21,21,47,18,19,18,21,45,19,48,19,18,45,19,27,20,23,19,38,20,20,21,19,22,23,19,19,22,21,20,20,20,19,19,25,33,20,19,28,20,62,23,21,22,20,28,18,37,19,36,19,18,33,26,41,24,18,19,18,21,20,22,21,21,19,25,26,20,20,33,19,19,20,19,20,19,41,20,31,20,20,27,18,21,20,23,26,22,24,26,20,18,21,20,24,20,26,25,20,20,20,26,64,21,26,19,19,40,36,19,19,33,24,19,19,25,20,27,19,54,24,21,21,30,48,19,27,23,30,54,23,18,24,20,18,22,19,35,21,33,19,19,20,20,21,24,33,21,20,19,19,33,23,18,22,53,40,20,21,28,22,23,29,19,33,40,26,18,21,41,42,27,19,21,19,20,35,37,19,37,24,21,22,28,29,41,28,19,19,20,18,19,21,18,24,28,24,18,19,20,22,28,44,31,42,18,20,25,21,19,19,39,19,19,26,18,19,43,27,19,22,56,35,19,19,34,19,46,21,18,25,18,20,21,25,21,19,27,23,23,20,44,21,19,42,19,29,19,36,21,19,17,26,19,18,18,19,45,19,20,20,39,19,18,19,19,19,21,19,47,19,18,20,34,24,24,20,19,19,52,36,19,20,34,22,21,31,28,21,31,24,19,35,19,20,18,25,19,46,19,23,22,19,19,23,20,19,18,21,26,32,20,19,46,22,19,19,23,21,19,25,19,19,31,23,19,19,18,19,18,19,64,23,18,18,19,21,39,20,23,20,23,19,25,18,19,18,20,22,20,19,18,23,19,18,19,39,19,29,26,20,17,24,28,18,19,19,43,19,17,18,19,19,19,22,43,26,20,19,22,19,45,40,19,23,20,24,19,31,24,19,20,20,42,21,20,19,29,19,52,20,43,25,21,21,21,51,28,19,20,26,30,43,19,21,21,21,43,17,20,19,42,19,40,18,18,20,19,18,19,24,20,18,20,19,19,19,21]}};
+const S=DATA.sales,RCT=DATA.rct;
+/* which rows to keep. The thirds of advertising spend are by rank: 122, 121 and 122 days */
+function keepIdx(src,keep){const n=src==='sales'?S.Sales.length:RCT.Score.length,idx=[];let rank=null;
+  if(src==='sales'&&/^ad/.test(keep)){const o=S.AdSpend.map((v,i)=>i).sort((a,b)=>S.AdSpend[a]-S.AdSpend[b]||a-b);rank=new Array(n);o.forEach((i,k)=>{rank[i]=k+1;});}
+  const b1=1+(n-1)/3,b2=1+2*(n-1)/3;
+  for(let i=0;i<n;i++){let ok=true;if(src==='sales'){if(keep==='nopromo')ok=S.Promo[i]===0;else if(keep==='promo')ok=S.Promo[i]===1;else if(keep==='adlow')ok=rank[i]<=b1;else if(keep==='admid')ok=rank[i]>b1&&rank[i]<=b2;else if(keep==='adhigh')ok=rank[i]>b2;}
+    else if(keep==='takers')ok=RCT.Score[i]>0;if(ok)idx.push(i);}return idx;}
+function column(src,v,idx){const c=src==='sales'?S[v]:RCT[v];return idx.map(i=>c[i]);}
+if(typeof module!=='undefined')module.exports={mulberry32,pair,simCloud,repeatR,portfolio,minVar,keepIdx,column,DATA,S,RCT};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const sfix=(x,d)=>Number.isFinite(x)?(x<0?'−':'')+Math.abs(x).toFixed(d):'–';
+const neg=(x,d)=>Number.isFinite(x)?(x<0?'−':'')+num(Math.abs(x),d):'–';
+const rfix=x=>Number.isFinite(x)?(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(3):'not defined';
+const pct=(x,d)=>Number.isFinite(x)?(100*x).toFixed(d==null?1:d)+'%':'–';
+const val=id=>{const s=$(id).value.trim();if(s==='')return NaN;return parseFloat(s);};
+const dec=x=>{const a=Math.abs(x);return a>=1000?0:a>=100?1:a>=10?2:3;};
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function tag(F,txt,x,y,color,align,base){const ctx=F.ctx;ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;const x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const y0=base==='bottom'?y-14:y;
+  ctx.fillStyle=F.th.panel;ctx.fillRect(x0-3,y0-1,tw+6,15);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,x,y0);ctx.restore();}
+const list=s=>s.split(/[,;\s]+/).map(parseFloat).filter(Number.isFinite);
+
+/* ============================================================ Parts 1 to 3: a few points, their means, and a rectangle for each product of deviations */
+const PRESETS={sib:[[0,1],[1,3],[2,5]],off:[[0,1],[1,3],[3,5]],d12:[[2,3],[4,3],[5,4],[5,6]],two:[[1,2],[3,4]],self:[[2,2],[4,4],[5,5],[5,5]],down:[[1,9],[2,7],[3,6],[4,4],[5,2]],none:[[1,3],[1,7],[5,3],[5,7],[3,5]]};
+const NAMES={sib:['younger siblings, x','age in years, y'],off:['younger siblings, x','age in years, y'],d12:['D₁, x','D₂, y'],two:['x','y'],self:['D₁, x','D₁ again, y'],down:['price, x','quantity, y'],none:['x','y']};
+const A={pts:PRESETS.sib.map(p=>p.slice()),preset:'sib',show:'rect',div:'n1',ax:1,ay:1,by:0,drag:-1,F:null,box:null,pos:[]};
+const aT=()=>({x:A.pts.map(p=>A.ax*p[0]),y:A.pts.map(p=>A.ay*p[1]+A.by)});
+function aBox(){const t=aT();const rng=v=>{const lo=Math.min(...v),hi=Math.max(...v),pad=Math.max((hi-lo)*0.5,Math.abs(hi)*0.08,0.5);return[lo-pad,hi+pad];};A.box={x:rng(t.x),y:rng(t.y)};}
+function aDraw(){const t=aT(),n=t.x.length;if(n<1)return;const d=pair(t.x,t.y),useN=A.div==='N';if(!A.box)aBox();const nm=NAMES[A.preset]||['x','y'];
+  const xl=nm[0]+(A.ax!==1?` × ${num(A.ax,3)}`:''),yl=nm[1]+(A.ay!==1?` × ${num(A.ay,3)}`:'')+(A.by!==0?` ${A.by>0?'+':'−'} ${num(Math.abs(A.by),3)}`:'');
+  const F=frame($('a-plot'),{xmin:A.box.x[0],xmax:A.box.x[1],ymin:A.box.y[0],ymax:A.box.y[1],xlabel:xl,ylabel:yl,left:56,right:20,top:16});A.F=F;const ctx=F.ctx;
+  const X0=F.X(d.mx),Y0=F.Y(d.my);A.pos=t.x.map((v,i)=>({X:F.X(v),Y:F.Y(t.y[i])}));F.clip();
+  if(A.show==='rect')A.pos.forEach((p,i)=>{const pr=(t.x[i]-d.mx)*(t.y[i]-d.my);if(Math.abs(pr)<1e-12)return;const c=pr>0?F.th.fit:F.th.truth;ctx.fillStyle=alpha(c,.16);ctx.strokeStyle=alpha(c,.75);ctx.lineWidth=1.2;
+    const x0=Math.min(p.X,X0),y0=Math.min(p.Y,Y0),w=Math.abs(p.X-X0),h=Math.abs(p.Y-Y0);ctx.fillRect(x0,y0,w,h);ctx.strokeRect(x0,y0,w,h);});
+  if(A.show==='dev')A.pos.forEach((p,i)=>{seg2(ctx,X0,p.Y,p.X,p.Y,t.x[i]>=d.mx?F.th.fit:F.th.truth,2.5);seg2(ctx,p.X,Y0,p.X,p.Y,t.y[i]>=d.my?F.th.fit:F.th.truth,2.5);});
+  seg2(ctx,X0,F.T,X0,F.T+F.ph,F.th.mean,1.8,[5,4]);seg2(ctx,F.L,Y0,F.L+F.pw,Y0,F.th.mean,1.8,[5,4]);F.unclip();
+  tag(F,`x̄ = ${neg(d.mx,3)}`,X0+5,F.T+2,F.th.mean,'left');tag(F,`ȳ = ${neg(d.my,3)}`,F.L+F.pw-4,Y0-3,F.th.mean,'right','bottom');
+  A.pos.forEach((p,i)=>{ctx.fillStyle=i===A.drag?F.th.truth:F.th.dots;ctx.beginPath();ctx.arc(p.X,p.Y,8,0,2*Math.PI);ctx.fill();ctx.fillStyle=F.th.panel;ctx.font='600 10px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),p.X,p.Y+0.5);});
+  const cv=useN?d.pcov:d.cov,sx=useN?d.psx:d.sx,sy=useN?d.psy:d.sy,okc=n>1||useN;
+  $('as-n').textContent=n;$('as-mx').textContent=neg(d.mx,3);$('as-my').textContent=neg(d.my,3);$('as-sx').textContent=okc?num(sx,3):'–';$('as-sy').textContent=okc?num(sy,3):'–';
+  $('as-sp').textContent=neg(d.sxy,3);$('as-cov').textContent=okc?neg(cv,3):'–';$('as-covk').textContent=useN?'Covariance: sum of products ÷ N':'Covariance: sum of products ÷ (n − 1)';$('as-r').textContent=rfix(d.r);
+  $('as-work').textContent=Number.isFinite(d.r)&&okc?`${neg(cv,3)} ÷ (${num(sx,3)} × ${num(sy,3)})`:'–';
+  $('a-table').innerHTML='<thead><tr><th>Point</th><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>Product</th></tr></thead><tbody>'+t.x.map((v,i)=>{const dx=v-d.mx,dy=t.y[i]-d.my,pr=dx*dy;return `<tr><td>${i+1}</td><td>${num(v,3)}</td><td>${num(t.y[i],3)}</td><td>${sfix(dx,3)}</td><td>${sfix(dy,3)}</td><td class="${pr>1e-12?'const':pr<-1e-12?'truth':''}">${sfix(pr,3)}</td></tr>`;}).join('')+
+    `<tr class="tot"><td>Sum</td><td>${num(t.x.reduce((a,b)=>a+b,0),3)}</td><td>${num(t.y.reduce((a,b)=>a+b,0),3)}</td><td>0.000</td><td>0.000</td><td>${sfix(d.sxy,3)}</td></tr></tbody>`;
+  $('a-title').textContent=A.show==='rect'?'Each product of deviations drawn as a rectangle':A.show==='dev'?'Each point\'s two deviations from the means':'The points and their means';
+  const posn=d.pp+d.mm,negn=d.pm+d.mp;
+  $('a-status').textContent=`${n} point${n>1?'s':''}. ${posn} product${posn===1?' is':'s are'} positive, ${negn} negative and ${d.zero} zero. They sum to ${neg(d.sxy,3)}; divided by ${useN?'N = '+n:'n − 1 = '+(n-1)} the covariance is ${okc?neg(cv,3):'not defined'}. `+
+    (Number.isFinite(d.r)?`Correlation ${rfix(d.r)}.`:(d.sxx<=1e-12?'Every x is the same, so the correlation is not defined.':'Every y is the same, so the correlation is not defined.'));}
+function aFill(){$('a-xs').value=A.pts.map(p=>+p[0].toFixed(2)).join(', ');$('a-ys').value=A.pts.map(p=>+p[1].toFixed(2)).join(', ');$('a-ay').value=A.ay;$('a-by').value=A.by;$('a-ax').value=A.ax;}
+function aSet(pts){A.pts=pts.map(p=>p.slice());aBox();aFill();aDraw();}
+function aApply(s){if(s.preset&&PRESETS[s.preset]){A.preset=s.preset;$('a-preset').value=s.preset;A.pts=PRESETS[s.preset].map(p=>p.slice());}if(s.pts)A.pts=s.pts.map(p=>p.slice());
+  if(s.show){A.show=s.show;segSet($('a-show'),'show',s.show);}if(s.div){A.div=s.div;segSet($('a-div'),'div',s.div);}['ax','ay','by'].forEach(k=>{if(s[k]!=null)A[k]=+s[k];});aSet(A.pts);}
+$('a-preset').addEventListener('change',()=>{A.preset=$('a-preset').value;aSet(PRESETS[A.preset]);});
+function aRead(){const xs=list($('a-xs').value),ys=list($('a-ys').value),n=Math.min(xs.length,ys.length,30);if(n<1){aFill();return;}const pts=[];for(let i=0;i<n;i++)pts.push([xs[i],ys[i]]);aSet(pts);}
+$('a-xs').addEventListener('change',aRead);$('a-ys').addEventListener('change',aRead);
+function aUnits(){const ax=val('a-ax'),ay=val('a-ay'),by=val('a-by');if(Number.isFinite(ax)&&ax!==0)A.ax=ax;if(Number.isFinite(ay)&&ay!==0)A.ay=ay;if(Number.isFinite(by))A.by=by;aBox();aFill();aDraw();}
+['a-ax','a-ay','a-by'].forEach(id=>$(id).addEventListener('change',aUnits));
+$('a-show').addEventListener('click',e=>{const b=e.target.closest('button[data-show]');if(!b)return;A.show=b.dataset.show;segSet($('a-show'),'show',A.show);aDraw();});
+$('a-div').addEventListener('click',e=>{const b=e.target.closest('button[data-div]');if(!b)return;A.div=b.dataset.div;segSet($('a-div'),'div',A.div);aDraw();});
+$('a-add').addEventListener('click',()=>{if(A.pts.length<30){const t=pair(A.pts.map(p=>p[0]),A.pts.map(p=>p[1]));aSet([...A.pts,[Math.round(t.mx),Math.round(t.my)]]);}});
+$('a-drop').addEventListener('click',()=>{if(A.pts.length>1)aSet(A.pts.slice(0,-1));});
+$('a-reset').addEventListener('click',()=>aApply({preset:'sib',show:'rect',div:'n1',ax:1,ay:1,by:0}));
+(function(){const cv=$('a-plot');const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  cv.addEventListener('pointerdown',e=>{const p=at(e);let best=-1,bd=24*24;A.pos.forEach((q,i)=>{const d=(q.X-p.x)*(q.X-p.x)+(q.Y-p.y)*(q.Y-p.y);if(d<bd){bd=d;best=i;}});if(best>=0){A.drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault();aDraw();}});
+  cv.addEventListener('pointermove',e=>{if(A.drag<0||!A.F)return;const p=at(e),F=A.F,b=A.box;let tx=b.x[0]+(p.x-F.L)/F.pw*(b.x[1]-b.x[0]),ty=b.y[1]-(p.y-F.T)/F.ph*(b.y[1]-b.y[0]);tx=Math.max(b.x[0],Math.min(b.x[1],tx));ty=Math.max(b.y[0],Math.min(b.y[1],ty));
+    const whole=A.pts.every((q,i)=>i===A.drag||(Number.isInteger(q[0])&&Number.isInteger(q[1]))),rd=v=>whole?Math.round(v):Math.round(v*10)/10;const nx=rd(tx/A.ax),ny=rd((ty-A.by)/A.ay);
+    if(nx!==A.pts[A.drag][0]||ny!==A.pts[A.drag][1]){A.pts[A.drag]=[nx,ny];aFill();aDraw();}});
+  const end=e=>{if(A.drag>=0){A.drag=-1;try{cv.releasePointerCapture(e.pointerId);}catch(err){}aBox();aDraw();}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);})();
+aSet(A.pts);onResize([$('a-plot')],aDraw);redrawAll.push(aDraw);
+
+/* ============================================================ Part 4: a scatter diagram of many points, its quadrants and its correlation */
+const VARS={sales:{Sales:'daily sales',Price:'price (dollars)',AdSpend:'advertising spend (dollars a day)',Impressions:'impressions in a day',Promo:'promotion (1 = yes, 0 = no)'},rct:{Score:'test score',Treated:'instructor offered the incentive (1 = yes, 0 = no)',Age:'age in years'}};
+const KEEPS={sales:[['all','All 365 days'],['nopromo','Days without a promotion'],['promo','Promotion days'],['adlow','Advertising spend: lowest third of days'],['admid','Advertising spend: middle third'],['adhigh','Advertising spend: highest third']],rct:[['all','All 4,841 students'],['takers','Students who took the test']]};
+const C={src:'sim',y:'Sales',x:'AdSpend',keep:'all',rho:0.7,n:100,seed:123,lock:false,rep:null};
+function cData(){if(C.src==='sim'||C.src==='curve'){const d=simCloud(C.src==='curve'?'curve':'line',C.rho,C.n,C.seed);return{x:d.x,y:d.y,xl:'x',yl:'y',name:C.src==='curve'?`A simulated curve, ${fmtN(C.n)} points`:`A simulated cloud, ${fmtN(C.n)} points`};}
+  const idx=keepIdx(C.src,C.keep),kn=KEEPS[C.src].find(k=>k[0]===C.keep)[1];return{x:column(C.src,C.x,idx),y:column(C.src,C.y,idx),xl:VARS[C.src][C.x],yl:VARS[C.src][C.y],name:`${C.y} against ${C.x}: ${kn.charAt(0).toLowerCase()+kn.slice(1)}`,idx};}
+function cMenus(){const real=C.src==='sales'||C.src==='rct';$('c-simwrap').hidden=C.src!=='sim'&&C.src!=='curve';$('c-rhowrap').hidden=C.src!=='sim';$('c-realwrap').hidden=!real;$('c-matwrap').hidden=!real;$('c-repwrap').hidden=C.src!=='sim';if(!real)return;
+  const vs=Object.keys(VARS[C.src]);if(!vs.includes(C.y))C.y=vs[0];if(!vs.includes(C.x))C.x=vs[1];if(!KEEPS[C.src].some(k=>k[0]===C.keep))C.keep='all';
+  const opts=sel=>vs.map(v=>`<option value="${v}"${v===sel?' selected':''}>${v}</option>`).join('');$('c-y').innerHTML=opts(C.y);$('c-x').innerHTML=opts(C.x);
+  $('c-keep').innerHTML=KEEPS[C.src].map(k=>`<option value="${k[0]}"${k[0]===C.keep?' selected':''}>${k[1]}</option>`).join('');}
+function cDraw(){const d=cData(),n=d.x.length,st=pair(d.x,d.y);const rng=v=>{let lo=Infinity,hi=-Infinity;for(const q of v){if(q<lo)lo=q;if(q>hi)hi=q;}const two=hi-lo<=1&&v.every(q=>q===lo||q===hi);const pad=two?0.5:(hi-lo)*0.06||1;return[lo-pad,hi+pad,two];};
+  const bx=rng(d.x),by=rng(d.y);const F=frame($('c-plot'),{xmin:bx[0],xmax:bx[1],ymin:by[0],ymax:by[1],xlabel:d.xl,ylabel:d.yl,left:62,right:20,top:16,xticks:bx[2]?[bx[0]+0.5,bx[1]-0.5]:undefined,yticks:by[2]?[by[0]+0.5,by[1]-0.5]:undefined});const ctx=F.ctx;
+  const X0=F.X(st.mx),Y0=F.Y(st.my);F.clip();ctx.fillStyle=alpha(F.th.fit,.07);ctx.fillRect(X0,F.T,F.L+F.pw-X0,Y0-F.T);ctx.fillRect(F.L,Y0,X0-F.L,F.T+F.ph-Y0);ctx.fillStyle=alpha(F.th.truth,.07);ctx.fillRect(F.L,F.T,X0-F.L,Y0-F.T);ctx.fillRect(X0,Y0,F.L+F.pw-X0,F.T+F.ph-Y0);
+  const u=mulberry32(7),r=n>1500?1.6:n>300?2.6:3.6;ctx.fillStyle=alpha(F.th.dots,n>1500?.28:n>300?.6:.85);
+  for(let i=0;i<n;i++){const jx=bx[2]?(u()-0.5)*0.5:0,jy=by[2]?(u()-0.5)*0.5:0;ctx.beginPath();ctx.arc(F.X(d.x[i]+jx),F.Y(d.y[i]+jy),r,0,2*Math.PI);ctx.fill();}
+  seg2(ctx,X0,F.T,X0,F.T+F.ph,F.th.mean,1.8,[5,4]);seg2(ctx,F.L,Y0,F.L+F.pw,Y0,F.th.mean,1.8,[5,4]);F.unclip();
+  tag(F,`${st.pp} above both means`,F.L+F.pw-6,F.T+4,F.th.fit,'right');tag(F,`${st.mm} below both`,F.L+6,F.T+F.ph-4,F.th.fit,'left','bottom');tag(F,`${st.mp}`,F.L+6,F.T+4,F.th.truth,'left');tag(F,`${st.pm}`,F.L+F.pw-6,F.T+F.ph-4,F.th.truth,'right','bottom');
+  const big=Math.abs(st.r)>st.thresh;
+  $('cs-n').textContent=fmtN(n);$('cs-cov').textContent=neg(st.cov,dec(st.cov));$('cs-r').textContent=rfix(st.r);$('cs-th').textContent=fix(st.thresh,3);$('cs-thk').textContent=`Rule of thumb: 2 ÷ √${fmtN(n)}`;
+  $('cs-verdict').textContent=!Number.isFinite(st.r)?'–':big?'yes':'no';$('cs-pos').textContent=fmtN(st.pp+st.mm);$('cs-neg').textContent=fmtN(st.pm+st.mp);
+  $('cs-mx').textContent=neg(st.mx,dec(st.mx));$('cs-my').textContent=neg(st.my,dec(st.my));$('cs-sx').textContent=num(st.sx,dec(st.sx));$('cs-sy').textContent=num(st.sy,dec(st.sy));
+  $('cs-rep').textContent=C.rep==null?'press the button':pct(C.rep,1);$('c-title').textContent=d.name;$('c-rho-v').textContent=sfix(C.rho,2);
+  $('c-status').textContent=`${fmtN(n)} points: ${fmtN(st.pp+st.mm)} have deviations of the same sign and ${fmtN(st.pm+st.mp)} of opposite signs. Correlation ${rfix(st.r)}. `+(Number.isFinite(st.r)?(big?`That is farther from zero than 2 ÷ √n = ${fix(st.thresh,3)}, so by the rule of thumb it is different from zero.`:`That is inside 2 ÷ √n = ${fix(st.thresh,3)}, so by the rule of thumb it cannot be told from zero.`):'')+((C.src==='sim'||C.src==='curve')?` Seed ${fmtN(C.seed)} (${C.lock?'locked':'unlocked'}).`:'');
+  /* every pairwise correlation among the columns, for the rows kept */
+  if(d.idx){const vs=Object.keys(VARS[C.src]),cols=vs.map(v=>column(C.src,v,d.idx));$('c-matrix').innerHTML='<thead><tr><th></th>'+vs.map(v=>`<th>${v}</th>`).join('')+'</tr></thead><tbody>'+vs.map((a,i)=>`<tr><td>${a}</td>`+vs.map((b,j)=>{const rr=i===j?1:pair(cols[j],cols[i]).r;const on=j<i&&((a===C.y&&b===C.x)||(a===C.x&&b===C.y));return `<td class="${on?'on':''}">${j>i?'':sfix(rr,3)}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
+    $('c-matcap').textContent=`Correlations for ${fmtN(n)} rows. A value farther from zero than ${fix(st.thresh,3)} passes the rule of thumb.`;}}
+function cApply(s){['src','y','x','keep','rho','n','seed'].forEach(k=>{if(s[k]!=null)C[k]=s[k];});if(s.lock!=null)C.lock=!!s.lock;C.rep=null;$('c-src').value=C.src;cMenus();$('c-rho').value=Math.round(C.rho*100);$('c-n').value=C.n;$('c-seed').value=C.seed;$('c-lock').checked=C.lock;cDraw();}
+$('c-src').addEventListener('change',()=>{C.src=$('c-src').value;if(C.src==='sales'){C.y='Sales';C.x='AdSpend';}if(C.src==='rct'){C.y='Score';C.x='Treated';}C.keep='all';C.rep=null;cMenus();cDraw();});
+$('c-y').addEventListener('change',()=>{C.y=$('c-y').value;cDraw();});$('c-x').addEventListener('change',()=>{C.x=$('c-x').value;cDraw();});$('c-keep').addEventListener('change',()=>{C.keep=$('c-keep').value;cDraw();});
+$('c-rho').addEventListener('input',()=>{C.rho=+$('c-rho').value/100;C.rep=null;cDraw();});$('c-n').addEventListener('change',()=>{C.n=+$('c-n').value;C.rep=null;cDraw();});
+$('c-seed').addEventListener('change',()=>{const v=parseInt($('c-seed').value,10);if(Number.isFinite(v)){C.seed=Math.max(0,v);$('c-seed').value=C.seed;C.rep=null;cDraw();}});
+$('c-lock').addEventListener('change',()=>{C.lock=$('c-lock').checked;cDraw();});
+$('c-new').addEventListener('click',()=>{if(!C.lock){C.seed=newSeed();$('c-seed').value=C.seed;}C.rep=null;cDraw();});
+$('c-rep').addEventListener('click',()=>{C.rep=repeatR(C.rho,C.n,C.seed+1,1000);cDraw();});
+$('c-reset').addEventListener('click',()=>cApply({src:'sim',y:'Sales',x:'AdSpend',keep:'all',rho:0.7,n:100,seed:123,lock:false}));
+cMenus();cDraw();onResize([$('c-plot')],cDraw);redrawAll.push(cDraw);
+
+/* ============================================================ Part 5: two stocks in one portfolio */
+const PF={w:50,rho:0,mA:0.15,mB:0.15,vA:0.0025,vB:0.02,chart:'var'};
+const sig=(x,d)=>Number.isFinite(x)?(Math.abs(x)<1e-12?'0':Math.abs(x)<1e-5?x.toFixed(10).replace(/0+$/,'').replace('-','−'):(+x.toPrecision(d||6)).toString().replace('-','−')):'–';
+function pDraw(){const w=PF.w/100,p=portfolio(w,PF.mA,PF.mB,PF.vA,PF.vB,PF.rho),mv=minVar(PF.mA,PF.mB,PF.vA,PF.vB,PF.rho),g=mv.grid,sd=PF.chart==='sd',f=v=>sd?Math.sqrt(Math.max(0,v)):v;
+  $('p-w-v').textContent=`${PF.w}% in A, ${100-PF.w}% in B`;$('p-rho-v').textContent=sfix(PF.rho,2);
+  const top=f(Math.max(PF.vA,PF.vB))*1.12;const F=frame($('p-plot'),{xmin:0,xmax:1,ymin:0,ymax:top,xlabel:'weight on stock A',ylabel:sd?'standard deviation of the portfolio\'s return':'variance of the portfolio\'s return',left:64,right:20,top:16,xticks:[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]});const ctx=F.ctx;
+  seg2(ctx,F.L,F.Y(f(PF.vA)),F.L+F.pw,F.Y(f(PF.vA)),F.th.constc,1.5,[6,5]);seg2(ctx,F.L,F.Y(f(PF.vB)),F.L+F.pw,F.Y(f(PF.vB)),F.th.truth,1.5,[6,5]);
+  tag(F,'stock A alone',F.L+6,F.Y(f(PF.vA))-3,F.th.constc,'left','bottom');tag(F,'stock B alone',F.L+F.pw-6,F.Y(f(PF.vB))+4,F.th.truth,'right');
+  F.curve(x=>f(portfolio(x,PF.mA,PF.mB,PF.vA,PF.vB,PF.rho).variance),F.th.fit,2.6);
+  seg2(ctx,F.X(g.w),F.Y(f(g.variance)),F.X(g.w),F.T+F.ph,F.th.mean,1.6,[3,4]);F.dot(g.w,f(g.variance),F.th.mean,6);tag(F,`lowest: ${Math.round(100*g.w)}% in A`,F.X(g.w)+(g.w>0.6?-8:8),F.Y(f(g.variance))-8,F.th.mean,g.w>0.6?'right':'left','bottom');
+  F.dot(w,f(p.variance),F.th.dots,7);
+  $('ps-mean').textContent=sig(p.mean,6);$('ps-cov').textContent=sig(p.cov,6);$('ps-var').textContent=sig(p.variance,6);$('ps-sd').textContent=sig(p.sd,5);
+  $('ps-minw').textContent=`${Math.round(100*g.w)}% in A, ${100-Math.round(100*g.w)}% in B`;$('ps-minv').textContent=sig(g.variance,6);$('ps-minsd').textContent=sig(g.sd,5);$('ps-exact').textContent=Number.isFinite(mv.exact)?fix(mv.exact,4)+(mv.exact>1+1e-9||mv.exact<-1e-9?' (outside 0 to 1)':''):'–';
+  $('ps-work').textContent=`${sig(p.a,6)} + ${p.b<0?'(−'+sig(Math.abs(p.b),6)+')':sig(p.b,6)} + ${sig(p.c,6)}`;
+  const rows=[0,10,20,30,40,50,60,70,80,90,100];const gi=Math.round(100*g.w);if(!rows.includes(gi))rows.push(gi);if(!rows.includes(PF.w))rows.push(PF.w);rows.sort((a,b)=>a-b);
+  $('p-table').innerHTML='<thead><tr><th>Weight on A</th><th>Weight on B</th><th>Mean return</th><th>Variance</th><th>Standard deviation</th></tr></thead><tbody>'+rows.map(i=>{const q=portfolio(i/100,PF.mA,PF.mB,PF.vA,PF.vB,PF.rho);return `<tr class="${i===gi?'min':''}"><td>${fix(i/100,2)}</td><td>${fix(1-i/100,2)}</td><td>${sig(q.mean,6)}</td><td class="${i===gi?'const':''}">${sig(q.variance,6)}</td><td>${sig(q.sd,5)}</td></tr>`;}).join('')+'</tbody>';
+  const lower=g.variance<Math.min(PF.vA,PF.vB)-1e-12;
+  $('p-status').textContent=`With ${PF.w}% in A the portfolio's variance is ${sig(p.variance,6)}. The lowest variance among weights 0.00, 0.01, …, 1.00 is ${sig(g.variance,6)}, at ${Math.round(100*g.w)}% in A. `+(lower?'That is lower than the variance of either stock alone.':'That is no lower than the less risky stock alone: at this correlation, mixing does not reduce risk.');}
+function pApply(s){['w','rho','mA','mB','vA','vB','chart'].forEach(k=>{if(s[k]!=null)PF[k]=s[k];});$('p-w').value=PF.w;$('p-rho').value=Math.round(PF.rho*100);$('p-ma').value=PF.mA;$('p-mb').value=PF.mB;$('p-va').value=PF.vA;$('p-vb').value=PF.vB;segSet($('p-chart'),'chart',PF.chart);pDraw();}
+$('p-w').addEventListener('input',()=>{PF.w=+$('p-w').value;pDraw();});$('p-rho').addEventListener('input',()=>{PF.rho=+$('p-rho').value/100;pDraw();});
+[['p-ma','mA'],['p-mb','mB'],['p-va','vA'],['p-vb','vB']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const v=val(id);if(Number.isFinite(v)&&(k[0]==='m'||v>0))PF[k]=v;$(id).value=PF[k];pDraw();}));
+$('p-chart').addEventListener('click',e=>{const b=e.target.closest('button[data-chart]');if(!b)return;PF.chart=b.dataset.chart;segSet($('p-chart'),'chart',PF.chart);pDraw();});
+$('p-reset').addEventListener('click',()=>pApply({w:50,rho:0,mA:0.15,mB:0.15,vA:0.0025,vB:0.02,chart:'var'}));
+pApply({});onResize([$('p-plot')],pDraw);redrawAll.push(pDraw);
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={rect:[aApply,'lab-rect'],cloud:[cApply,'lab-cloud'],port:[pApply,'lab-port']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['preset','show','div','ay','by','ax','src','y','x','keep','rho','n','w','chart'].forEach(p=>{if(q.get(p)!=null){const v=q.get(p);s[p]=isNaN(+v)?v:+v;}});
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

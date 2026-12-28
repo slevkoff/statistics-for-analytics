@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics for Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* University of San Diego palette for the page; one color for each part of the course */
+  :root { color-scheme: light dark; --bg: #F3F6FA; --panel: #FFFFFF; --ink: #1B2733; --muted: #51606F; --rule: #D3DEE9; --accent: #0074C8;
+          --c1: #003B70; --c2: #0074C8; --c3: #0E7C7B; --c4: #6D28D9; --c5: #51606F; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #00182F; --panel: #06284A; --ink: #E4EDF6; --muted: #A5B6C8; --rule: #1D4470; --accent: #75BEE9;
+            --c1: #D6EAFB; --c2: #75BEE9; --c3: #4FC3C1; --c4: #C4A6FF; --c5: #A5B6C8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: clip; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+  h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0 0 28px; }
+  h1 .sub { display: block; margin-top: 6px; font-size: .58em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  h1.by { margin-bottom: 10px; }                                  /* the title with the author's line under it */
+  p.by { margin: 0 0 28px; font-size: 1rem; font-weight: 500; }
+  a { color: inherit; text-decoration: none; }
+  .other { margin: -14px 0 26px; font-size: .93rem; color: var(--muted); }
+  .other a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .pw { --c: var(--c5); position: relative; margin: 0 0 18px; }
+  .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); }
+  .part { position: relative; z-index: 1; margin: 0; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: 0 10px 10px 0; overflow: hidden; }
+  .part h2 { margin: 0; padding: 12px 16px 10px; font-size: 1.08rem; line-height: 1.3; font-weight: 600; background: color-mix(in srgb, var(--c) 9%, var(--panel)); border-bottom: 1px solid var(--rule); }
+  .part h2 .pn { display: block; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
+  /* A plot from the part's labs in each margin, beside its part and beneath it in the stacking order, so it never
+     covers the text. It fills the margin up to a largest size, shrinks with the window, and goes when the margin is
+     too narrow. */
+  .deco { position: absolute; z-index: 0; top: 50%; transform: translateY(-50%); pointer-events: none;
+          width: min((100vw - 100%) / 2 - 44px, 390px); height: min(100%, 280px); }
+  .p5 .deco { height: min(100% + 60px, 280px); }   /* a one-week part: let its plots stand taller than the box */
+  .deco.left { right: calc(100% + 26px); }
+  .deco.right { left: calc(100% + 26px); }
+  .deco img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .deco.left img { object-position: right center; }
+  .deco.right img { object-position: left center; }
+  @media (max-width: 1180px) { .deco { display: none; } }
+  @media (min-width: 1181px) { h1, p.by, .other { text-align: center; } }   /* wide windows: the title is centered over the column */
+  ul { list-style: none; margin: 0; padding: 0; }
+  li.week { display: flex; gap: 16px; align-items: baseline; padding: 12px 16px; border-top: 1px solid var(--rule); }
+  li.week:first-child { border-top: 0; }
+  .label { flex: 0 0 5.2rem; color: var(--c); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .units { flex: 1; min-width: 0; display: grid; gap: 12px; }
+  .uno { display: block; font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .title { display: block; font-weight: 500; }
+  a.title:hover, a.title:focus-visible { text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 2px; font-size: .93rem; }
+  .links a { color: var(--c); text-decoration: underline; text-underline-offset: 3px; }
+  .links a:hover, .links a:focus-visible { text-decoration-thickness: 2px; }
+  .mat { white-space: nowrap; }
+  .n, .pending { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .unote, .wnote { font-size: .9rem; color: var(--muted); }
+  .wnote { font-weight: 500; color: var(--ink); }
+  /* landing page */
+  .cals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .cal { display: block; padding: 18px 20px; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c2); border-radius: 0 10px 10px 0; }
+  .cal:first-child { border-left-color: var(--c1); }
+  .cal .course { display: block; font-size: 1.15rem; font-weight: 600; }
+  .cal .len { display: block; color: var(--muted); font-size: .93rem; }
+  .cal:hover .course, .cal:focus-visible .course { text-decoration: underline; }
+  @media (max-width: 520px) {
+    li.week { gap: 10px; }
+    .label { flex-basis: 4.4rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="by">Statistics for Analytics</h1>
+  <p class="by">S. Levkoff, PhD, CAP®</p>
+  <div class="cals">
+    <a class="cal" href="econ216/"><span class="course">ECON 216</span><span class="len">15-week calendar</span></a>
+    <a class="cal" href="gsba502/"><span class="course">GSBA 502</span><span class="len">10-week calendar</span></a>
+  </div>
+</main>
+</body>
+</html>

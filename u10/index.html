@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 10: Inference for a Mean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Unit 10 ---------- */
+canvas.tall{height:520px;}
+@media (max-width:600px){canvas.tall{height:420px;}}
+.legend i.rejbar{background:var(--truth);opacity:.22;}
+.legend i.rejbar2{background:var(--truth);opacity:.4;}
+.legend i.pbar{background:var(--mean);opacity:.55;}
+.legend i.missbar{background:var(--mean);opacity:.28;}
+.legend i.const.dash{border-top-style:dashed;}
+table.cmp.levels,table.cmp.outcomes{max-width:640px;margin:6px 0 14px;}
+table.cmp.levels td,table.cmp.levels th,table.cmp.outcomes td,table.cmp.outcomes th{text-align:left;}
+table.cmp.levels tr.hi td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600;}
+table.cmp.outcomes td.truth{color:var(--truth);font-weight:600;}
+table.cmp.small{max-width:760px;margin:6px 0 14px;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);}
+details.longpart{margin:0;}
+details.longpart>summary{list-style:none;cursor:pointer;}
+details.longpart>summary::-webkit-details-marker{display:none;}
+details.longpart>summary h2{display:inline-block;}
+details.longpart>summary h2::after{content:'  hide';font-size:.78rem;font-weight:500;letter-spacing:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;margin-left:10px;}
+details.longpart:not([open])>summary h2::after{content:'  show';}
+table.ztable.ttable th[scope=row]{text-align:right;}
+table.ztable.ttable thead th:first-child{text-align:left;white-space:nowrap;}
+.zlook select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;}
+</style>
+
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U10%20-%20Inference%20for%20a%20Mean.pptx" download>Download the Unit 10 slides</a></p>
+<h1>Estimating and testing a mean</h1>
+<p class="lede">A sample mean is a single number, and it is almost never exactly right. This lab turns it into two more useful things: an interval that says how far off it could reasonably be, and a test of whether a claimed value of the population mean is believable. Both rest on one fact from Unit 9: about 95% of sample means fall within two standard errors of the population mean.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: what 95% confident means</a></li>
+  <li><a href="#part2">Part 2: the level and the threshold</a></li>
+  <li><a href="#part3">Part 3: the margin of error</a></li>
+  <li><a href="#part4">Part 4: a test is a distance</a></li>
+  <li><a href="#part5">Part 5: two kinds of error</a></li>
+  <li><a href="#part6">Part 6: the p-value</a></li>
+  <li><a href="#part7">Part 7: planning a sample size</a></li>
+  <li><a href="#part8">Part 8: small samples</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. The solutions quote the numbers for the seeds the settings buttons load; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>, and Parts 7 and 8 are marked <span class="tag-long">Long course</span>; your syllabus says which are assigned.</p>
+<div class="coursebar">
+  <label class="check"><input type="checkbox" id="show-tables"> Show table-based material</label>
+  <span class="hint">This page opens without it. The table-based material works intervals and tests from printed z and t tables, as the slides marked Tables do. Nothing else on the page depends on it.<span class="short-only" hidden> In this course it is not assigned, and Parts 7 and 8 open closed.</span></span>
+</div>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>What "95% confident" means</h2>
+<p>A point estimate, such as a sample mean of 31.3 miles per gallon, is only as good as the sample behind it, and another sample would give another number. An interval estimate says how much room to leave. Unit 9 showed that about 95% of sample means land within two standard errors of the population mean <span class="math">μ</span>. Turn that around: for about 95% of samples, <span class="math">μ</span> lies within two standard errors of the sample mean.</p>
+<div class="formula">
+  <p><span class="math">x̄ ± 2 · σ/√n</span> &nbsp;&nbsp; <span class="r">the sample mean, plus and minus two standard errors</span></p>
+</div>
+<p>The panel checks the claim by doing what you never can in practice: it draws many samples from a population whose mean it knows, builds the interval from each one, and counts how many intervals contain <span class="math">μ</span>. Each horizontal bar is one sample's interval, with its sample mean marked. A bar that misses the green line is drawn in red.</p>
+
+<section class="lab" id="lab-ci" aria-label="Interactive: confidence intervals from repeated samples">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Population</span>
+      <div class="seg" role="group" aria-label="Population shape" id="c-shape">
+        <button type="button" data-shape="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-shape="skewed">Skewed</button>
+      </div>
+      <div class="params" style="margin-top:8px">
+        <div class="g"><span>mean μ</span><input type="number" id="c-mu" value="50" step="any" aria-label="Population mean"></div>
+        <div class="g"><span>standard deviation σ</span><input type="number" id="c-sigma" value="10" min="0" step="any" aria-label="Population standard deviation"></div>
+        <div class="g"><span>sample size n</span><input type="number" id="c-n" value="25" min="2" max="2000" step="1" aria-label="Sample size"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-k">Interval: <span class="math">x̄</span> ± <span id="c-k-v">2 standard errors</span></label>
+      <input type="range" id="c-k" min="0.5" max="3.5" step="0.005" value="2">
+      <div class="seg" role="group" aria-label="Common multipliers" id="c-kseg" style="margin-top:8px">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+      <div class="hint">The four buttons are the multipliers for 90%, 95%, the working value of two, and 99%.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Standard deviation used in the interval</span>
+      <div class="seg" role="group" aria-label="Standard deviation used" id="c-known">
+        <button type="button" data-known="1" aria-pressed="true">Known σ</button>
+        <button type="button" data-known="0">Each sample's s</button>
+      </div>
+      <div class="hint">Part 8 uses the second setting. Until then, leave it on Known σ.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="c-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="c-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="c-batch">Draw 100 samples</button>
+      <button class="b" type="button" id="c-run">Run 10,000</button>
+    </div>
+    <div class="statusline" id="c-status">Press Draw 100 samples.</div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="c-title">Intervals from repeated samples</h3>
+      <canvas id="c-plot" class="tall" role="img" aria-label="One hundred intervals stacked one above another, each centered on its sample mean, with a vertical line at the population mean"></canvas>
+      <div class="legend"><span><i class="fit"></i>an interval that contains μ</span><span><i class="truth"></i>an interval that misses μ</span><span><i class="const dash"></i>the population mean μ</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard error σ/√n</div><div class="v fit" id="cs-se">–</div></div>
+        <div class="stat"><div class="k">Margin of error</div><div class="v" id="cs-moe">–</div></div>
+        <div class="stat"><div class="k">Width of each interval</div><div class="v" id="cs-width">–</div></div>
+        <div class="stat"><div class="k">Intervals containing μ, these 100</div><div class="v const" id="cs-batch">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Intervals that miss μ, these 100</div><div class="v truth" id="cs-miss">–</div></div>
+        <div class="stat"><div class="k">Share containing μ in the long run</div><div class="v" id="cs-run">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. One hundred intervals <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>normal population, μ = 50, σ = 10</span><span>n = 25</span><span>x̄ ± 2 standard errors</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="ci" data-load='{"shape":"normal","mu":50,"sigma":10,"n":25,"k":2,"known":true,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Draw 100 samples and count the red intervals. Read the standard error and the width of each interval. Then press Run 10,000 and read the long-run share. Finally unlock the seed and draw 100 samples a few more times.</p><details class="sol"><summary>Solution</summary><p>The standard error is 10/√25 = 2, so every interval is the sample mean ± 4 and is 8 wide. With seed 123, 99 of the 100 intervals contain μ = 50; the one that misses is sample 53, whose mean of 45.34 gives the interval 41.34 to 49.34. Over 10,000 samples, 95.7% of the intervals contain μ. With the seed unlocked the count out of 100 moves around: seeds 7, 42 and 2026 give 97, 94 and 96.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>All 100 intervals have the same width. What changes from sample to sample is where the interval sits, because it is centered on that sample's mean. About 95 in 100 land so that they cover μ.</p><details class="sol"><summary>Solution</summary><p>With σ known, the width is 2 × 2 × σ/√n = 8 for every sample. An interval misses μ exactly when its sample mean is more than two standard errors from μ, and Unit 9 showed that this happens for about 5% of samples. The count in any one batch of 100 is itself random, which is why 94, 96, 97 and 99 all turn up; the long-run share settles near 95%.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In practice you draw one sample and get one interval, say 46.2 to 54.2. Is it correct to say "there is a 95% probability that μ is between 46.2 and 54.2"?</p><details class="sol"><summary>Solution</summary><p>No. The population mean is a fixed number, and a particular interval either contains it or does not; there is nothing left to be random. Look at any single bar in the panel: it is either blue or red. The 95% describes the procedure: if you built intervals this way from sample after sample, about 95% of them would contain μ. The correct statement is "I am 95% confident that μ is between 46.2 and 54.2", meaning the interval came from a method that succeeds 95% of the time. You do not know whether yours is one of the successes.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>The level and the threshold</h2>
+<p>Two standard errors gives about 95% confidence. Other levels use other multipliers, and each multiplier is the number of standard errors that leaves the right amount of area in the two tails of the normal curve. The area left outside is called the level of significance, <span class="math">α</span>: for 95% confidence it is 0.05, split as 0.025 in each tail.</p>
+<div class="cmp-wrap"><table class="cmp levels">
+  <thead><tr><th>Confidence level</th><th>Level of significance α</th><th>Multiplier</th></tr></thead>
+  <tbody>
+    <tr><td>90%</td><td>0.10</td><td>1.645</td></tr>
+    <tr><td>95%</td><td>0.05</td><td>1.96</td></tr>
+    <tr class="hi"><td>95.4%</td><td>0.046</td><td>2, the working value</td></tr>
+    <tr><td>99%</td><td>0.01</td><td>2.576 (often written 2.57 or 2.58)</td></tr>
+  </tbody>
+</table></div>
+<p>This course does not ask you to look multipliers up. It asks you to know these three, to use two as the everyday stand-in for 1.96, and to know which way things move when the level changes. The slider in the Part 1 panel sets the multiplier.</p>
+
+<div class="exp" id="exp2">
+  <h3>2. More confidence costs width <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>normal population, μ = 50, σ = 10</span><span>n = 25</span><span>multiplier 1.645, then 1.96, 2 and 2.576</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="ci" data-load='{"shape":"normal","mu":50,"sigma":10,"n":25,"k":1.645,"known":true,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the multiplier at 1.645, press Run 10,000 and record the margin of error and the long-run share of intervals that contain μ. Repeat with the buttons for 1.96, 2 and 2.576.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples. Multiplier 1.645: margin of error 3.29, and 90.0% of intervals contain μ. Multiplier 1.96: 3.92 and 95.3%. Multiplier 2: 4.00 and 95.7%. Multiplier 2.576: 5.15 and 99.0%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Each multiplier delivers the confidence level it is named for. The price of more confidence is a wider interval: going from 90% to 99% makes the interval more than half as wide again.</p><details class="sol"><summary>Solution</summary><p>The margin of error is the multiplier times the standard error, so it grows in step with the multiplier: 3.29, 3.92, 5.15 for 90%, 95% and 99% when the standard error is 2. From 90% to 99% it grows by 5.15/3.29 = 1.57. Nothing about the data changed; you bought a higher success rate by claiming less. The working value of two sits a hair above 1.96 and gives 95.4% under the normal curve.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>One study reports, with 99% confidence, that the average starting salary of accountants is between $15,000 and $100,000. Another reports, with 95% confidence, that it is between $42,000 and $45,000. Which is more useful to a student choosing a career, and why not always use 99%?</p><details class="sol"><summary>Solution</summary><p>The second. The first is almost certainly right and says almost nothing: an interval that wide would have been believed without collecting any data. Confidence and precision pull against each other for a given sample, and a 100% interval would have to run from minus infinity to plus infinity. The level is chosen to balance the two, and 95% is the common convention. To get both high confidence and a narrow interval you need a smaller standard error, which means more data (Part 3).</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>The margin of error</h2>
+<p>The amount added to and subtracted from the sample mean is the margin of error, <span class="math">E</span>. It has three ingredients: the multiplier, the spread of the population and the size of the sample.</p>
+<div class="formula">
+  <p><span class="math">E = 2 · σ/√n</span> &nbsp;&nbsp; <span class="r">at about 95% confidence; with another level, the 2 is replaced by that level's multiplier</span></p>
+</div>
+<p>A smaller margin of error means a more precise estimate. There are two ways to get one: lower the confidence level, which Part 2 showed, or raise the sample size.</p>
+
+<div class="exp" id="exp3">
+  <h3>3. Four times the data, half the margin <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>normal population, μ = 50, σ = 10</span><span>n = 25, then 100 and 400</span><span>x̄ ± 2 standard errors</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="ci" data-load='{"shape":"normal","mu":50,"sigma":10,"n":25,"k":2,"known":true,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Record the margin of error at <span class="math">n</span> = 25. Change <span class="math">n</span> to 100 and then to 400, and record it each time. At each sample size press Run 10,000 and note the long-run share of intervals containing μ. Then put <span class="math">n</span> back to 25 and change σ to 20.</p><details class="sol"><summary>Solution</summary><p>The margin of error is 4.00 at n = 25, 2.00 at n = 100 and 1.00 at n = 400. The long-run share containing μ is 95.7%, 95.5% and 95.6%: the same at every sample size. With σ = 20 and n = 25 the margin of error doubles to 8.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Multiplying the sample size by four halves the margin of error. The confidence level does not change with <span class="math">n</span>: a bigger sample gives a narrower interval, not a more trustworthy one.</p><details class="sol"><summary>Solution</summary><p>The sample size enters through √n, so quadrupling n divides the standard error, and with it the margin of error, by two. The share of intervals that contain μ is set by the multiplier alone and stays near 95% throughout. What a larger sample buys is precision at the same confidence. A more variable population works the other way: doubling σ doubles the margin of error.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A colleague wants to cut the margin of error of a survey in half and proposes doubling the number of people surveyed. Will that do it?</p><details class="sol"><summary>Solution</summary><p>No. Doubling n divides the margin of error by √2, about 1.41, so it falls by only 29%. Halving it takes four times as many people. Precision is bought at a quadratic price, the same point Unit 9 made about the standard error.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>A test is a distance</h2>
+<p>A hypothesis is a claim about a population parameter: "the mean monthly revenue per customer is $11". A hypothesis test asks whether a sample is consistent with the claim. The claim being tested is the null hypothesis, <span class="math">H<sub>0</sub></span>, and it always contains the equals sign. Its opposite is the alternative hypothesis, <span class="math">H<sub>a</sub></span>.</p>
+<div class="formula">
+  <p><span class="math">H<sub>0</sub>: μ = μ<sub>0</sub></span> &nbsp;&nbsp; <span class="r">against</span> &nbsp;&nbsp; <span class="math">H<sub>a</sub>: μ ≠ μ<sub>0</sub></span></p>
+</div>
+<p>The reasoning is proof by contradiction. Assume the claim is true. Then sample means would fall around <span class="math">μ<sub>0</sub></span>, and about 95% of them within two standard errors of it. So measure how far the sample mean you actually got is from the claimed value, in standard errors:</p>
+<div class="formula">
+  <p><span class="math">z = (x̄ − μ<sub>0</sub>) <span class="r">/</span> (s/√n)</span></p>
+  <p><span class="r">More than two standard errors away, in either direction: reject the claim. Otherwise: do not reject it.</span></p>
+</div>
+<p>A sample mean that far from the claimed value would turn up less than 5% of the time if the claim were true, so either something rare happened or the claim is wrong. That 5% is the level of significance of the test. The panel draws the picture: the curve is where sample means would fall if the claim were true, the red tails are the rejection region, and the green bar underneath is the interval from Part 1, built around your sample mean.</p>
+
+<section class="lab" id="lab-test" aria-label="Interactive: testing a claimed value of the mean">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The claim and the sample</span>
+      <div class="params">
+        <div class="g"><span>claimed mean μ<sub>0</sub></span><input type="number" id="t-mu0" value="11" step="any" aria-label="Claimed mean"></div>
+        <div class="g"><span>sample mean x̄</span><input type="number" id="t-xbar" value="12" step="any" aria-label="Sample mean"></div>
+        <div class="g"><span>standard deviation</span><input type="number" id="t-sd" value="2.75" min="0" step="any" aria-label="Standard deviation"></div>
+        <div class="g"><span>sample size n</span><input type="number" id="t-n" value="65" min="2" step="1" aria-label="Sample size"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Threshold, in standard errors</span>
+      <div class="seg" role="group" aria-label="Threshold" id="t-kseg">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+      <div class="hint">Levels of significance of 10%, 5%, about 5% (the working value) and 1%, for a two-tailed test.</div>
+    </div>
+    <div class="statusline" id="t-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="t-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="t-title">Where sample means would fall if the claim were true</h3>
+      <canvas id="t-plot" class="hero" role="img" aria-label="Normal curve centered on the claimed mean with the rejection regions shaded, the sample mean marked, and the interval around the sample mean drawn underneath"></canvas>
+      <div class="legend"><span><i class="fit"></i>sample means, if the claim were true</span><span><i class="bar rejbar"></i>rejection region</span><span><i class="mean"></i>your sample mean</span><span><i class="bar pbar"></i>p-value: as far out or farther</span><span><i class="const"></i>interval around x̄</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard error</div><div class="v fit" id="ts-se">–</div></div>
+        <div class="stat"><div class="k">Distance from the claim, in standard errors</div><div class="v" id="ts-z">–</div></div>
+        <div class="stat"><div class="k">Decision</div><div class="v" id="ts-dec">–</div></div>
+        <div class="stat"><div class="k">p-value, two-tailed</div><div class="v" id="ts-p">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Interval around the sample mean</div><div class="v const" id="ts-ci">–</div></div>
+        <div class="stat"><div class="k">The claimed value is</div><div class="v" id="ts-in">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. Monthly revenue: is the claim believable? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>claim: μ = 11</span><span>x̄ = 12</span><span>s = 2.75</span><span>n = 65</span><span>threshold 2</span><button class="b link" data-lab="test" data-load='{"mu0":11,"xbar":12,"sd":2.75,"n":65,"k":2}' type="button">Load these settings</button></div>
+  <p>A mobile phone company's analysts claim that average monthly revenue per customer in one market is $11. A random sample of 65 customers has a mean of $12 and a standard deviation of $2.75.</p>
+  <div class="block try"><p class="tag">Do this</p><p>State the null and alternative hypotheses. Read the standard error, the distance of the sample mean from the claimed value in standard errors, and the decision. Then read the interval around the sample mean and say whether $11 is inside it.</p><details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ = 11 against H<sub>a</sub>: μ ≠ 11. The standard error is 2.75/√65 = 0.3411. The sample mean is (12 − 11)/0.3411 = 2.93 standard errors above the claimed value, more than two, so the claim is rejected. The interval is 12 ± 2(0.3411), from 11.318 to 12.682, and $11 is outside it.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The test and the interval give the same verdict, and they always will: the claimed value is outside the interval exactly when the sample mean is more than the threshold number of standard errors from it.</p><details class="sol"><summary>Solution</summary><p>Both ask the same question about the same distance. "Is x̄ more than two standard errors from μ<sub>0</sub>?" is the test. "Is μ<sub>0</sub> more than two standard errors from x̄?" is whether it falls outside the interval. So a two-tailed test at the 5% level and a 95% confidence interval cannot disagree. Type other claimed values into the panel: every value between 11.318 and 12.682 is not rejected, and every value outside is.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The claim was rejected. Has the sample proved that the mean is not $11? And had it not been rejected, would that have proved the mean is $11?</p><details class="sol"><summary>Solution</summary><p>Neither is proof, and the two cases are not symmetric. Rejecting means the sample would be rare, less than 5% likely, if the claim were true; that is strong evidence against the claim, with a known risk of being wrong. Not rejecting means only that the sample is consistent with the claim. It is consistent with many other values too, everything inside the interval, so it does not single out the claimed one. That is why the wording is "do not reject" and never "accept".</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Mileage: the level can change the answer <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>claim: μ = 31</span><span>x̄ = 31.308</span><span>σ = 0.80</span><span>n = 40</span><span>threshold 2, then 2.576</span><button class="b link" data-lab="test" data-load='{"mu0":31,"xbar":31.308,"sd":0.8,"n":40,"k":2}' type="button">Load these settings</button></div>
+  <p>An automaker tests 40 cars of a new model and finds a mean of 31.308 miles per gallon. The population standard deviation is 0.80. A tax credit depends on whether the model's true mean mileage could be as low as 31.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the distance from 31 in standard errors, the decision and the interval at a threshold of 2. Then switch the threshold to 2.576 and read all three again.</p><details class="sol"><summary>Solution</summary><p>The standard error is 0.80/√40 = 0.1265 and the sample mean is 2.43 standard errors above 31. At a threshold of 2 the claim μ = 31 is rejected, and the interval is 31.055 to 31.561, entirely above 31. At 2.576 the claim is not rejected, and the interval is 30.982 to 31.634, which includes 31.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The data did not change between the two answers. A distance of 2.43 standard errors is beyond the 5% threshold and inside the 1% threshold, so the verdict depends on the level chosen.</p><details class="sol"><summary>Solution</summary><p>A stricter level of significance moves the threshold further out and makes a claim harder to reject. At 5% the sample is enough to conclude that mean mileage is not 31; at 1% it is not. Because the choice of level can decide the outcome, it has to be made before the data are seen, on the grounds of how costly a wrong rejection would be. Choosing it afterwards to get the answer you want is not a test.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. A sample that settles nothing <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>claim: μ = 1.5</span><span>x̄ = 1.3</span><span>s = 0.9</span><span>n = 10</span><span>threshold 2</span><button class="b link" data-lab="test" data-load='{"mu0":1.5,"xbar":1.3,"sd":0.9,"n":10,"k":2}' type="button">Load these settings</button></div>
+  <p>A publisher claims that magazines of a certain kind sell a mean of 1.5 million copies a week. A sample of 10 comparable titles sold a mean of 1.3 million last week, with a standard deviation of 0.9 million.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the distance, the decision and the interval. How wide is the interval compared with the 0.2 million gap between the sample mean and the claim?</p><details class="sol"><summary>Solution</summary><p>The standard error is 0.9/√10 = 0.2846, and the sample mean is 0.70 standard errors below the claimed value. The claim is not rejected. The interval runs from 0.731 to 1.869 million, about 1.14 million wide, more than five times the gap in question.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The claim survives, but so would a claim of 0.8 million or 1.8 million. With ten titles the standard error is too large for the sample to tell these apart.</p><details class="sol"><summary>Solution</summary><p>Failing to reject is weak when the interval is wide: the data are consistent with the claim and with values far from it. The publisher's figure has not been confirmed; it has merely not been contradicted by a small sample. A larger sample would shrink the standard error and might give a different verdict. With only ten observations and an estimated standard deviation, the two-standard-error rule is itself a little generous; Part 8 says by how much.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Two kinds of error</h2>
+<p>A test can be wrong in two ways, and which one is possible depends on the truth, which you do not know.</p>
+<div class="cmp-wrap"><table class="cmp outcomes">
+  <thead><tr><th></th><th>The claim is true</th><th>The claim is false</th></tr></thead>
+  <tbody>
+    <tr><td>Do not reject the claim</td><td>Correct</td><td class="truth">Type II error</td></tr>
+    <tr><td>Reject the claim</td><td class="truth">Type I error</td><td>Correct</td></tr>
+  </tbody>
+</table></div>
+<p>A Type I error is rejecting a claim that is true, like convicting an innocent defendant. Its probability is the level of significance, which you choose. A Type II error is failing to reject a claim that is false, like acquitting a guilty one. Its probability depends on how far the truth is from the claim and on the sample size. The power of a test is the probability that it rejects a false claim: one minus the probability of a Type II error.</p>
+<p>The panel plays out many tests of the claim <span class="math">μ = μ<sub>0</sub></span> when the true mean is whatever you set it to. The red area is the share of samples that lead to rejection.</p>
+
+<section class="lab" id="lab-err" aria-label="Interactive: Type I error, Type II error and power">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The claim and the population</span>
+      <div class="params">
+        <div class="g"><span>claimed mean μ<sub>0</sub></span><input type="number" id="e-mu0" value="50" step="any" aria-label="Claimed mean"></div>
+        <div class="g"><span>standard deviation σ</span><input type="number" id="e-sigma" value="10" min="0" step="any" aria-label="Population standard deviation"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-mu">True mean μ: <span id="e-mu-v">50</span></label>
+      <input type="range" id="e-mu" min="40" max="60" step="0.5" value="50">
+      <div class="hint">At 50 the claim is true. Anywhere else it is false.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-n">Sample size n: <span id="e-n-v">25</span></label>
+      <input type="range" id="e-n" min="4" max="400" step="1" value="25">
+    </div>
+    <div class="ctl">
+      <span class="t">Threshold, in standard errors</span>
+      <div class="seg" role="group" aria-label="Threshold" id="e-kseg">
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+      <div class="hint">About the 5% level, and the 1% level.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="e-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="e-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="e-sim">Run 10,000 tests</button></div>
+    <div class="statusline" id="e-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="e-title">The claim is true</h3>
+      <canvas id="e-plot" class="hero" role="img" aria-label="The distribution of sample means under the claim and under the true mean, with the share of samples that reject the claim shaded"></canvas>
+      <div class="legend"><span><i class="fit"></i>sample means if the claim were true</span><span><i class="const"></i>sample means as they really are</span><span><i class="bar rejbar2"></i>samples that reject the claim</span><span><i class="bar missbar"></i>samples that fail to reject a false claim</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard error</div><div class="v fit" id="es-se">–</div></div>
+        <div class="stat"><div class="k">The claim is rejected when x̄ is</div><div class="v" id="es-reg">–</div></div>
+        <div class="stat"><div class="k" id="es-kind">Type I error rate</div><div class="v truth" id="es-pr">–</div></div>
+        <div class="stat"><div class="k">Type II error rate</div><div class="v" id="es-beta">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Share of 10,000 simulated tests that rejected</div><div class="v" id="es-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. A true claim, tested 10,000 times <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>claim: μ = 50, and it is true</span><span>σ = 10</span><span>n = 25</span><span>threshold 2</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="err" data-load='{"mu0":50,"mu":50,"sigma":10,"n":25,"k":2,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The true mean equals the claimed value, so every rejection is a mistake. Read the Type I error rate, then press Run 10,000 tests and read the share that rejected.</p><details class="sol"><summary>Solution</summary><p>The claim is rejected when the sample mean is below 46 or above 54, which is two standard errors of 2 either side of 50. The curve puts 4.6% of sample means out there. With seed 123, 4.3% of the 10,000 simulated tests rejected the true claim.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With a threshold of two standard errors, a true claim is rejected in about 5 tests out of 100. That rate is the level of significance, and it is set by the threshold alone, whatever the sample size.</p><details class="sol"><summary>Solution</summary><p>When the claim is true, sample means follow the blue curve, and the test rejects whenever one lands in the tails beyond two standard errors: 4.6% of the time under the normal curve, 5% exactly with 1.96. Change n in the panel: the rejection limits move closer to 50, but the area beyond them stays the same. The researcher chooses this risk in advance by choosing the threshold.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. A false claim: missing it, and catching it <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>claim: μ = 50</span><span>true mean 52, then 54 and 56</span><span>σ = 10</span><span>n = 25, then 100 and 400</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="err" data-load='{"mu0":50,"mu":52,"sigma":10,"n":25,"k":2,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The claim is now false: the true mean is 52. Read the power and the Type II error rate, and run the 10,000 tests. Move the true mean to 54 and to 56. Then put it back at 52 and raise <span class="math">n</span> to 100 and to 400.</p><details class="sol"><summary>Solution</summary><p>Seed 123, n = 25. True mean 52: power 16.0% (simulated 16.0%), Type II error rate 84.0%. True mean 54: power 50.0% (50.0%). True mean 56: power 84.1% (83.7%). With the true mean back at 52: at n = 100 the power is 50.0% (49.9%), and at n = 400 it is 97.7% (97.8%).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A false claim is easy to miss when the truth is close to it and the sample is small. Power rises as the truth moves further from the claim, and it rises with the sample size.</p><details class="sol"><summary>Solution</summary><p>What matters is the distance between the true mean and the claimed one, measured in standard errors. At n = 25 the standard error is 2, so a true mean of 52 is one standard error away and the test catches it only 16% of the time. A true mean of 54 is two standard errors away, right on the rejection limit, and half the samples fall beyond it. Raising n to 100 halves the standard error, which puts 52 two standard errors away and brings the power to 50%; at n = 400 it is four standard errors away and almost never missed.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A study with a small sample "finds no significant difference" from a claimed value. Using this experiment, explain why that is weak evidence that the claim is true.</p><details class="sol"><summary>Solution</summary><p>Failing to reject happens 95% of the time when the claim is true, but it also happens 84% of the time when the truth is a full standard error away at this sample size. The outcome is nearly as likely under a false claim as under a true one, so it cannot distinguish them. "Not significant" from a small sample often means "not enough data to tell", which is why a null hypothesis is never said to be accepted.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. A stricter threshold <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>claim: μ = 50</span><span>true mean 50, then 54</span><span>σ = 10</span><span>n = 25</span><span>threshold 2.576</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="err" data-load='{"mu0":50,"mu":50,"sigma":10,"n":25,"k":2.576,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the threshold at 2.576 and the claim true, read the Type I error rate and run the tests. Then move the true mean to 54 and read the power. Compare both with what the threshold of 2 gave in experiments 7 and 8.</p><details class="sol"><summary>Solution</summary><p>Seed 123. With the claim true, the Type I error rate is 1.0% (simulated 0.9%), down from 4.6%. With a true mean of 54, the power is 28.2% (simulated 28.2%), down from 50.0%, so the Type II error rate has risen from 50.0% to 71.8%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For a given sample, the two error rates trade against each other. Moving the threshold out makes false rejections rarer and missed detections more common.</p><details class="sol"><summary>Solution</summary><p>A stricter level of significance demands stronger evidence before rejecting. That protects a true claim, and it equally protects a false one. Which error to guard against depends on what each costs: a court sets a very strict level because convicting the innocent is the worse mistake. The only way to reduce both at once is a larger sample.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 6 -->
+<h2 id="part6"><span class="partno">Part 6</span>The p-value</h2>
+<p>"Reject" and "do not reject" throw away information: a sample mean 2.1 standard errors from the claim and one 6 standard errors away get the same verdict. The p-value keeps it. It is the probability, if the claim were true, of getting a sample mean at least as far from the claimed value as the one observed, in either direction. In the Part 4 panel it is the amber area in the two tails.</p>
+<p>A small p-value means the sample would be rare under the claim, which is evidence against the claim. The rule that matches a 5% level of significance is: reject when the p-value is below 0.05. Software reports p-values for every test it runs, including the regression output in Units 13 and 14, so reading one matters more than computing one.</p>
+
+<div class="exp" id="exp10">
+  <h3>10. Four samples, four p-values <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>the samples of experiments 4, 5 and 6, and one more</span><button class="b link" data-lab="test" data-load='{"mu0":11,"xbar":12,"sd":2.75,"n":65,"k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings reload the revenue sample of experiment 4. Read its p-value and look at the amber area. Do the same for the mileage sample (claim 31, mean 31.308, standard deviation 0.80, n = 40) and the magazine sample (claim 1.5, mean 1.3, standard deviation 0.9, n = 10). Then enter a fourth: a claim that mean daily sales are 7,500, with a sample mean of 7,900, a standard deviation of 1,500 and n = 24.</p><details class="sol"><summary>Solution</summary><p>Revenue: 2.93 standard errors, p-value 0.0034. Mileage: 2.43 standard errors, p-value 0.0149. Magazines: 0.70 standard errors, p-value 0.4822. Daily sales: the standard error is 1,500/√24 = 306.2, the sample mean is 1.31 standard errors above the claim, and the p-value is 0.1914.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The further the sample mean is from the claim, the smaller the p-value. At the 5% level the first two claims are rejected and the last two are not. At the 1% level only the first is rejected, which is what experiment 5 found for the mileage sample.</p><details class="sol"><summary>Solution</summary><p>Each p-value says how often a sample this far from the claim would occur if the claim were true: about 3 times in 1,000 for the revenue sample, 15 in 1,000 for mileage, and nearly half the time for the magazines. Comparing it with the level of significance gives the decision: 0.0034 and 0.0149 are below 0.05; 0.1914 and 0.4822 are not. Only 0.0034 is below 0.01. A reader who is given the p-value can apply whatever level suits them.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A p-value is not the probability that the claim is true. It is computed assuming the claim is true, so it cannot also be the chance of that assumption. A p-value of 0.19 does not mean a 19% chance the claim holds; it means samples at least this far from the claim happen 19% of the time when it does hold.</p></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. The p-value and the threshold are one rule <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>claim: μ = 50</span><span>x̄ = 54</span><span>standard deviation 10</span><span>n = 25</span><span>threshold 2</span><button class="b link" data-lab="test" data-load='{"mu0":50,"xbar":54,"sd":10,"n":25,"k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The standard error is 2, so a sample mean of 54 is exactly two standard errors from the claim. Read the p-value. Then change the sample mean to 53.92, to 53.29 and to 55.152, reading the distance and the p-value each time.</p><details class="sol"><summary>Solution</summary><p>At 54 the distance is 2.00 and the p-value is 0.0455. At 53.92 the distance is 1.96 and the p-value is 0.0500. At 53.29 the distance is 1.645 (the panel shows two decimals, 1.64) and the p-value is 0.1000. At 55.152 the distance is 2.58 and the p-value is 0.0100.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Each threshold in Part 2 is the distance at which the p-value equals that level of significance: 1.645 for 10%, 1.96 for 5%, 2.576 for 1%. "The p-value is below 0.05" and "the sample mean is more than 1.96 standard errors from the claim" are the same statement.</p><details class="sol"><summary>Solution</summary><p>The p-value is the area in the two tails beyond the observed distance, and the threshold is the distance that leaves a chosen area there. So comparing the distance with the threshold and comparing the p-value with the level of significance must agree. The working value of two corresponds to a p-value of 0.0455: slightly stricter than 1.96, and close enough that the two give the same decision except for samples that land between them.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 7 (LONG COURSE) -->
+<details class="longpart" open>
+<summary><h2 id="part7"><span class="partno">Part 7</span>Planning a sample size <span class="tag-long">Long course</span></h2></summary>
+<p>Part 3 ran from the sample size to the margin of error. Planning a study runs the other way: decide how precise the estimate has to be, then find the sample size that delivers it. Solve the margin-of-error formula for <span class="math">n</span>:</p>
+<div class="formula">
+  <p><span class="math">n = (2σ / E)²</span> &nbsp;&nbsp; <span class="r">rounded up to the next whole number</span></p>
+</div>
+<p>The population standard deviation is rarely known at the planning stage. It is replaced by a figure expected to be at least as large as the true one: the standard deviation of a small pilot sample, a value from past data, or the range of the data divided by six.</p>
+
+<section class="lab" id="lab-size" aria-label="Interactive: the sample size needed for a margin of error">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">What is known and what is wanted</span>
+      <div class="params">
+        <div class="g"><span>standard deviation σ</span><input type="number" id="n-sigma" value="400" min="0" step="any" aria-label="Standard deviation"></div>
+        <div class="g"><span>margin of error E</span><input type="number" id="n-e" value="50" min="0" step="any" aria-label="Margin of error wanted"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Multiplier</span>
+      <div class="seg" role="group" aria-label="Multiplier" id="n-kseg">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+    </div>
+    <div class="statusline" id="n-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="n-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The sample size a margin of error requires</h3>
+      <canvas id="n-plot" class="mid" role="img" aria-label="Curve of the sample size needed against the margin of error wanted, with the chosen margin marked"></canvas>
+      <div class="legend"><span><i class="fit"></i>sample size needed</span><span><i class="dot ambdot"></i>the margin of error you asked for</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Multiplier</div><div class="v" id="ns-k">–</div></div>
+        <div class="stat"><div class="k">(multiplier × σ / E)²</div><div class="v" id="ns-raw">–</div></div>
+        <div class="stat"><div class="k">Sample size, rounded up</div><div class="v fit" id="ns-n">–</div></div>
+        <div class="stat"><div class="k">Sample size for half that margin</div><div class="v" id="ns-half">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. How many tourists? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>σ = 400</span><span>E = 50, then 25</span><span>multiplier 2, then 1.96</span><button class="b link" data-lab="size" data-load='{"sigma":400,"e":50,"k":2}' type="button">Load these settings</button></div>
+  <p>A marketer wants to estimate the average amount tourists spend over a holiday weekend, to within $50, with about 95% confidence. The population standard deviation is taken to be $400.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the sample size needed. Change the margin of error to $25 and read it again. Then switch the multiplier to 1.96 and repeat both.</p><details class="sol"><summary>Solution</summary><p>With the working value of 2: (2 × 400/50)² = 256 tourists for a margin of $50, and (2 × 400/25)² = 1,024 for $25. With 1.96: 245.9, rounded up to 246, and 983.4, rounded up to 984.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Halving the margin of error multiplies the sample size by four. The answer is always rounded up, so the margin of error is met, not just missed.</p><details class="sol"><summary>Solution</summary><p>E appears squared in the denominator, so the price of precision is quadratic, the same fact as in Part 3 read in the other direction. Rounding 245.9 down to 245 would leave the margin of error a little over $50; rounding up slightly over-satisfies it. The working value of 2 asks for about 4% more observations than 1.96, a small insurance premium for a rule that is easy to carry.</p></details></div>
+</div>
+</details>
+
+<!-- =================================================================== PART 8 (LONG COURSE) -->
+<details class="longpart" open>
+<summary><h2 id="part8"><span class="partno">Part 8</span>Small samples: where two standard errors falls short <span class="tag-long">Long course</span></h2></summary>
+<p>Everything so far measured distance in units of <span class="math">σ/√n</span>, as if the population standard deviation were known. It almost never is. In practice it is replaced by the sample standard deviation <span class="math">s</span>, and <span class="math">s</span> is itself an estimate that varies from sample to sample. With a large sample it is close to <span class="math">σ</span> and nothing changes. With a small sample it is often too small, the interval comes out too narrow, and it covers <span class="math">μ</span> less often than advertised.</p>
+<p>The table gives the exact figures for a normal population. The last column is the multiplier that restores 95% coverage. It comes from Student's t distribution, a bell-shaped curve with fatter tails than the normal, indexed by its degrees of freedom, <span class="math">n − 1</span>.</p>
+<div class="cmp-wrap"><table class="cmp small" id="small-table"></table></div>
+<p>The experiment uses the panel in Part 1, switched to build each interval from its own sample's <span class="math">s</span>.</p>
+
+<div class="exp" id="exp13">
+  <h3>13. Intervals built from s <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>normal population, μ = 50, σ = 10</span><span>n = 5, then 10 and 30</span><span>x̄ ± 2 s/√n</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="ci" data-load='{"shape":"normal","mu":50,"sigma":10,"n":5,"k":2,"known":false,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Draw 100 samples and look at the widths of the intervals. Then press Run 10,000 and read the long-run share containing μ. Repeat at <span class="math">n</span> = 10 and <span class="math">n</span> = 30. Then go back to <span class="math">n</span> = 5 and switch the population to Skewed.</p><details class="sol"><summary>Solution</summary><p>Seed 123. At n = 5, 86 of the first 100 intervals contain μ and the long-run share is 88.6%. At n = 10 it is 92.5%, and at n = 30 it is 95.0%. The intervals are no longer the same width: each uses its own s. With the skewed population at n = 5 the long-run share falls to 82.2%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With five observations, "plus and minus two standard errors" covers μ about 88% of the time, not 95%. By thirty observations the shortfall has gone. The intervals that miss are mostly the short ones.</p><details class="sol"><summary>Solution</summary><p>The simulated shares match the table: 88.4%, 92.3% and 94.5% in theory at n = 5, 10 and 30. A sample that happens to have a small s gets a narrow interval, and narrow intervals are the ones that miss. The remedy is a larger multiplier taken from the t distribution: 2.776 at n = 5, 2.262 at n = 10, 2.045 at n = 30. This is why the two-standard-error rule comes with a condition, a sample of about 30 or more. A skewed population makes matters worse at small n, because the central limit theorem has not yet made the sample mean normal.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The rule of two standard errors is for a 5% level, two tails and a sample of about 30 or more. For a small sample, a different level or a one-tailed question, use software, which applies the t distribution automatically, or the table-based material below.</p></div>
+</div>
+</details>
+
+<details class="tables" id="tables">
+  <summary><span>Tables: intervals and tests from printed z and t tables</span><span class="tag-tables">Tables</span><span class="tag-long short-only" hidden>Long course</span></summary>
+  <div class="tbody">
+    <p>The slides and the videos for this unit work every interval and test from two printed tables. The z-table gives the area under the standard normal curve between 0 and <span class="math">z</span>. The t-table gives, for each number of degrees of freedom, the value of <span class="math">t</span> that leaves a stated area in one tail. Which table to use:</p>
+    <ul>
+      <li>σ known and the population normal, or any population with <span class="math">n</span> ≥ 30: the z-table.</li>
+      <li>σ unknown and estimated by <span class="math">s</span>: the t-table, with <span class="math">n − 1</span> degrees of freedom. For <span class="math">n</span> ≥ 30 the z-table is a common approximation; the t-table is technically correct.</li>
+    </ul>
+    <h3 class="tq">The z-table</h3>
+    <div class="zlook">
+      <label for="z-in">Look up <span class="math">z</span> =</label>
+      <input type="number" id="z-in" value="1.31" step="0.01" min="-3.09" max="3.09">
+      <span id="z-out"></span>
+    </div>
+    <div class="cmp-wrap"><table class="ztable" id="z-table" aria-label="One-sided standard normal table: the probability that Z is between 0 and z"></table></div>
+    <h3 class="tq">The t-table</h3>
+    <div class="zlook">
+      <label for="t-df">Degrees of freedom</label>
+      <input type="number" id="t-df" value="14" step="1" min="1">
+      <label for="t-col">Area in one tail</label>
+      <select id="t-col" style="width:auto"><option value="0">.100</option><option value="1">.050</option><option value="2" selected>.025</option><option value="3">.010</option><option value="4">.005</option></select>
+      <span id="t-out"></span>
+    </div>
+    <div class="cmp-wrap"><table class="ztable ttable" id="t-table" aria-label="Student's t table: the value of t that leaves a given area in one tail, by degrees of freedom"></table></div>
+    <p class="cap">Type values or click a cell. For a confidence interval, read the column by its confidence level. For a one-tailed test at level α, use the column with α in one tail; for a two-tailed test, the column with α in two tails.</p>
+
+    <h3 class="tq">Intervals by table</h3>
+    <ol class="q">
+      <li>A vendor's shipment times are normal with σ = 3.5 days. A sample of 20 shipments has a mean of 7.5 days. Find a 99% confidence interval for the mean shipment time.<details class="sol"><summary>Solution</summary><p>σ is known, so the multiplier is z = 2.576 for 99%. The margin of error is 2.576 × 3.5/√20 = 2.02, and the interval is 7.5 ± 2.02: 5.48 to 9.52 days. The manager is 99% confident that the vendor's mean shipping time is in that range. It is incorrect to say that the probability that μ lies between 5.48 and 9.52 is 0.99.</p></details></li>
+      <li>Mileage (experiment 5): x̄ = 31.308, σ = 0.80, n = 40. Find the 95% and the 99% confidence intervals. A tax credit requires the lower limit to be at least 31.<details class="sol"><summary>Solution</summary><p>95%: 31.308 ± 1.96 × 0.80/√40 = 31.308 ± 0.248, which is 31.060 to 31.556. The lower limit is above 31, so the automaker receives the credit. 99%: 31.308 ± 2.576 × 0.1265 = 31.308 ± 0.326, which is 30.982 to 31.634. The lower limit is now below 31, and the credit is lost. Raising the confidence level widened the interval.</p></details></li>
+      <li>For each sample, give the 90%, 95% and 99% confidence intervals. (a) x̄ = 45.33, σ = 5.57, n = 90. (b) x̄ = 10.35, σ = 2.30, n = 64. (c) x̄ = 1.24, s = 0.36, n = 25.<details class="sol"><summary>Solution</summary><p>(a) The standard error is 5.57/√90 = 0.587. With 1.645, 1.96 and 2.576: 44.36 to 46.30; 44.18 to 46.48; 43.82 to 46.84. (b) The standard error is 2.30/√64 = 0.2875: 9.88 to 10.82; 9.79 to 10.91; 9.61 to 11.09. (c) σ is estimated and n is below 30, so use the t-table with 24 degrees of freedom: 1.711, 2.064 and 2.797. The standard error is 0.36/√25 = 0.072: 1.117 to 1.363; 1.091 to 1.389; 1.039 to 1.441.</p></details></li>
+      <li>Five customers spent $3.55, $4.90, $7.44, $5.60 and $6.27. Give the 90%, 95% and 99% confidence intervals for mean spending.<details class="sol"><summary>Solution</summary><p>The sample mean is 5.552 and the sample standard deviation is 1.459, so the standard error is 1.459/√5 = 0.6525. With 4 degrees of freedom the t-table gives 2.132, 2.776 and 4.604. The intervals are 5.552 ± 1.391, ± 1.812 and ± 3.004: 4.16 to 6.94; 3.74 to 7.36; 2.55 to 8.56. Two standard errors would have given 4.25 to 6.86, which Part 8 showed is only an 88% interval at this sample size.</p></details></li>
+      <li>A bank limits the mean debt-to-equity ratio of its commercial loans to 1.5. A sample of 15 accounts has a mean ratio of 1.343 and a standard deviation of 0.192. Find a 95% confidence interval, assuming a normal population. Does the portfolio comply?<details class="sol"><summary>Solution</summary><p>With 14 degrees of freedom and 0.025 in one tail, t = 2.145. The margin of error is 2.145 × 0.192/√15 = 0.106, and the interval is 1.237 to 1.449. The whole interval is below 1.5, which is strong evidence that the portfolio complies.</p></details></li>
+      <li>Sample sizes with table values. (a) E = 5, σ = 35, 90% confidence. (b) An interval of length 3, σ = 12.5, 95% confidence. (c) E = 5, with a pilot sample of 25 giving s = 4.5, 90% confidence. (d) E = 2.5, with the five customers of question 4 as the pilot, 99% confidence.<details class="sol"><summary>Solution</summary><p>(a) (1.645 × 35/5)² = 132.6, so 133. (b) A length of 3 is a margin of error of 1.5: (1.96 × 12.5/1.5)² = 266.8, so 267. (c) σ is estimated from a pilot of 25, so use t with 24 degrees of freedom, 1.711: (1.711 × 4.5/5)² = 2.4, so 3. (d) t with 4 degrees of freedom at 99% is 4.604, and s = 1.459: (4.604 × 1.459/2.5)² = 7.2, so 8.</p></details></li>
+    </ol>
+
+    <h3 class="tq">Tests by table: the critical-value approach</h3>
+    <p>Convert the sample mean to a test statistic, find the critical value for the level of significance, and reject <span class="math">H<sub>0</sub></span> if the test statistic falls in the rejection region. A lower-tail test puts all of α in the left tail, an upper-tail test puts it in the right tail, and a two-tailed test puts α/2 in each.</p>
+    <ol class="q">
+      <li>A new product goes ahead only if its mean production cost is below $10. In 40 production runs the mean cost is $9, and σ = $1 is known. Test at α = 0.05.<details class="sol"><summary>Solution</summary><p>What is to be shown goes in the alternative: H<sub>0</sub>: μ ≥ 10 against H<sub>a</sub>: μ &lt; 10, a lower-tail test. The critical value leaves 0.05 in the left tail: the area between 0 and z is 0.45, so z = −1.645. The test statistic is z = (9 − 10)/(1/√40) = −6.32. Since −6.32 is below −1.645, reject H<sub>0</sub>: there is strong evidence that the mean cost is below $10.</p></details></li>
+      <li>To get a loan, a retailer must show that mean daily sales exceed $7,500. Sales are normal with σ = $1,500, and 24 days average $7,900. Test at α = 0.10.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ ≤ 7,500 against H<sub>a</sub>: μ &gt; 7,500, an upper-tail test. The critical value leaves 0.10 in the right tail: the area between 0 and z is 0.40, so z = 1.28. The test statistic is z = (7,900 − 7,500)/(1,500/√24) = 1.31. Since 1.31 is above 1.28, reject H<sub>0</sub>: at the 10% level there is evidence that mean daily sales exceed $7,500.</p></details></li>
+      <li>Ten customers of an internet business report incomes, in thousands of dollars, of 50, 65, 32, 48, 60, 52, 85, 90, 105 and 68. Test the claim that mean income exceeds $50,000 at the 10% level, assuming a normal population.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ ≤ 50 against H<sub>a</sub>: μ &gt; 50. σ is unknown and n = 10, so use t with 9 degrees of freedom and 0.10 in one tail: 1.383. The sample mean is 65.5 and the sample standard deviation is 22.18, so t = (65.5 − 50)/(22.18/√10) = 2.21. Since 2.21 is above 1.383, reject H<sub>0</sub>: there is evidence that mean income exceeds $50,000.</p></details></li>
+      <li>Magazines (experiment 6): claim μ = 1.5 million; x̄ = 1.3, s = 0.9, n = 10. Test at α = 0.01, assuming a normal population.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ = 1.5 against H<sub>a</sub>: μ ≠ 1.5, a two-tailed test. With 9 degrees of freedom and 0.005 in each tail, the critical values are ±3.250. The test statistic is t = (1.3 − 1.5)/(0.9/√10) = −0.70, which is between them, so do not reject H<sub>0</sub>. The claim has not been proved; there was not sufficient evidence to overturn it.</p></details></li>
+      <li>Test each at the 5% level. (a) H<sub>0</sub>: μ ≥ 3, with s = 1.25, n = 40, x̄ = 2.2. (b) H<sub>a</sub>: μ ≠ 16, with s = 3.3, n = 20, x̄ = 12.67. (c) H<sub>0</sub>: μ ≤ 40, with s = 0.5, n = 91, x̄ = 41.9. (d) H<sub>0</sub>: μ = 5, with the five customers of the interval questions.<details class="sol"><summary>Solution</summary><p>(a) H<sub>a</sub>: μ &lt; 3, lower tail, critical value −1.645. z = (2.2 − 3)/(1.25/√40) = −4.05: reject. (b) H<sub>0</sub>: μ = 16, two tails. n = 20, so t with 19 degrees of freedom: ±2.093. t = (12.67 − 16)/(3.3/√20) = −4.51: reject. (c) H<sub>a</sub>: μ &gt; 40, upper tail. The z critical value is 1.645; t with 90 degrees of freedom is 1.662. The statistic is (41.9 − 40)/(0.5/√91) = 36.25: reject by either table. (d) H<sub>a</sub>: μ ≠ 5, two tails, t with 4 degrees of freedom: ±2.776. t = (5.552 − 5)/0.6525 = 0.85: do not reject.</p></details></li>
+    </ol>
+
+    <h3 class="tq">Tests by table: the p-value approach</h3>
+    <p>Find the area beyond the test statistic, in the direction of the alternative. For a two-tailed test, double it. Reject <span class="math">H<sub>0</sub></span> if the p-value is below α.</p>
+    <ol class="q">
+      <li>Daily sales again: an upper-tail test with z = 1.31. Find the p-value. Is H<sub>0</sub> rejected at α = 0.10? At α = 0.05?<details class="sol"><summary>Solution</summary><p>The z-table gives 0.4049 between 0 and 1.31, so the p-value is 0.5000 − 0.4049 = 0.0951. That is below 0.10, so H<sub>0</sub> is rejected at the 10% level, and above 0.05, so it is not rejected at the 5% level. Doubling it gives the two-tailed p-value, 0.1902, because a two-tailed test counts sample means as far out on either side. Experiment 10 shows 0.1914 because the panel does not round z to 1.31 first.</p></details></li>
+      <li>Revenue (experiment 4): H<sub>0</sub>: μ = 11 against H<sub>a</sub>: μ ≠ 11, with z = 2.93. Find the p-value, then the 95% confidence interval, and say whether they agree.<details class="sol"><summary>Solution</summary><p>The z-table gives 0.4983 between 0 and 2.93, so one tail holds 0.0017 and the two-tailed p-value is 2 × 0.0017 = 0.0034. That is below 0.05: reject H<sub>0</sub>. The 95% interval is 12 ± 1.96 × 2.75/√65, which is 11.33 to 12.67. The claimed value of 11 is not in it, the same conclusion. A two-tailed test at level α and a confidence interval at level 1 − α always agree.</p></details></li>
+      <li>H<sub>0</sub>: μ ≥ 10 against H<sub>a</sub>: μ &lt; 10, with s = 2, n = 100 and x̄ = 9.67. Find the p-value and state the decision at the 1%, 5% and 10% levels.<details class="sol"><summary>Solution</summary><p>z = (9.67 − 10)/(2/√100) = −1.65. The z-table gives 0.4505 between 0 and 1.65, so the area below −1.65 is 0.5000 − 0.4505 = 0.0495. Reject H<sub>0</sub> at the 10% and 5% levels, though only just at 5%, and do not reject at the 1% level.</p></details></li>
+    </ol>
+  </div>
+</details>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiment 1, report the standard error, the margin of error, and how many of your 100 intervals contained μ. Then explain in two or three sentences what "95% confident" does and does not mean.<details class="sol"><summary>Solution</summary><p>The standard error is 2, the margin of error is 4, and with seed 123, 99 of the 100 intervals contained μ (95.7% of 10,000). "95% confident" means the interval was produced by a method that captures μ for about 95% of samples. It does not mean there is a 95% probability that μ is in this particular interval: μ is fixed, and the interval either contains it or does not.</p></details></li>
+  <li>From experiment 2, give the margin of error and the long-run share of intervals containing μ at multipliers of 1.645, 1.96 and 2.576. What is the trade-off?<details class="sol"><summary>Solution</summary><p>Seed 123: 3.29 and 90.0%; 3.92 and 95.3%; 5.15 and 99.0%. A higher confidence level needs a larger multiplier and so a wider, less informative interval. For a given sample, confidence can be raised only by giving up precision.</p></details></li>
+  <li>From experiment 3, report the margin of error at n = 25, 100 and 400. By what factor must a sample grow to cut the margin of error to a third?<details class="sol"><summary>Solution</summary><p>4.00, 2.00 and 1.00. The margin of error is proportional to 1/√n, so cutting it to a third takes 3² = 9 times the sample.</p></details></li>
+  <li>From experiment 4, state the hypotheses, the standard error, the distance of the sample mean from the claimed value in standard errors, and your decision. Then give the interval around the sample mean and show that it leads to the same decision.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ = 11 against H<sub>a</sub>: μ ≠ 11. The standard error is 0.3411 and the sample mean is 2.93 standard errors above 11, more than two, so the claim is rejected. The interval is 11.318 to 12.682; the claimed value of 11 lies outside it, which is the same decision.</p></details></li>
+  <li>From experiment 5, explain how the same mileage sample can lead to rejecting the claim μ = 31 at one level of significance and not at another. When must the level be chosen?<details class="sol"><summary>Solution</summary><p>The sample mean is 2.43 standard errors from 31. That is beyond the 5% threshold of about 2 and inside the 1% threshold of 2.576, so the claim is rejected at 5% and not at 1%. The level has to be chosen before looking at the data, according to how costly a wrong rejection would be.</p></details></li>
+  <li>From experiments 7 and 8, report the Type I error rate, and the power when the true mean is 52 at n = 25 and at n = 100. In one sentence each, say what a Type I error and a Type II error are.<details class="sol"><summary>Solution</summary><p>The Type I error rate is 4.6% (simulated 4.3%). The power at a true mean of 52 is 16.0% with n = 25 and 50.0% with n = 100. A Type I error is rejecting a claim that is true. A Type II error is failing to reject a claim that is false.</p></details></li>
+  <li>From experiment 10, list the four p-values and say which claims are rejected at the 5% level. Then correct this sentence: "The p-value of 0.19 means there is a 19% chance that mean daily sales are 7,500."<details class="sol"><summary>Solution</summary><p>0.0034, 0.0149, 0.4822 and 0.1914. The first two are below 0.05, so those claims are rejected; the last two are not. Corrected: "If mean daily sales were 7,500, samples at least as far from 7,500 as this one would occur about 19% of the time." The p-value is computed assuming the claim is true and is not the probability that it is true.</p></details></li>
+  <li><span class="tag-long">Long course</span> From experiments 12 and 13: how many tourists are needed for a margin of error of $50 and of $25, and what share of intervals of the form x̄ ± 2 s/√n contain μ when n = 5? What does the second answer say about the two-standard-error rule?<details class="sol"><summary>Solution</summary><p>256 and 1,024 with the working value of 2. At n = 5 the long-run share is about 88% (88.6% with seed 123; 88.4% in theory), not 95%. The rule of two standard errors assumes a sample of about 30 or more; with a small sample and an estimated standard deviation it gives intervals that are too narrow, and a multiplier from the t distribution is needed.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>For every number read from a simulation: the settings and the seed.</li>
+  <li>For every test: the two hypotheses written out, the distance in standard errors, and the decision in a full sentence.</li>
+  <li>One screenshot of the Part 1 panel after drawing 100 samples.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints for the seeds the buttons load, or reports its own seed. Standard deviation and standard error are never swapped.</td></tr>
+    <tr><td>Reasoning</td><td>Treats confidence as a property of the method, not of one interval. Says "do not reject", not "accept". Does not read a p-value as the probability that the claim is true.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: margins of error, distances in standard errors, rejection shares.</td></tr>
+    <tr><td>Communication</td><td>States each conclusion in the terms of the problem, with units, in a sentence a manager could act on.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: build an interval from a sample mean, check by simulation how often such intervals contain the population mean, test a claimed value by its distance in standard errors, compute the p-value, simulate the two kinds of error, plan a sample size, and show what happens to small samples. Their last step produces the table values the Tables material uses. The Excel steps cover the same ground with worksheet functions. The random generators differ between the three and from this page, so simulated numbers will match in behavior, not digit for digit; everything that is not simulated will match exactly.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U10_inference_for_a_mean.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 10 LAB: ESTIMATING AND TESTING A MEAN                        ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+###########################################################################
+##STEP 1: AN INTERVAL FROM ONE SAMPLE. THE SAMPLE MEAN PLUS AND MINUS    ##
+##k STANDARD ERRORS. k = 2 IS THE WORKING VALUE FOR ABOUT 95%.           ##
+###########################################################################
+
+interval &lt;- function(xbar, sd, n, k = 2) {
+  se &lt;- sd / sqrt(n)
+  c(lower = xbar - k * se, upper = xbar + k * se, margin = k * se)
+}
+interval(31.308, 0.80, 40)                #MILEAGE: 31.055 TO 31.561
+interval(31.308, 0.80, 40, k = 2.576)     #AT 99%: 30.982 TO 31.634, WHICH NOW INCLUDES 31
+
+#THE MULTIPLIERS FOR 90%, 95% AND 99%, AND THE LEVEL THAT 2 GIVES
+qnorm(c(0.95, 0.975, 0.995))              #1.645, 1.960, 2.576
+2 * pnorm(2) - 1                          #0.9545
+
+###########################################################################
+##STEP 2: WHAT "95% CONFIDENT" MEANS. DRAW MANY SAMPLES FROM A           ##
+##POPULATION WHOSE MEAN WE KNOW AND COUNT THE INTERVALS THAT CONTAIN IT. ##
+###########################################################################
+
+coverage &lt;- function(mu = 50, sigma = 10, n = 25, k = 2, T = 10000, known = TRUE) {
+  x &lt;- matrix(rnorm(n * T, mu, sigma), T, n)           #ONE SAMPLE PER ROW
+  xbar &lt;- rowMeans(x)
+  sd_used &lt;- if (known) sigma else apply(x, 1, sd)     #SIGMA, OR EACH SAMPLE'S OWN s
+  se &lt;- sd_used / sqrt(n)
+  mean(xbar - k * se &lt;= mu &amp; mu &lt;= xbar + k * se)      #SHARE OF INTERVALS THAT CONTAIN mu
+}
+set.seed(123)
+coverage()                                #EXPERIMENT 1: CLOSE TO 0.954
+sapply(c(1.645, 1.96, 2, 2.576), function(k) coverage(k = k))   #EXPERIMENT 2: ABOUT 0.90, 0.95, 0.954, 0.99
+
+#EXPERIMENT 3: THE MARGIN OF ERROR HALVES WHEN n IS MULTIPLIED BY FOUR; THE COVERAGE DOES NOT CHANGE
+for (n in c(25, 100, 400)) cat("n =", n, " margin of error =", 2 * 10 / sqrt(n), " coverage =", coverage(n = n), "\n")
+
+###########################################################################
+##STEP 3: A TEST IS A DISTANCE. HOW MANY STANDARD ERRORS IS THE SAMPLE   ##
+##MEAN FROM THE CLAIMED VALUE? THE p-VALUE IS THE AREA THAT FAR OUT OR   ##
+##FARTHER IN BOTH TAILS.                                                 ##
+###########################################################################
+
+ztest &lt;- function(mu0, xbar, sd, n, k = 2) {
+  se &lt;- sd / sqrt(n)
+  z &lt;- (xbar - mu0) / se
+  data.frame(se = se, z = z, p_value = 2 * (1 - pnorm(abs(z))),
+             lower = xbar - k * se, upper = xbar + k * se,
+             decision = ifelse(abs(z) &gt; k, "reject", "do not reject"))
+}
+ztest(11, 12, 2.75, 65)                   #EXPERIMENT 4, REVENUE: z = 2.93, p = 0.0034, REJECT
+ztest(31, 31.308, 0.80, 40)               #EXPERIMENT 5, MILEAGE: z = 2.43, p = 0.0149, REJECT AT 2 ...
+ztest(31, 31.308, 0.80, 40, k = 2.576)    #... AND DO NOT REJECT AT 2.576
+ztest(1.5, 1.3, 0.9, 10)                  #EXPERIMENT 6, MAGAZINES: z = -0.70, p = 0.4822, DO NOT REJECT
+ztest(7500, 7900, 1500, 24)               #EXPERIMENT 10, DAILY SALES: z = 1.31, p = 0.1914, DO NOT REJECT
+
+###########################################################################
+##STEP 4: TWO KINDS OF ERROR. TEST THE CLAIM mu = mu0 ON MANY SAMPLES    ##
+##DRAWN WITH A TRUE MEAN OF mu, AND COUNT THE REJECTIONS.                ##
+###########################################################################
+
+reject_share &lt;- function(mu, mu0 = 50, sigma = 10, n = 25, k = 2, T = 10000) {
+  xbar &lt;- rowMeans(matrix(rnorm(n * T, mu, sigma), T, n))
+  mean(abs(xbar - mu0) / (sigma / sqrt(n)) &gt; k)
+}
+#THE SAME SHARE FROM THE NORMAL CURVE, WITHOUT SIMULATING
+reject_prob &lt;- function(mu, mu0 = 50, sigma = 10, n = 25, k = 2) {
+  d &lt;- (mu - mu0) / (sigma / sqrt(n))
+  pnorm(-k - d) + 1 - pnorm(k - d)
+}
+set.seed(123)
+reject_share(50); reject_prob(50)         #EXPERIMENT 7, THE CLAIM IS TRUE: TYPE I ERROR RATE, ABOUT 0.046
+sapply(c(52, 54, 56), reject_share)       #EXPERIMENT 8, THE CLAIM IS FALSE: POWER, ABOUT 0.16, 0.50, 0.84
+sapply(c(52, 54, 56), reject_prob)        #0.160, 0.500, 0.841
+sapply(c(25, 100, 400), function(n) reject_prob(52, n = n))     #POWER RISES WITH n: 0.160, 0.500, 0.977
+reject_prob(50, k = 2.576); reject_prob(54, k = 2.576)          #EXPERIMENT 9: 0.010 AND 0.282
+
+###########################################################################
+##STEP 5 (LONG COURSE): PLANNING A SAMPLE SIZE, AND SMALL SAMPLES.       ##
+###########################################################################
+
+sample_size &lt;- function(sigma, E, k = 2) ceiling((k * sigma / E)^2)
+sample_size(400, 50); sample_size(400, 25)                      #EXPERIMENT 12: 256 AND 1,024
+sample_size(400, 50, k = 1.96); sample_size(400, 25, k = 1.96)  #246 AND 984
+
+#EXPERIMENT 13: WITH s IN PLACE OF sigma, TWO STANDARD ERRORS COVER LESS THAN 95% IN SMALL SAMPLES
+set.seed(123)
+sapply(c(5, 10, 30), function(n) coverage(n = n, known = FALSE))   #ABOUT 0.88, 0.92, 0.945
+n &lt;- c(5, 10, 15, 20, 30, 60, 120)
+data.frame(n = n, covered_by_2se = round(2 * pt(2, n - 1) - 1, 3), multiplier_for_95 = round(qt(0.975, n - 1), 3))
+
+###########################################################################
+##STEP 6 (TABLES): THE VALUES THE PRINTED TABLES GIVE, AND THE t TEST.   ##
+###########################################################################
+
+pnorm(1.31) - 0.5                         #THE z-TABLE ENTRY FOR 1.31: 0.4049
+1 - pnorm(1.31)                           #ONE TAIL BEYOND IT: 0.0951
+qt(1 - c(0.10, 0.05, 0.025, 0.01, 0.005), df = 14)              #THE t-TABLE ROW FOR 14 DEGREES OF FREEDOM
+spend &lt;- c(3.55, 4.90, 7.44, 5.60, 6.27)                        #FIVE CUSTOMERS
+mean(spend); sd(spend)                                          #5.552 AND 1.459
+t.test(spend, mu = 5)                     #t = 0.85 WITH 4 DEGREES OF FREEDOM; 95% INTERVAL 3.74 TO 7.36
+t.test(spend, conf.level = 0.99)$conf.int #2.55 TO 8.56
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U10_inference_for_a_mean.py <em>numpy, scipy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 10 LAB: ESTIMATING AND TESTING A MEAN                        ####
+####  Needs numpy and scipy. Run it section by section.                ####
+###########################################################################
+
+import numpy as np
+from scipy import stats
+
+###########################################################################
+##STEP 1: AN INTERVAL FROM ONE SAMPLE. THE SAMPLE MEAN PLUS AND MINUS    ##
+##k STANDARD ERRORS. k = 2 IS THE WORKING VALUE FOR ABOUT 95%.           ##
+###########################################################################
+
+def interval(xbar, sd, n, k=2):
+    se = sd / n ** 0.5
+    return {"lower": round(xbar - k * se, 3), "upper": round(xbar + k * se, 3), "margin": round(k * se, 3)}
+
+print(interval(31.308, 0.80, 40))             #MILEAGE: 31.055 TO 31.561
+print(interval(31.308, 0.80, 40, k=2.576))    #AT 99%: 30.982 TO 31.634, WHICH NOW INCLUDES 31
+
+#THE MULTIPLIERS FOR 90%, 95% AND 99%, AND THE LEVEL THAT 2 GIVES
+print(stats.norm.ppf([0.95, 0.975, 0.995]))   #1.645, 1.960, 2.576
+print(round(float(2 * stats.norm.cdf(2) - 1), 4))              #0.9545
+
+###########################################################################
+##STEP 2: WHAT "95% CONFIDENT" MEANS. DRAW MANY SAMPLES FROM A           ##
+##POPULATION WHOSE MEAN WE KNOW AND COUNT THE INTERVALS THAT CONTAIN IT. ##
+###########################################################################
+
+def coverage(rng, mu=50, sigma=10, n=25, k=2, T=10000, known=True):
+    x = rng.normal(mu, sigma, size=(T, n))            #ONE SAMPLE PER ROW
+    xbar = x.mean(axis=1)
+    sd_used = sigma if known else x.std(axis=1, ddof=1)   #SIGMA, OR EACH SAMPLE'S OWN s
+    se = sd_used / np.sqrt(n)
+    return float(np.mean((xbar - k * se &lt;= mu) &amp; (mu &lt;= xbar + k * se)))   #SHARE OF INTERVALS THAT CONTAIN mu
+
+rng = np.random.default_rng(123)
+print(coverage(rng))                          #EXPERIMENT 1: CLOSE TO 0.954
+print([coverage(rng, k=k) for k in (1.645, 1.96, 2, 2.576)])   #EXPERIMENT 2: ABOUT 0.90, 0.95, 0.954, 0.99
+
+#EXPERIMENT 3: THE MARGIN OF ERROR HALVES WHEN n IS MULTIPLIED BY FOUR; THE COVERAGE DOES NOT CHANGE
+for n in (25, 100, 400):
+    print("n =", n, " margin of error =", 2 * 10 / np.sqrt(n), " coverage =", coverage(rng, n=n))
+
+###########################################################################
+##STEP 3: A TEST IS A DISTANCE. HOW MANY STANDARD ERRORS IS THE SAMPLE   ##
+##MEAN FROM THE CLAIMED VALUE? THE p-VALUE IS THE AREA THAT FAR OUT OR   ##
+##FARTHER IN BOTH TAILS.                                                 ##
+###########################################################################
+
+def ztest(mu0, xbar, sd, n, k=2):
+    se = sd / n ** 0.5
+    z = (xbar - mu0) / se
+    return {"se": round(se, 4), "z": round(z, 2), "p_value": round(float(2 * (1 - stats.norm.cdf(abs(z)))), 4),
+            "lower": round(xbar - k * se, 3), "upper": round(xbar + k * se, 3),
+            "decision": "reject" if abs(z) &gt; k else "do not reject"}
+
+print(ztest(11, 12, 2.75, 65))                #EXPERIMENT 4, REVENUE: z = 2.93, p = 0.0034, REJECT
+print(ztest(31, 31.308, 0.80, 40))            #EXPERIMENT 5, MILEAGE: z = 2.43, p = 0.0149, REJECT AT 2 ...
+print(ztest(31, 31.308, 0.80, 40, k=2.576))   #... AND DO NOT REJECT AT 2.576
+print(ztest(1.5, 1.3, 0.9, 10))               #EXPERIMENT 6, MAGAZINES: z = -0.70, p = 0.4822, DO NOT REJECT
+print(ztest(7500, 7900, 1500, 24))            #EXPERIMENT 10, DAILY SALES: z = 1.31, p = 0.1914, DO NOT REJECT
+
+###########################################################################
+##STEP 4: TWO KINDS OF ERROR. TEST THE CLAIM mu = mu0 ON MANY SAMPLES    ##
+##DRAWN WITH A TRUE MEAN OF mu, AND COUNT THE REJECTIONS.                ##
+###########################################################################
+
+def reject_share(rng, mu, mu0=50, sigma=10, n=25, k=2, T=10000):
+    xbar = rng.normal(mu, sigma, size=(T, n)).mean(axis=1)
+    return float(np.mean(np.abs(xbar - mu0) / (sigma / np.sqrt(n)) &gt; k))
+
+def reject_prob(mu, mu0=50, sigma=10, n=25, k=2):
+    #THE SAME SHARE FROM THE NORMAL CURVE, WITHOUT SIMULATING
+    d = (mu - mu0) / (sigma / np.sqrt(n))
+    return float(stats.norm.cdf(-k - d) + 1 - stats.norm.cdf(k - d))
+
+rng = np.random.default_rng(123)
+print(reject_share(rng, 50), round(reject_prob(50), 4))             #EXPERIMENT 7, THE CLAIM IS TRUE: TYPE I ERROR RATE, ABOUT 0.046
+print([reject_share(rng, mu) for mu in (52, 54, 56)])     #EXPERIMENT 8, THE CLAIM IS FALSE: POWER, ABOUT 0.16, 0.50, 0.84
+print([round(reject_prob(mu), 3) for mu in (52, 54, 56)])   #0.160, 0.500, 0.841
+print([round(reject_prob(52, n=n), 3) for n in (25, 100, 400)])   #POWER RISES WITH n: 0.160, 0.500, 0.977
+print(round(reject_prob(50, k=2.576), 3), round(reject_prob(54, k=2.576), 3))   #EXPERIMENT 9: 0.010 AND 0.282
+
+###########################################################################
+##STEP 5 (LONG COURSE): PLANNING A SAMPLE SIZE, AND SMALL SAMPLES.       ##
+###########################################################################
+
+def sample_size(sigma, E, k=2):
+    return int(np.ceil((k * sigma / E) ** 2 - 1e-9))
+
+print(sample_size(400, 50), sample_size(400, 25))                     #EXPERIMENT 12: 256 AND 1,024
+print(sample_size(400, 50, k=1.96), sample_size(400, 25, k=1.96))     #246 AND 984
+
+#EXPERIMENT 13: WITH s IN PLACE OF sigma, TWO STANDARD ERRORS COVER LESS THAN 95% IN SMALL SAMPLES
+rng = np.random.default_rng(123)
+print([coverage(rng, n=n, known=False) for n in (5, 10, 30)])         #ABOUT 0.88, 0.92, 0.945
+for n in (5, 10, 15, 20, 30, 60, 120):
+    print(n, round(float(2 * stats.t.cdf(2, n - 1) - 1), 3), round(float(stats.t.ppf(0.975, n - 1)), 3))
+
+###########################################################################
+##STEP 6 (TABLES): THE VALUES THE PRINTED TABLES GIVE, AND THE t TEST.   ##
+###########################################################################
+
+print(round(float(stats.norm.cdf(1.31) - 0.5), 4))             #THE z-TABLE ENTRY FOR 1.31: 0.4049
+print(round(float(1 - stats.norm.cdf(1.31)), 4))               #ONE TAIL BEYOND IT: 0.0951
+print(stats.t.ppf(1 - np.array([0.10, 0.05, 0.025, 0.01, 0.005]), df=14))   #THE t-TABLE ROW FOR 14 DEGREES OF FREEDOM
+spend = np.array([3.55, 4.90, 7.44, 5.60, 6.27])                      #FIVE CUSTOMERS
+print(round(float(spend.mean()), 3), round(float(spend.std(ddof=1)), 3))                                #5.552 AND 1.459
+print(stats.ttest_1samp(spend, 5))            #t = 0.85 WITH 4 DEGREES OF FREEDOM
+se = spend.std(ddof=1) / np.sqrt(len(spend))
+print(spend.mean() + np.array([-1, 1]) * stats.t.ppf(0.975, 4) * se)  #95% INTERVAL: 3.74 TO 7.36
+print(spend.mean() + np.array([-1, 1]) * stats.t.ppf(0.995, 4) * se)  #99% INTERVAL: 2.55 TO 8.56
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions only, no add-ins</em></span></div>
+  <div class="xlbody">
+    <h4>A. An interval from one sample (Parts 1 to 3)</h4>
+    <ol>
+      <li>Mileage: type 31.308 in B1 (sample mean), 0.8 in B2 (standard deviation) and 40 in B3 (sample size). Standard error in B4: <code>=B2/SQRT(B3)</code> gives 0.1265.</li>
+      <li>Margin of error with the working value in B5: <code>=2*B4</code>. The interval is <code>=B1-B5</code> to <code>=B1+B5</code>: 31.055 to 31.561.</li>
+      <li>The exact multipliers: <code>=NORM.S.INV(0.95)</code>, <code>=NORM.S.INV(0.975)</code> and <code>=NORM.S.INV(0.995)</code> give 1.645, 1.960 and 2.576. Excel's own margin of error, <code>=CONFIDENCE.NORM(0.05,B2,B3)</code>, uses 1.96 and gives 0.248.</li>
+    </ol>
+    <h4>B. Checking the 95% by simulation (Part 1)</h4>
+    <ol>
+      <li>On a new sheet, type <code>=NORM.INV(RAND(),50,10)</code> in A2: one draw from a normal population with mean 50 and standard deviation 10. Fill across to Y2 (25 draws) and down to row 1001 (1,000 samples).</li>
+      <li>In AA2 type <code>=AVERAGE(A2:Y2)</code>. In AB2 type <code>=AA2-2*10/SQRT(25)</code> and in AC2 type <code>=AA2+2*10/SQRT(25)</code>. In AD2 type <code>=IF(AND(AB2&lt;=50,50&lt;=AC2),1,0)</code>. Fill all four down to row 1001.</li>
+      <li><code>=AVERAGE(AD2:AD1001)</code> is the share of the 1,000 intervals that contain 50. It should be close to 0.95. Press F9 to draw again.</li>
+    </ol>
+    <h4>C. A test as a distance, and its p-value (Parts 4 and 6)</h4>
+    <ol>
+      <li>Revenue: claimed mean 11 in B1, sample mean 12 in B2, standard deviation 2.75 in B3, sample size 65 in B4.</li>
+      <li>Distance in standard errors in B5: <code>=(B2-B1)/(B3/SQRT(B4))</code> gives 2.93. Decision: <code>=IF(ABS(B5)&gt;2,"reject","do not reject")</code>.</li>
+      <li>Two-tailed p-value: <code>=2*(1-NORM.S.DIST(ABS(B5),TRUE))</code> gives 0.0034.</li>
+      <li>Change the four inputs to 31, 31.308, 0.8 and 40 for the mileage sample: 2.43 and 0.0149.</li>
+    </ol>
+    <h4>D. Sample size and small samples (Parts 7 and 8, Long course)</h4>
+    <ol>
+      <li>Sample size for a margin of error of 50 when σ is 400: <code>=ROUNDUP((2*400/50)^2,0)</code> gives 256. With 1.96 it gives 246.</li>
+      <li>The multiplier that gives 95% when σ is estimated from n observations: <code>=T.INV.2T(0.05,n-1)</code>. For n = 5 it is 2.776, and for n = 30 it is 2.045.</li>
+      <li>What two standard errors cover with n = 5: <code>=1-T.DIST.2T(2,4)</code> gives 0.884.</li>
+      <li>Five customers' spending in A1:A5 (3.55, 4.90, 7.44, 5.60, 6.27): <code>=AVERAGE(A1:A5)</code> and <code>=STDEV.S(A1:A5)</code> give 5.552 and 1.459. The margin of error of a 95% t interval is <code>=CONFIDENCE.T(0.05,STDEV.S(A1:A5),5)</code>, which gives 1.812, the figure in the write-up. Multiplying the rounded figures, 2.776 by 0.6525, gives 1.811: the difference is rounding.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 10 core: random numbers, the normal and t distributions, and the simulations (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* a draw from a population with mean mu and standard deviation sd: normal, or right-skewed (a shifted exponential) */
+function drawer(shape,u){if(shape==='skewed')return (mu,sd)=>mu-sd-sd*Math.log(1-u());return (mu,sd)=>{const u1=1-u(),u2=u();return mu+sd*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);};}
+function sampleStats(draw,mu,sd,n){let s=0,ss=0;for(let i=0;i<n;i++){const v=draw(mu,sd);s+=v;ss+=v*v;}const m=s/n;return{mean:m,s:n>1?Math.sqrt(Math.max(0,(ss-n*m*m)/(n-1))):NaN};}
+/* T intervals mean ± k standard errors; returns each interval and whether it contains mu */
+function intervals(o,T,seed){const u=mulberry32(seed);const draw=drawer(o.shape,u);const out=[];let hit=0;for(let t=0;t<T;t++){const st=sampleStats(draw,o.mu,o.sigma,o.n);const se=(o.known?o.sigma:st.s)/Math.sqrt(o.n);const lo=st.mean-o.k*se,hi=st.mean+o.k*se;const ok=lo<=o.mu&&o.mu<=hi;if(ok)hit++;out.push([st.mean,lo,hi,ok]);}return{list:out,hit};}
+/* T two-tailed tests of H0: mean = mu0 when the true mean is mu; returns the share rejected */
+function rejectShare(o,T,seed){const u=mulberry32(seed);const draw=drawer(o.shape||'normal',u);const se=o.sigma/Math.sqrt(o.n);let r=0;for(let t=0;t<T;t++){const st=sampleStats(draw,o.mu,o.sigma,o.n);if(Math.abs((st.mean-o.mu0)/se)>o.k)r++;}return r/T;}
+function rejectProb(o){const se=o.sigma/Math.sqrt(o.n);const d=(o.mu-o.mu0)/se;return Phi(-o.k-d)+1-Phi(o.k-d);}
+if(typeof module!=='undefined')module.exports={mulberry32,Phi,invPhi,tcdf,tcrit,intervals,rejectShare,rejectProb};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const KS=[{k:2,label:'2',level:'95.4%'},{k:1.645,label:'1.645',level:'90%'},{k:1.96,label:'1.96',level:'95%'},{k:2.576,label:'2.576',level:'99%'}];
+const levelOf=k=>(100*(2*Phi(k)-1));
+const val=id=>{const s=$(id).value.trim();if(s==='')return NaN;return parseFloat(s);};
+function normalCurve(F,mu,se,color,width,dash){F.curve(v=>Math.exp(-0.5*((v-mu)/se)**2)/(se*Math.sqrt(2*Math.PI)),color,width||2.5,dash||null,600);}
+function shadeNormal(F,mu,se,a,b,fill){const ctx=F.ctx;const pdf=v=>Math.exp(-0.5*((v-mu)/se)**2)/(se*Math.sqrt(2*Math.PI));if(!(b>a))return;ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(F.X(a),F.Y(0));const N=160;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;ctx.lineTo(F.X(x),F.Y(pdf(x)));}ctx.lineTo(F.X(b),F.Y(0));ctx.closePath();ctx.fill();}
+
+/* ============================================================ Parts 1 to 3 and 8: intervals from repeated samples */
+const C={shape:'normal',mu:50,sigma:10,n:25,k:2,known:true,seed:123,lock:false,batch:null,runHit:0,runN:0};
+const C_DEFAULTS={shape:'normal',mu:50,sigma:10,n:25,k:2,known:true,seed:123,lock:false};
+function cOpts(){return{shape:C.shape,mu:C.mu,sigma:C.sigma,n:C.n,k:C.k,known:C.known};}
+function cValid(){return Number.isFinite(C.mu)&&C.sigma>0&&C.n>=2&&C.k>0;}
+function cDraw(){if(!cValid()){$('c-status').textContent='Check the inputs: the standard deviation and the multiplier have to be positive, and n at least 2.';return;}
+  const se=C.sigma/Math.sqrt(C.n);const half=Math.max(C.k,2.6)*se+3.6*se;const F=frame($('c-plot'),{xmin:C.mu-half*1.25,xmax:C.mu+half*1.25,ymin:0,ymax:101,xlabel:'value of the sample mean, and the interval around it',ylabel:'sample',yticks:[1,20,40,60,80,100],left:44});
+  const ctx=F.ctx;F.clip();
+  if(C.batch){C.batch.list.forEach((r,i)=>{const y=F.Y(i+1);ctx.strokeStyle=r[3]?alpha(F.th.fit,.8):F.th.truth;ctx.lineWidth=r[3]?1.6:2.4;ctx.beginPath();ctx.moveTo(F.X(r[1]),y);ctx.lineTo(F.X(r[2]),y);ctx.stroke();ctx.fillStyle=r[3]?F.th.fit:F.th.truth;ctx.beginPath();ctx.arc(F.X(r[0]),y,1.8,0,2*Math.PI);ctx.fill();});}
+  F.unclip();F.vline(C.mu,F.th.constc,'μ','right',2);if(!C.batch)F.note('Press Draw 100 samples');
+  const lvl=levelOf(C.k);
+  $('c-k-v').textContent=`${num(C.k,3)} standard errors: ${fix(lvl,1)}% under the normal curve`;
+  $('cs-se').textContent=C.known?num(se):'varies';$('cs-moe').textContent=C.known?num(C.k*se):'varies';$('cs-width').textContent=C.known?num(2*C.k*se):'varies';
+  $('cs-batch').textContent=C.batch?`${C.batch.hit} of 100`:'–';$('cs-miss').textContent=C.batch?String(100-C.batch.hit):'–';
+  $('cs-run').textContent=C.runN?`${fix(100*C.runHit/C.runN,1)}% of ${fmtN(C.runN)}`:'–';
+  $('c-title').textContent=C.batch?`100 samples of n = ${fmtN(C.n)}: each interval is the sample mean ± ${num(C.k,3)} standard errors`:'Intervals from repeated samples';}
+function cReset(){C.batch=null;C.runHit=0;C.runN=0;}
+function cBatch(fresh){if(!cValid()){cDraw();return;}if(fresh&&!C.lock){C.seed=newSeed();$('c-seed').value=C.seed;}
+  C.batch=intervals(cOpts(),100,C.seed);cDraw();
+  $('c-status').textContent=`Seed ${fmtN(C.seed)} (${C.lock?'locked':'unlocked'}). ${C.batch.hit} of these 100 intervals contain μ = ${num(C.mu)}; ${100-C.batch.hit} miss it (drawn in red).`;}
+function cRun(fresh){if(!cValid()){cDraw();return;}if(fresh&&!C.lock){C.seed=newSeed();$('c-seed').value=C.seed;}
+  const r=intervals(cOpts(),10000,C.seed);C.runHit=r.hit;C.runN=10000;C.batch={list:r.list.slice(0,100),hit:r.list.slice(0,100).filter(x=>x[3]).length};cDraw();
+  $('c-status').textContent=`Seed ${fmtN(C.seed)} (${C.lock?'locked':'unlocked'}). Of 10,000 intervals, ${fmtN(r.hit)} contain μ: ${fix(100*r.hit/10000,1)}%. The plot shows the first 100.`;}
+function cRead(){C.mu=val('c-mu');C.sigma=val('c-sigma');C.n=Math.round(val('c-n'));cReset();cDraw();}
+function cSetK(k){C.k=k;$('c-k').value=k;segSet($('c-kseg'),'k',KS.some(q=>q.k===k)?k:'');cReset();cDraw();}
+function cApply(s){if(s.shape){C.shape=s.shape;segSet($('c-shape'),'shape',s.shape);}
+  if(s.known!=null){C.known=!!s.known;segSet($('c-known'),'known',C.known?'1':'0');}
+  ['mu','sigma','n'].forEach(k=>{if(s[k]!=null){$('c-'+k).value=s[k];}});
+  if(s.seed!=null){C.seed=s.seed;$('c-seed').value=s.seed;}if(s.lock!=null){C.lock=!!s.lock;$('c-lock').checked=C.lock;}
+  C.mu=val('c-mu');C.sigma=val('c-sigma');C.n=Math.round(val('c-n'));cSetK(s.k!=null?s.k:C.k);
+  $('c-status').textContent='Settings loaded. Press Draw 100 samples, or Run 10,000 for the long-run share.';}
+['c-mu','c-sigma','c-n'].forEach(id=>$(id).addEventListener('input',cRead));
+$('c-k').addEventListener('input',()=>{cSetK(+$('c-k').value);});
+$('c-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cSetK(+b.dataset.k);});
+$('c-shape').addEventListener('click',e=>{const b=e.target.closest('button[data-shape]');if(!b)return;C.shape=b.dataset.shape;segSet($('c-shape'),'shape',C.shape);cReset();cDraw();});
+$('c-known').addEventListener('click',e=>{const b=e.target.closest('button[data-known]');if(!b)return;C.known=b.dataset.known==='1';segSet($('c-known'),'known',b.dataset.known);cReset();cDraw();});
+$('c-seed').addEventListener('change',()=>{const v=parseInt($('c-seed').value,10);if(Number.isFinite(v)){C.seed=Math.max(0,v);$('c-seed').value=C.seed;cReset();cDraw();}});
+$('c-lock').addEventListener('change',()=>{C.lock=$('c-lock').checked;});
+$('c-batch').addEventListener('click',()=>cBatch(true));$('c-run').addEventListener('click',()=>cRun(true));
+$('c-reset').addEventListener('click',()=>{cApply(C_DEFAULTS);$('c-status').textContent='Defaults restored.';});
+cDraw();onResize([$('c-plot')],cDraw);redrawAll.push(cDraw);
+
+/* ============================================================ Parts 4 and 6: one sample, a claimed value, the distance, the p-value and the interval */
+const T={mu0:11,xbar:12,sd:2.75,n:65,k:2};
+const T_DEFAULTS={mu0:11,xbar:12,sd:2.75,n:65,k:2};
+function tValid(){return Number.isFinite(T.mu0)&&Number.isFinite(T.xbar)&&T.sd>0&&T.n>=2;}
+function tCalc(){const se=T.sd/Math.sqrt(T.n);const z=(T.xbar-T.mu0)/se;return{se,z,p:2*(1-Phi(Math.abs(z))),lo:T.xbar-T.k*se,hi:T.xbar+T.k*se,reject:Math.abs(z)>T.k};}
+function tDraw(){if(!tValid()){$('t-status').textContent='Check the inputs: the standard deviation has to be positive and n at least 2.';return;}
+  const R=tCalc(),se=R.se,mu0=T.mu0;const span=Math.max(4.5,Math.abs(R.z)+T.k+1.2)*se;const peak=1/(se*Math.sqrt(2*Math.PI));
+  const F=frame($('t-plot'),{xmin:mu0-span,xmax:mu0+span,ymin:-0.34*peak,ymax:1.18*peak,xlabel:'sample mean x̄',ylabel:'',yticks:[],left:20});const ctx=F.ctx;F.clip();
+  shadeNormal(F,mu0,se,mu0-span,mu0-T.k*se,alpha(F.th.truth,.14));shadeNormal(F,mu0,se,mu0+T.k*se,mu0+span,alpha(F.th.truth,.14));
+  const d=Math.abs(T.xbar-mu0);shadeNormal(F,mu0,se,mu0-span,mu0-d,alpha(F.th.mean,.5));shadeNormal(F,mu0,se,mu0+d,mu0+span,alpha(F.th.mean,.5));
+  normalCurve(F,mu0,se,F.th.fit);
+  ctx.strokeStyle=F.th.rule;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(F.X(mu0-span),F.Y(0));ctx.lineTo(F.X(mu0+span),F.Y(0));ctx.stroke();
+  /* the interval around the sample mean, drawn under the axis */
+  const yb=F.Y(-0.2*peak);ctx.strokeStyle=F.th.constc;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(F.X(R.lo),yb);ctx.lineTo(F.X(R.hi),yb);ctx.stroke();
+  ctx.fillStyle=F.th.constc;ctx.beginPath();ctx.arc(F.X(T.xbar),yb,5,0,2*Math.PI);ctx.fill();
+  F.unclip();
+  F.vline(mu0,F.th.fit,'claimed μ','left',1.5);F.vline(mu0-T.k*se,F.th.truth,'','left',1);F.vline(mu0+T.k*se,F.th.truth,'','right',1);F.vline(T.xbar,F.th.mean,'x̄',T.xbar>=mu0?'right':'left',2.2);
+  {const lab=`x̄ ± ${num(T.k,3)} s.e.: ${num(R.lo)} to ${num(R.hi)}`;ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(lab).width;const tx=Math.max(F.L+tw/2+6,Math.min(F.L+F.pw-tw/2-6,F.X(T.xbar)));
+    ctx.fillStyle=F.th.panel;ctx.fillRect(tx-tw/2-5,yb+7,tw+10,16);ctx.fillStyle=F.th.constc;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(lab,tx,yb+9);}
+  const inside=R.lo<=mu0&&mu0<=R.hi;
+  $('ts-se').textContent=num(se,4);$('ts-z').textContent=(R.z>=0?'+':'−')+fix(Math.abs(R.z),2);$('ts-dec').textContent=R.reject?'Reject the claim':'Do not reject';$('ts-dec').className='v '+(R.reject?'truth':'const');
+  $('ts-p').textContent=R.p<0.0001?'< 0.0001':fix(R.p,4);$('ts-ci').textContent=`${num(R.lo)} to ${num(R.hi)}`;$('ts-in').textContent=inside?'inside the interval':'outside the interval';$('ts-in').className='v '+(inside?'const':'truth');
+  $('t-title').textContent=`If μ were ${num(mu0)}: sample means of ${fmtN(T.n)} would be normal around ${num(mu0)} with standard error ${num(se,4)}`;
+  $('t-status').textContent=`The sample mean ${num(T.xbar)} is ${fix(Math.abs(R.z),2)} standard errors ${R.z>=0?'above':'below'} the claimed value ${num(mu0)}. With a threshold of ${num(T.k,3)}: ${R.reject?'reject the claim':'do not reject the claim'}. Two-tailed p-value ${R.p<0.0001?'below 0.0001':fix(R.p,4)}.`;}
+function tRead(){T.mu0=val('t-mu0');T.xbar=val('t-xbar');T.sd=val('t-sd');T.n=Math.round(val('t-n'));tDraw();}
+function tApply(s){['mu0','xbar','sd','n'].forEach(k=>{if(s[k]!=null)$('t-'+k).value=s[k];});if(s.k!=null){T.k=s.k;segSet($('t-kseg'),'k',s.k);}tRead();}
+['t-mu0','t-xbar','t-sd','t-n'].forEach(id=>$(id).addEventListener('input',tRead));
+$('t-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;T.k=+b.dataset.k;segSet($('t-kseg'),'k',T.k);tDraw();});
+$('t-reset').addEventListener('click',()=>{tApply(T_DEFAULTS);$('t-status').textContent+=' Defaults restored.';});
+tDraw();onResize([$('t-plot')],tDraw);redrawAll.push(tDraw);
+
+/* ============================================================ Part 5: the two kinds of error */
+const E={mu0:50,mu:50,sigma:10,n:25,k:2,seed:123,lock:false,sim:null};
+const E_DEFAULTS={mu0:50,mu:50,sigma:10,n:25,k:2,seed:123,lock:false};
+function eOpts(){return{mu0:E.mu0,mu:E.mu,sigma:E.sigma,n:E.n,k:E.k,shape:'normal'};}
+function eValid(){return Number.isFinite(E.mu0)&&Number.isFinite(E.mu)&&E.sigma>0&&E.n>=2;}
+function eDraw(){if(!eValid()){$('e-status').textContent='Check the inputs.';return;}
+  const se=E.sigma/Math.sqrt(E.n);const lo=Math.min(E.mu0,E.mu)-4.2*se,hi=Math.max(E.mu0,E.mu)+4.2*se;const peak=1/(se*Math.sqrt(2*Math.PI));
+  const F=frame($('e-plot'),{xmin:lo,xmax:hi,ymin:0,ymax:1.2*peak,xlabel:'sample mean x̄',ylabel:'',yticks:[],left:20});F.clip();
+  const a=E.mu0-E.k*se,b=E.mu0+E.k*se;const isNull=Math.abs(E.mu-E.mu0)<1e-12;
+  /* rejection happens outside a..b; shade that part of the distribution the sample means really follow */
+  shadeNormal(F,E.mu,se,lo,a,alpha(F.th.truth,.35));shadeNormal(F,E.mu,se,b,hi,alpha(F.th.truth,.35));
+  if(!isNull)shadeNormal(F,E.mu,se,a,b,alpha(F.th.mean,.22));
+  normalCurve(F,E.mu0,se,F.th.fit,2.5,isNull?null:[6,4]);if(!isNull)normalCurve(F,E.mu,se,F.th.constc,2.5);
+  F.unclip();F.vline(a,F.th.truth,'','left',1.2);F.vline(b,F.th.truth,'','right',1.2);F.vline(E.mu0,F.th.fit,'claimed μ','left',1.2);if(!isNull)F.vline(E.mu,F.th.constc,'true μ','right',1.2);
+  const pr=rejectProb(eOpts());
+  $('e-mu-v').textContent=num(E.mu);$('e-n-v').textContent=fmtN(E.n);
+  $('es-se').textContent=num(se,3);$('es-reg').textContent=`< ${num(a)} or > ${num(b)}`;
+  $('es-kind').textContent=isNull?'Type I error rate (a true claim rejected)':'Power (a false claim rejected)';$('es-pr').textContent=fix(100*pr,1)+'%';
+  $('es-beta').textContent=isNull?'not possible: the claim is true':fix(100*(1-pr),1)+'%';$('es-sim').textContent=E.sim!=null?fix(100*E.sim,1)+'%':'–';
+  $('e-title').textContent=isNull?`The claim is true: μ = ${num(E.mu0)}`:`The claim μ = ${num(E.mu0)} is false: the true mean is ${num(E.mu)}`;
+  if(E.sim==null)$('e-status').textContent=isNull?`With a threshold of ${num(E.k,3)} standard errors, a true claim is rejected ${fix(100*pr,1)}% of the time.`:`The true mean is ${fix(Math.abs(E.mu-E.mu0)/se,2)} standard errors from the claimed value. The test rejects the claim ${fix(100*pr,1)}% of the time and misses ${fix(100*(1-pr),1)}% of the time.`;}
+function eSim(fresh){if(!eValid()){eDraw();return;}if(fresh&&!E.lock){E.seed=newSeed();$('e-seed').value=E.seed;}E.sim=rejectShare(eOpts(),10000,E.seed);eDraw();
+  $('e-status').textContent=`Seed ${fmtN(E.seed)} (${E.lock?'locked':'unlocked'}). 10,000 samples of ${fmtN(E.n)} were drawn with a true mean of ${num(E.mu)} and each was tested against μ = ${num(E.mu0)}: ${fix(100*E.sim,1)}% rejected the claim. The curve gives ${fix(100*rejectProb(eOpts()),1)}%.`;}
+function eApply(s){if(s.mu0!=null){E.mu0=s.mu0;$('e-mu0').value=s.mu0;}if(s.sigma!=null){E.sigma=s.sigma;$('e-sigma').value=s.sigma;}
+  if(s.mu!=null){E.mu=s.mu;$('e-mu').value=s.mu;}if(s.n!=null){E.n=s.n;$('e-n').value=s.n;}if(s.k!=null){E.k=s.k;segSet($('e-kseg'),'k',s.k);}
+  if(s.seed!=null){E.seed=s.seed;$('e-seed').value=s.seed;}if(s.lock!=null){E.lock=!!s.lock;$('e-lock').checked=E.lock;}E.sim=null;eDraw();}
+$('e-mu0').addEventListener('input',()=>{E.mu0=val('e-mu0');E.sim=null;eDraw();});$('e-sigma').addEventListener('input',()=>{E.sigma=val('e-sigma');E.sim=null;eDraw();});
+$('e-mu').addEventListener('input',()=>{E.mu=+$('e-mu').value;E.sim=null;eDraw();});$('e-n').addEventListener('input',()=>{E.n=+$('e-n').value;E.sim=null;eDraw();});
+$('e-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;E.k=+b.dataset.k;segSet($('e-kseg'),'k',E.k);E.sim=null;eDraw();});
+$('e-seed').addEventListener('change',()=>{const v=parseInt($('e-seed').value,10);if(Number.isFinite(v)){E.seed=Math.max(0,v);$('e-seed').value=E.seed;E.sim=null;eDraw();}});
+$('e-lock').addEventListener('change',()=>{E.lock=$('e-lock').checked;});
+$('e-sim').addEventListener('click',()=>eSim(true));
+$('e-reset').addEventListener('click',()=>{eApply(E_DEFAULTS);$('e-status').textContent+=' Defaults restored.';});
+eDraw();onResize([$('e-plot')],eDraw);redrawAll.push(eDraw);
+
+/* ============================================================ Part 7 (Long course): planning a sample size */
+const N={sigma:400,e:50,k:2};const N_DEFAULTS={sigma:400,e:50,k:2};
+function nDraw(){if(!(N.sigma>0&&N.e>0)){$('n-status').textContent='The standard deviation and the margin of error have to be positive.';return;}
+  const need=x=>Math.pow(N.k*N.sigma/x,2);const raw=need(N.e);const emax=N.e*2.5,emin=N.e/2;
+  const F=frame($('n-plot'),{xmin:emin,xmax:emax,ymin:0,ymax:need(emin)*1.08,xlabel:'margin of error E wanted',ylabel:'sample size needed',left:62});F.clip();F.curve(need,F.th.fit,2.5,null,500);F.unclip();
+  const ctx=F.ctx;ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=F.th.mean;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(F.X(N.e),F.Y(0));ctx.lineTo(F.X(N.e),F.Y(raw));ctx.lineTo(F.X(emin),F.Y(raw));ctx.stroke();ctx.restore();F.dot(N.e,raw,F.th.mean,5);
+  $('ns-raw').textContent=num(raw,1);$('ns-n').textContent=fmtN(Math.ceil(raw-1e-9));$('ns-half').textContent=fmtN(Math.ceil(need(N.e/2)-1e-9));$('ns-k').textContent=num(N.k,3);
+  $('n-status').textContent=`n = (${num(N.k,3)} × ${num(N.sigma)} / ${num(N.e)})² = ${num(raw,1)}, rounded up to ${fmtN(Math.ceil(raw-1e-9))}. Halving the margin of error to ${num(N.e/2)} would take ${fmtN(Math.ceil(need(N.e/2)-1e-9))}.`;}
+function nApply(s){if(s.sigma!=null){N.sigma=s.sigma;$('n-sigma').value=s.sigma;}if(s.e!=null){N.e=s.e;$('n-e').value=s.e;}if(s.k!=null){N.k=s.k;segSet($('n-kseg'),'k',s.k);}nDraw();}
+$('n-sigma').addEventListener('input',()=>{N.sigma=val('n-sigma');nDraw();});$('n-e').addEventListener('input',()=>{N.e=val('n-e');nDraw();});
+$('n-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;N.k=+b.dataset.k;segSet($('n-kseg'),'k',N.k);nDraw();});
+$('n-reset').addEventListener('click',()=>{nApply(N_DEFAULTS);$('n-status').textContent+=' Defaults restored.';});
+nDraw();onResize([$('n-plot')],nDraw);redrawAll.push(nDraw);
+
+/* ============================================================ Part 8 (Long course): what two standard errors cover when the standard deviation is estimated */
+(function(){const t=$('small-table');if(!t)return;const ns=[5,10,15,20,30,60,120];
+  t.innerHTML='<thead><tr><th>Sample size n</th><th>Degrees of freedom</th><th>Share of samples whose x̄ ± 2 s/√n contains μ</th><th>Multiplier that gives 95%</th></tr></thead><tbody>'+
+    ns.map(n=>`<tr><td>${n}</td><td>${n-1}</td><td>${(100*(2*tcdf(2,n-1)-1)).toFixed(1)}%</td><td>${tcrit(0.025,n-1).toFixed(3)}</td></tr>`).join('')+
+    `<tr class="sum"><td>very large</td><td>∞</td><td>${(100*(2*Phi(2)-1)).toFixed(1)}%</td><td>1.960</td></tr></tbody>`;})();
+
+/* ============================================================ the Tables material: a z-table and a t-table that highlight a lookup */
+(function(){const t=$('z-table');if(!t)return;let h='<thead><tr><th scope="col">z</th>';for(let j=0;j<10;j++)h+=`<th scope="col" data-j="${j}">.0${j}</th>`;h+='</tr></thead><tbody>';
+  for(let i=0;i<=30;i++){h+=`<tr data-i="${i}"><th scope="row">${(i/10).toFixed(1)}</th>`;for(let j=0;j<10;j++)h+=`<td data-i="${i}" data-j="${j}">${(Phi(i/10+j/100)-0.5).toFixed(4).slice(1)}</td>`;h+='</tr>';}
+  t.innerHTML=h+'</tbody>';
+  function look(){t.querySelectorAll('.hi,.hirow,.hicol').forEach(e=>e.classList.remove('hi','hirow','hicol'));const raw=parseFloat($('z-in').value);if(!Number.isFinite(raw)){$('z-out').textContent='Type a z value between −3.09 and 3.09.';return;}
+    const z=Math.round(Math.abs(raw)*100)/100;if(z>3.09){$('z-out').textContent='The table stops at 3.09. Beyond that the area between 0 and z is .4990 or more, so one tail holds less than .001.';return;}
+    const i=Math.floor(z*10+1e-9),j=Math.round(z*100)-i*10;const cell=t.querySelector(`td[data-i="${i}"][data-j="${j}"]`);
+    t.querySelectorAll(`tr[data-i="${i}"] > *`).forEach(e=>e.classList.add('hirow'));t.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('hicol'));cell.classList.add('hi');const area=cell.textContent;const tail=(0.5-parseFloat(area)).toFixed(4).slice(1);
+    $('z-out').textContent=`P(0 ≤ Z ≤ ${z.toFixed(2)}) = ${area}. One tail beyond it: .5 − ${area} = ${tail}. Both tails: ${(2*(0.5-parseFloat(area))).toFixed(4).slice(1)}.`;}
+  $('z-in').addEventListener('input',look);t.addEventListener('click',e=>{const c=e.target.closest('td[data-i]');if(!c)return;$('z-in').value=(+c.dataset.i/10+ +c.dataset.j/100).toFixed(2);look();});look();})();
+(function(){const t=$('t-table');if(!t)return;const tails=[0.10,0.05,0.025,0.01,0.005];const conf=['80%','90%','95%','98%','99%'];const dfs=[];for(let d=1;d<=30;d++)dfs.push(d);[40,60,90,120,Infinity].forEach(d=>dfs.push(d));
+  let h='<thead><tr><th>Confidence level</th>'+conf.map((c,j)=>`<th data-j="${j}">${c}</th>`).join('')+'</tr><tr><th>Area in one tail</th>'+tails.map((a,j)=>`<th data-j="${j}">${a.toFixed(3).slice(1)}</th>`).join('')+'</tr><tr><th>Area in two tails</th>'+tails.map((a,j)=>`<th data-j="${j}">${(2*a).toFixed(3).slice(1)}</th>`).join('')+'</tr></thead><tbody>';
+  dfs.forEach(d=>{h+=`<tr data-d="${d}"><th scope="row">${Number.isFinite(d)?d:'∞'}</th>`+tails.map((a,j)=>`<td data-d="${d}" data-j="${j}">${tcrit(a,d).toFixed(3)}</td>`).join('')+'</tr>';});
+  t.innerHTML=h+'</tbody>';
+  function look(){t.querySelectorAll('.hi,.hirow,.hicol').forEach(e=>e.classList.remove('hi','hirow','hicol'));let d=parseInt($('t-df').value,10);const j=+$('t-col').value;if(!(d>=1)){$('t-out').textContent='Type the degrees of freedom, n − 1.';return;}
+    const use=dfs.filter(x=>x<=d).pop();const cell=t.querySelector(`td[data-d="${use}"][data-j="${j}"]`);t.querySelectorAll(`tr[data-d="${use}"] > *`).forEach(e=>e.classList.add('hirow'));t.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('hicol'));cell.classList.add('hi');
+    $('t-out').textContent=`With ${d} degrees of freedom and ${tails[j].toFixed(3).slice(1)} in one tail, t = ${tcrit(tails[j],d).toFixed(3)}`+(use!==d?` (the table's nearest row below is ${Number.isFinite(use)?use:'∞'}: ${cell.textContent}).`:'.')+` The normal value for the same tail is ${invPhi(1-tails[j]).toFixed(3)}.`;}
+  $('t-df').addEventListener('input',look);$('t-col').addEventListener('change',look);t.addEventListener('click',e=>{const c=e.target.closest('td[data-d]');if(!c)return;if(c.dataset.d!=='Infinity')$('t-df').value=c.dataset.d;$('t-col').value=c.dataset.j;look();});look();})();
+
+/* ============================================================ settings loaders, code toggle, copy, the Tables switch, the short-course setting, links */
+const LABS={ci:[cApply,'lab-ci'],test:[tApply,'lab-test'],err:[eApply,'lab-err'],size:[nApply,'lab-size']};
+function openFor(id){const d=$(id).closest('details');if(d)d.open=true;}
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;openFor(go[1]);go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const tabs=[...document.querySelectorAll('details.tables')];const sw=$('show-tables');
+  if(sw){sw.addEventListener('change',()=>tabs.forEach(d=>{d.open=sw.checked;}));tabs.forEach(d=>d.addEventListener('toggle',()=>{sw.checked=tabs.length>0&&tabs.every(x=>x.open);}));}
+  document.querySelectorAll('details.longpart').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)redrawAll.forEach(f=>f());}));
+  const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('details.longpart').forEach(d=>{d.open=false;});document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;openFor(go[1]);
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'):not(details){display:none!important}main>details:not(:has(#'+go[1]+')){display:none!important}main>details:has(#'+go[1]+')>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  go[0](s);
+  if(q.get('run')==='1'){if(btn.dataset.lab==='ci'){if(q.get('long')==='1')cRun(false);else cBatch(false);}else if(btn.dataset.lab==='err')eSim(false);}
+  requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

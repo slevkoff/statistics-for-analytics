@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 13: Regression Fit and Inference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 13 ---------- */
+canvas.short{height:150px;}
+.legend i.rejbar{background:var(--truth);opacity:.22;}
+.legend i.pbar{background:var(--mean);opacity:.55;}
+.legend i.band1{background:var(--fit);opacity:.14;}
+.legend i.band2{background:var(--fit);opacity:.42;}
+.legend i.mean.solid{border-top:3px solid var(--mean);}
+.legend i.truth.dash{border-top-style:dashed;}
+.controls select{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);}
+.stat .v.small{font-size:1rem;}
+table.cmp.out{max-width:900px;margin:8px 0 14px;font-size:.86rem;}
+table.cmp.out td{text-align:right;padding:4px 10px;}
+table.cmp.out td:first-child{text-align:left;}
+table.cmp.out tr.head td{font-weight:600;color:var(--muted);border-top:2px solid var(--rule);background:var(--panel);}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+.panel p.cap{margin:6px 0 0;}
+table.ztable.ttable th[scope=row]{text-align:right;}
+table.ztable.ttable thead th:first-child{text-align:left;white-space:nowrap;}
+.zlook select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U13%20-%20Regression%20Fit%20and%20Inference.pptx" download>Download the Unit 13 slides</a></p>
+<h1>How sure are we about the slope?</h1>
+<p class="lede">Unit 12 fitted a line. This lab asks how far to trust it. A fitted slope is a statistic, like a sample mean: another sample would give another slope. So it has a standard error, a test and an interval, and the rule is the one you already use, two standard errors. The lab also measures how well a line fits, adds more inputs to it, and separates two kinds of prediction.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: the line varies from sample to sample</a></li>
+  <li><a href="#part2">Part 2: how well does the line fit?</a></li>
+  <li><a href="#part3">Part 3: is the slope different from zero?</a></li>
+  <li><a href="#part4">Part 4: more than one input</a></li>
+  <li><a href="#part5">Part 5: two kinds of prediction interval</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. The solutions quote the numbers for the seeds the settings buttons load; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned.</p>
+<div class="coursebar">
+  <label class="check"><input type="checkbox" id="show-tables"> Show table-based material</label>
+  <span class="hint">This page opens without it. The table-based material tests slopes with critical values from a printed t-table, as the slides marked Tables do. Nothing else on the page depends on it.<span class="short-only" hidden> In this course it is not assigned.</span></span>
+</div>
+<p>Parts 2 to 5 use <code>SALES.csv</code>, the 365 days of one store's sales from Units 1 and 11: daily sales, the price charged, advertising spend, advertising impressions and whether a promotion was running. Part 5 also returns to the Florida counties of Unit 12.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>The line varies from sample to sample</h2>
+<p>Unit 12 described the data generating process: each observation is a point on a true line, plus an error.</p>
+<div class="formula">
+  <p><span class="math">y = β<sub>0</sub> + β<sub>1</sub> x + ε</span> &nbsp;&nbsp; <span class="r">the true line, which we never see, and an error with standard deviation σ</span></p>
+  <p><span class="math">ŷ = b<sub>0</sub> + b<sub>1</sub> x</span> &nbsp;&nbsp; <span class="r">the least squares line fitted to one sample</span></p>
+</div>
+<p>The fitted slope <span class="math">b<sub>1</sub></span> is an estimate of the true slope <span class="math">β<sub>1</sub></span>. A different sample has different errors and gives a different line. The standard deviation of the fitted slope across samples is its standard error:</p>
+<div class="formula">
+  <p><span class="r">standard error of</span> <span class="math">b<sub>1</sub> = σ <span class="r">/</span> √Σ(x − x̄)²</span></p>
+  <p><span class="r">Smaller when the errors are small, when there are more observations, and when the x values are spread out.</span></p>
+</div>
+<p>In this panel the true line is known, so you can watch the estimates scatter around it. The true line is <span class="math">y = 20 + 3x</span> unless you change the slope; the red dashed line marks it. Each sample has the same x values, evenly spaced, and fresh errors.</p>
+
+<section class="lab" id="lab-samp" aria-label="Interactive: least squares lines from repeated samples">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The data generating process</span>
+      <div class="params">
+        <div class="g"><span>true slope β<sub>1</sub></span><input type="number" id="m-b1" value="3" step="any" aria-label="True slope"></div>
+        <div class="g"><span>error standard deviation σ</span><input type="number" id="m-sigma" value="10" min="0" step="any" aria-label="Standard deviation of the errors"></div>
+        <div class="g"><span>sample size n</span><input type="number" id="m-n" value="30" min="3" max="500" step="1" aria-label="Sample size"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">The x values run from</span>
+      <div class="seg" role="group" aria-label="Range of x" id="m-range">
+        <button type="button" data-range="wide" aria-pressed="true">0 to 10</button>
+        <button type="button" data-range="narrow">3 to 7</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="m-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="m-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="m-one">Draw one sample</button>
+      <button class="b" type="button" id="m-run">Draw 1,000 samples</button>
+    </div>
+    <div class="statusline" id="m-status">Press Draw one sample.</div>
+    <div class="resetrow"><button class="b link" type="button" id="m-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="m-title">Samples from a known line</h3>
+      <canvas id="m-plot" class="hero" role="img" aria-label="Scatter plot of one sample with its fitted line, the true line dashed, and after 1,000 samples a fan of 100 fitted lines"></canvas>
+      <div class="legend"><span><i class="truth dash"></i>the true line</span><span><i class="fit"></i>the line fitted to one sample</span><span><i class="faint"></i>lines from other samples</span><span><i class="dot"></i>one sample</span></div>
+    </div>
+    <div class="panel">
+      <h3>The slopes of the fitted lines</h3>
+      <canvas id="m-hist" class="mid" role="img" aria-label="Histogram of the slopes of 1,000 fitted lines with the normal curve the formula predicts"></canvas>
+      <div class="legend"><span><i class="bar"></i>slopes from 1,000 samples</span><span><i class="fit"></i>the normal curve the formula predicts</span><span><i class="truth dash"></i>the true slope</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">True slope</div><div class="v truth" id="ms-true">–</div></div>
+        <div class="stat"><div class="k">Standard error of the slope, by the formula</div><div class="v fit" id="ms-se">–</div></div>
+        <div class="stat"><div class="k">The sample shown: slope and its estimated standard error</div><div class="v" id="ms-one">–</div></div>
+        <div class="stat"><div class="k">Average of the 1,000 slopes</div><div class="v" id="ms-mean">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Standard deviation of the 1,000 slopes</div><div class="v" id="ms-sd">–</div></div>
+        <div class="stat"><div class="k">Slopes more than two standard errors from zero</div><div class="v" id="ms-rej">–</div></div>
+        <div class="stat"><div class="k">Intervals of ± 2 standard errors that contain the true slope</div><div class="v const" id="ms-cov">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. A thousand lines from one process <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>true line y = 20 + 3x</span><span>σ = 10</span><span>n = 30</span><span>x from 0 to 10</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="samp" data-load='{"b1":3,"sigma":10,"n":30,"range":"wide","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Draw one sample and read the slope of its fitted line. Then press Draw 1,000 samples. Look at the fan of lines, and read the average of the slopes, their standard deviation, and the share of intervals that contain the true slope.</p><details class="sol"><summary>Solution</summary><p>With seed 123 the first sample's line has a slope of 2.679, with an estimated standard error of 0.689; the true slope is 3. Over 1,000 samples the slopes average 2.976 and have a standard deviation of 0.589; the formula gives a standard error of 0.612. Of the 1,000 intervals of the form slope ± 2 standard errors, 95.0% contain the true slope.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The fitted slopes centre on the true slope, so least squares is unbiased. They vary from sample to sample with a standard deviation the formula predicts, and they are close to normal. The interval of two standard errors works for a slope as it did for a mean.</p><details class="sol"><summary>Solution</summary><p>Any one sample gives one line, and it is wrong by a different amount each time: 2.68 here, when the truth is 3. Nothing was done badly; that is sampling variation. The fan shows it for the whole line: the lines pivot around the middle of the data, where they agree most closely, and spread apart at the ends. Because the slope's sampling distribution is centred on the truth and close to normal, an interval of two standard errors around the estimate captures the true slope about 95% of the time. The software estimates the standard error from the one sample you have, which is why it differs a little from sample to sample (0.689 here against a true 0.612).</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. What makes a slope precise <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>true line y = 20 + 3x</span><span>σ = 10, then 20</span><span>n = 30, then 120</span><span>x from 0 to 10, then 3 to 7</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="samp" data-load='{"b1":3,"sigma":10,"n":30,"range":"wide","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Change one thing at a time from the loaded settings, reading the standard error of the slope and drawing 1,000 samples each time: σ = 20; then back to σ = 10 with n = 120; then back to n = 30 with the x values running only from 3 to 7.</p><details class="sol"><summary>Solution</summary><p>Seed 123. Starting point: standard error 0.612. With σ = 20: 1.223 (simulated 1.178). With n = 120: 0.314 (simulated 0.314). With x from 3 to 7: 1.529 (simulated 1.473).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Twice the noise doubles the standard error. Four times the data halves it. Squeezing the x values into a narrower range raises it sharply: it is hard to judge a slope from points that sit close together.</p><details class="sol"><summary>Solution</summary><p>The formula is σ divided by √Σ(x − x̄)². The numerator is the noise. The denominator grows with the number of observations and with how far the x values lie from their mean. A range of 3 to 7 is 40% as wide as 0 to 10, so the denominator is 40% as large and the standard error is 2.5 times larger: 1.529 against 0.612. To learn how sales respond to advertising, a store that has varied its advertising a great deal is worth more than one that has always spent about the same.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. When there is no relationship <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>true slope 0</span><span>σ = 10</span><span>n = 30</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="samp" data-load='{"b1":0,"sigma":10,"n":30,"range":"wide","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The true slope is now zero: y does not depend on x at all. Draw one sample and read its slope. Then draw 1,000 and read the share of slopes that are more than two of their own standard errors from zero. Then set the true slope to 1 and draw 1,000 again, with n = 30 and with n = 120.</p><details class="sol"><summary>Solution</summary><p>Seed 123. With a true slope of zero, the first sample's fitted slope is −0.321: not zero, although nothing is there. Over 1,000 samples, 5.0% of the slopes are more than two standard errors from zero. With a true slope of 1, the share is 33.8% at n = 30 and 88.3% at n = 120.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A fitted slope is never exactly zero, even when x has nothing to do with y. The test asks whether the slope is further from zero than sampling variation would put it, and by the two-standard-error rule a true zero is wrongly called significant about 5% of the time.</p><details class="sol"><summary>Solution</summary><p>This is the Type I error rate of Unit 10, now for a slope. The second half of the experiment is power: a true slope of 1 is 1/0.612 = 1.6 standard errors from zero at n = 30, and a third of samples detect it; at n = 120 it is 3.2 standard errors away and most do. A slope that is "not significant" may be zero, or may be real and measured too imprecisely to tell.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>How well does the line fit?</h2>
+<p>Before any line is fitted, the best single prediction of daily sales is the mean, and the total variation to be explained is the sum of squared deviations from it. A regression line splits that total into the part it explains and the part it leaves:</p>
+<div class="formula">
+  <p><span class="math">SST = SSR + SSE</span></p>
+  <p><span class="math">Σ(y − ȳ)²</span> <span class="r">total</span> &nbsp;=&nbsp; <span class="math">Σ(ŷ − ȳ)²</span> <span class="r">explained by the regression</span> &nbsp;+&nbsp; <span class="math">Σ(y − ŷ)²</span> <span class="r">left in the residuals</span></p>
+</div>
+<p>Two summaries come from this split. The coefficient of determination, <span class="math">R²</span>, is the share of the variation the line explains. The standard error of the regression, <span class="math">s</span>, is the typical size of a residual, in the units of <span class="math">y</span>.</p>
+<div class="formula">
+  <p><span class="math">R² = SSR / SST = 1 − SSE / SST</span> &nbsp;&nbsp;&nbsp;&nbsp; <span class="math">s = √( SSE / (n − k − 1) )</span></p>
+  <p><span class="r">n is the number of observations and k the number of inputs. With one input, k = 1.</span></p>
+</div>
+
+<section class="lab" id="lab-fit" aria-label="Interactive: the variation a regression line explains">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="f-x">Input on the horizontal axis</label>
+      <select id="f-x">
+        <option value="AdSpend">AdSpend: advertising spend</option>
+        <option value="Price">Price</option>
+        <option value="Impressions">Impressions</option>
+        <option value="Promo">Promo: promotion day or not</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">Draw each day's distance</span>
+      <div class="seg" role="group" aria-label="Distances to draw" id="f-show">
+        <button type="button" data-show="none" aria-pressed="true">None</button>
+        <button type="button" data-show="mean">From mean</button>
+        <button type="button" data-show="line">From line</button>
+      </div>
+      <div class="hint">The squared distances from the mean add up to SST. The squared distances from the line add up to SSE.</div>
+    </div>
+    <div class="statusline" id="f-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="f-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="f-title">Daily sales against one input</h3>
+      <canvas id="f-plot" class="hero" role="img" aria-label="Scatter plot of daily sales against the chosen input with the least squares line and the mean of sales"></canvas>
+      <div class="legend"><span><i class="dot"></i>one day</span><span><i class="fit"></i>least squares line</span><span><i class="mean"></i>mean daily sales</span></div>
+    </div>
+    <div class="panel">
+      <h3>The total variation and its two parts</h3>
+      <canvas id="f-bars" class="short" role="img" aria-label="A bar for the total sum of squares and below it the same length split into the explained and the unexplained sums of squares"></canvas>
+      <div class="status">
+        <div class="stat"><div class="k">SST, total</div><div class="v" id="fs-sst">–</div></div>
+        <div class="stat"><div class="k">SSR, explained</div><div class="v fit" id="fs-ssr">–</div></div>
+        <div class="stat"><div class="k">SSE, unexplained</div><div class="v truth" id="fs-sse">–</div></div>
+        <div class="stat"><div class="k">R²</div><div class="v" id="fs-r2">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard error of the regression, s</div><div class="v" id="fs-s">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of daily sales</div><div class="v" id="fs-sdy">–</div></div>
+        <div class="stat"><div class="k">Days within 2s of the line</div><div class="v" id="fs-within">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat" style="grid-column:1 / -1"><div class="k">The line</div><div class="v fit" id="fs-line">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. Sales and advertising <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>daily sales against AdSpend</span><span>365 days</span><button class="b link" data-lab="fit" data-load='{"x":"AdSpend","show":"none"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the fitted line, the three sums of squares, R² and the standard error of the regression. Switch the distances between From mean and From line. Check that SSR and SSE add up to SST.</p><details class="sol"><summary>Solution</summary><p>The line is ŷ = 12,431 + 18.85 × AdSpend. SST is 19.207 billion, SSR is 10.346 billion and SSE is 8.860 billion; 10.346 + 8.860 = 19.206, which is SST apart from rounding. R² = 10.346/19.207 = 0.5387. The standard error of the regression is s = √(8.860 billion/363) = 4,941.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Advertising spend accounts for 54% of the day-to-day variation in sales. A typical day is about 4,900 away from the line; without the line, a typical day is about 7,300 away from the mean.</p><details class="sol"><summary>Solution</summary><p>R² is a share, with no units: 0.54 means the squared distances from the line total 46% of the squared distances from the mean. The standard error of the regression is in the units of sales. It says how far off a prediction from this line typically is, and it is the number to look at when asking whether the line is precise enough to be useful. Here it falls from 7,264, the standard deviation of sales, to 4,941. About 95% of days should lie within 2s of the line, and 96.7% do.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The slope says that each additional dollar of advertising goes with 18.85 more in daily sales. Does the regression show that spending another dollar on advertising would raise sales by 18.85?</p><details class="sol"><summary>Solution</summary><p>Not by itself. The store chose how much to advertise each day; it was not assigned at random. Unit 11 found that the store advertised more on promotion days, and it may also advertise more ahead of days it expects to be busy. The slope describes how sales and advertising move together in these 365 days. Reading it as the effect of advertising requires an argument that nothing else moved with advertising, or an experiment. Part 4 takes one step, by holding other recorded variables fixed.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. An input that explains almost nothing <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>daily sales against Price</span><span>365 days</span><button class="b link" data-lab="fit" data-load='{"x":"Price","show":"none"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the line, R² and the standard error of the regression. Compare the standard error of the regression with the standard deviation of sales. Then choose Promo and read R².</p><details class="sol"><summary>Solution</summary><p>For Price the line is ŷ = 52,285 − 97.7 × Price. R² is 0.0016: SSR is 0.031 billion of the 19.207 billion. The standard error of the regression is 7,268, slightly above the standard deviation of sales, 7,264. For Promo, R² is 0.1003 and s is 6,900.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>When R² is near zero the line is nearly flat and nearly the same as the mean. Knowing the price tells you almost nothing about that day's sales, and predictions from the line are no better than predicting the mean every day.</p><details class="sol"><summary>Solution</summary><p>SSE is almost all of SST, so the residuals are as large as the deviations from the mean. The standard error of the regression can even exceed the standard deviation of y, as it does here by a hair, because it divides by n − 2, not n − 1: fitting a slope that explains nothing costs a degree of freedom and buys nothing. For Promo, R² = 0.10 is the two-group comparison of Unit 11 seen again: the promotion dummy explains 10% of the variation, and s = 6,900 is the pooled standard deviation.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>R² measures how much of the variation the line accounts for, not whether the model is right and not whether the relationship is causal. A low R² can sit beside a slope that is real and worth knowing, and a high R² can come from a line fitted to a curve. Read it with the standard error of the regression and with a plot.</p></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Is the slope different from zero?</h2>
+<p>If <span class="math">x</span> had nothing to do with <span class="math">y</span>, the true slope would be zero. Part 1 showed that the fitted slope would still not be zero, so the question is whether it is further from zero than sampling variation would put it. The test is the one from Unit 10, with the slope in place of the mean:</p>
+<div class="formula">
+  <p><span class="math">H<sub>0</sub>: β<sub>1</sub> = 0</span> &nbsp;&nbsp; <span class="r">against</span> &nbsp;&nbsp; <span class="math">H<sub>a</sub>: β<sub>1</sub> ≠ 0</span></p>
+  <p><span class="math">t = b<sub>1</sub> <span class="r">/</span> (standard error of b<sub>1</sub>)</span> &nbsp;&nbsp; <span class="r">more than two standard errors from zero: the slope is statistically significant</span></p>
+  <p><span class="math">b<sub>1</sub> ± 2 · (standard error of b<sub>1</sub>)</span> &nbsp;&nbsp; <span class="r">an interval for the true slope, at about 95% confidence</span></p>
+</div>
+<p>Software prints all of this. Here is the regression of daily sales on advertising spend as a spreadsheet reports it. The same layout comes out of R and Python with the labels changed.</p>
+<div class="cmp-wrap"><table class="cmp out">
+  <tbody>
+    <tr class="head"><td colspan="7">Regression statistics</td></tr>
+    <tr><td>Multiple R</td><td>0.7340</td><td colspan="5"></td></tr>
+    <tr><td>R Square</td><td>0.5387</td><td colspan="5"></td></tr>
+    <tr><td>Adjusted R Square</td><td>0.5374</td><td colspan="5"></td></tr>
+    <tr><td>Standard Error</td><td>4,940.53</td><td colspan="5"></td></tr>
+    <tr><td>Observations</td><td>365</td><td colspan="5"></td></tr>
+    <tr class="head"><td>ANOVA</td><td>df</td><td>SS</td><td>MS</td><td>F</td><td>Significance F</td><td></td></tr>
+    <tr><td>Regression</td><td>1</td><td>10,346,261,738</td><td>10,346,261,738</td><td>423.87</td><td>5.91E-63</td><td></td></tr>
+    <tr><td>Residual</td><td>363</td><td>8,860,390,988</td><td>24,408,791</td><td></td><td></td><td></td></tr>
+    <tr><td>Total</td><td>364</td><td>19,206,652,726</td><td></td><td></td><td></td><td></td></tr>
+    <tr class="head"><td></td><td>Coefficients</td><td>Standard Error</td><td>t Stat</td><td>P-value</td><td>Lower 95%</td><td>Upper 95%</td></tr>
+    <tr><td>Intercept</td><td>12,431.07</td><td>1,882.97</td><td>6.60</td><td>0.0000</td><td>8,728.18</td><td>16,133.96</td></tr>
+    <tr><td>AdSpend</td><td>18.8481</td><td>0.9155</td><td>20.59</td><td>0.0000</td><td>17.0478</td><td>20.6484</td></tr>
+  </tbody>
+</table></div>
+<p>Everything in Part 2 is here: SSR, SSE and SST are the SS column (the spreadsheet calls SSE "Residual"), R Square is their ratio, and Standard Error in the top block is the standard error of the regression. The bottom block has one row per coefficient: the estimate, its standard error, the estimate divided by the standard error, the p-value of that test, and an interval. The panel below takes a coefficient and its standard error and draws the test.</p>
+
+<section class="lab" id="lab-slope" aria-label="Interactive: testing a slope against zero">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="t-pre">Coefficient</label>
+      <select id="t-pre">
+        <option value="ad">Sales on AdSpend: the AdSpend slope</option>
+        <option value="price">Sales on Price: the Price slope</option>
+        <option value="promo">Sales on Promo: the Promo slope</option>
+        <option value="promo3">Sales on AdSpend, Price and Promo: the Promo slope</option>
+        <option value="fl">Florida, 66 counties: the Perot slope</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">From the output</span>
+      <div class="params">
+        <div class="g"><span>coefficient</span><input type="number" id="t-b" step="any" aria-label="Coefficient"></div>
+        <div class="g"><span>standard error</span><input type="number" id="t-se" min="0" step="any" aria-label="Standard error"></div>
+        <div class="g"><span>degrees of freedom, n − k − 1</span><input type="number" id="t-df" min="1" step="1" aria-label="Degrees of freedom"></div>
+        <div class="g"><span>claimed slope</span><input type="number" id="t-h0" value="0" step="any" aria-label="Claimed slope"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Threshold, in standard errors</span>
+      <div class="seg" role="group" aria-label="Threshold" id="t-kseg">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+    </div>
+    <div class="statusline" id="t-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="t-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="t-title">Where the estimate would fall if the true slope were zero</h3>
+      <canvas id="t-plot" class="hero" role="img" aria-label="Normal curve centred on the claimed slope with the rejection regions shaded, the estimate marked, and the interval around the estimate drawn underneath"></canvas>
+      <div class="legend"><span><i class="fit"></i>estimates, if the claim were true</span><span><i class="bar rejbar"></i>beyond the threshold</span><span><i class="mean"></i>the estimate</span><span><i class="bar pbar"></i>p-value: as far out or farther</span><span><i class="const"></i>interval around the estimate</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">t: distance from the claim, in standard errors</div><div class="v" id="ts-t">–</div></div>
+        <div class="stat"><div class="k">At this threshold the slope is</div><div class="v" id="ts-dec">–</div></div>
+        <div class="stat"><div class="k">p-value, two-tailed</div><div class="v" id="ts-p">–</div></div>
+        <div class="stat"><div class="k">Exact 5% threshold for these degrees of freedom</div><div class="v" id="ts-tc">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Interval for the slope</div><div class="v const" id="ts-ci">–</div></div>
+        <div class="stat"><div class="k">The claimed slope is</div><div class="v" id="ts-zero">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp6">
+  <h3>6. Advertising: a slope far from zero <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>coefficient 18.8481</span><span>standard error 0.91548</span><span>363 degrees of freedom</span><span>threshold 2</span><button class="b link" data-lab="slope" data-load='{"pre":"ad","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>State the hypotheses. Read the distance of the slope from zero in standard errors, the p-value and the interval. Find each of them in the printed output above. Then type 20 as the claimed slope and read the distance again.</p><details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: β<sub>1</sub> = 0 against H<sub>a</sub>: β<sub>1</sub> ≠ 0. The slope is 18.8481/0.91548 = 20.59 standard errors above zero, the t Stat in the output, and the p-value is below 0.0001. The interval of two standard errors is 17.017 to 20.679; the output's Lower 95% and Upper 95%, 17.0478 and 20.6484, use the exact multiplier, 1.967, in place of 2. Against a claimed slope of 20, the estimate is 1.26 standard errors below: a slope of 20 is not rejected.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>There is overwhelming evidence that sales and advertising spend are related in these data. With about 95% confidence, each additional dollar of advertising goes with between 17.0 and 20.7 more in daily sales.</p><details class="sol"><summary>Solution</summary><p>A slope 20 standard errors from zero cannot be put down to sampling variation. The interval is the more useful statement, because it says how large the slope plausibly is: any value between about 17 and 21 is consistent with the data, which is why a claim of 20 is not rejected and a claim of 0 is. The working multiplier of 2 and the software's 1.967 give the same interval to within a few hundredths, because 363 degrees of freedom is a large sample.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. Price: a slope that could be zero <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>coefficient −97.675</span><span>standard error 128.036</span><span>363 degrees of freedom</span><span>threshold 2</span><button class="b link" data-lab="slope" data-load='{"pre":"price","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the distance from zero, the p-value and the interval for the Price slope in the regression of sales on price alone.</p><details class="sol"><summary>Solution</summary><p>The slope is −97.675/128.036 = 0.76 standard errors below zero, with a p-value of 0.4460: not significant. The interval is −353.7 to 158.4, which includes zero.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The data cannot tell whether a higher price goes with lower sales, higher sales or neither. The estimate, a fall of 98 for each dollar on the price, is smaller than its own standard error.</p><details class="sol"><summary>Solution</summary><p>The interval runs from a fall of 354 to a rise of 158 per dollar: both directions are consistent with the data. That is not a finding that price does not matter. It says these 365 days do not pin the slope down. Over this period the price ranged from about 10 to 20, a wide range, so the imprecision comes from the noise in daily sales, which is large beside whatever price is doing. As always, "do not reject" is not "accept".</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The output tests every coefficient against zero because zero means "no relationship". The intercept has a t Stat and a p-value too, and they are rarely of interest: they test whether the line passes through the origin.</p></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>More than one input</h2>
+<p>Sales depend on more than advertising. A multiple regression puts several inputs into one equation:</p>
+<div class="formula">
+  <p><span class="math">ŷ = b<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub> + … + b<sub>k</sub> x<sub>k</sub></span></p>
+  <p><span class="r">Each slope is the change in the prediction for a one-unit increase in its input,</span> holding the other inputs constant.</p>
+</div>
+<p>Least squares chooses all the coefficients together to make SSE as small as possible. Everything else carries over: each coefficient has a standard error, a t and a p-value, and the fit is summarised by R² and by the standard error of the regression. Two things are new.</p>
+<ul>
+  <li><b>Adjusted R².</b> R² can never fall when an input is added, even a useless one, so it cannot be used to compare models of different sizes. Adjusted R² charges for each input: <span class="math">1 − (1 − R²)(n − 1)/(n − k − 1)</span>. It rises only if the new input earns its place.</li>
+  <li><b>The F test.</b> It tests all the slopes at once: <span class="math">H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = … = β<sub>k</sub> = 0</span>, the model explains nothing, against the alternative that at least one slope is not zero. The output prints F and its p-value, labelled Significance F.</li>
+</ul>
+<p>Tick inputs to put them in the model. Each model you try is added to the table underneath, so you can compare them.</p>
+
+<section class="lab" id="lab-multi" aria-label="Interactive: a regression of daily sales on the inputs you choose">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Inputs in the model</span>
+      <label class="check"><input type="checkbox" id="x-AdSpend" checked> AdSpend: advertising spend</label>
+      <label class="check"><input type="checkbox" id="x-Price"> Price</label>
+      <label class="check"><input type="checkbox" id="x-Promo"> Promo: 1 on promotion days</label>
+      <label class="check"><input type="checkbox" id="x-Impressions"> Impressions</label>
+    </div>
+    <div class="statusline" id="x-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="x-clear">Clear the list of models</button> &nbsp; <button class="b link" type="button" id="x-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="x-title">Regression of daily sales</h3>
+      <div class="cmp-wrap"><table class="cmp coef" id="x-table"></table></div>
+      <div class="status">
+        <div class="stat"><div class="k">R²</div><div class="v" id="xs-r2">–</div></div>
+        <div class="stat"><div class="k">Adjusted R²</div><div class="v const" id="xs-adj">–</div></div>
+        <div class="stat"><div class="k">Standard error of the regression</div><div class="v" id="xs-s">–</div></div>
+        <div class="stat"><div class="k">F</div><div class="v" id="xs-f">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">p-value of F (Significance F)</div><div class="v" id="xs-pf">–</div></div>
+        <div class="stat"><div class="k">Degrees of freedom of F</div><div class="v" id="xs-df">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The models you have tried</h3>
+      <div class="cmp-wrap"><table class="cmp coef" id="x-log"></table></div>
+      <p class="cap">The highest adjusted R² in the list is marked in green.</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp8">
+  <h3>8. Holding the other inputs constant <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Sales on AdSpend, Price and Promo</span><button class="b link" data-lab="multi" data-load='{"use":["AdSpend","Price","Promo"],"clear":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Write down the fitted equation. Which coefficients are more than two standard errors from zero? Then untick AdSpend and Price, so that Promo is the only input, and read its coefficient again.</p><details class="sol"><summary>Solution</summary><p>ŷ = 12,050 + 19.30 × AdSpend − 29.6 × Price − 925 × Promo. Only AdSpend is significant: t = 18.56. Price has t = −0.34 (p-value 0.7347) and Promo has t = −0.94 (p-value 0.3482). With Promo as the only input, its coefficient is +7,703 with t = 6.36, the result of Unit 11.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Alone, the promotion dummy has a coefficient of +7,703, six standard errors from zero. With advertising spend in the model, it is −925, less than one standard error from zero. Comparing promotion days with other days that had the same advertising, there is no detectable difference in sales.</p><details class="sol"><summary>Solution</summary><p>Unit 11 noted that promotion days had more advertising: 2,440 a day against 1,993. A regression on Promo alone credits the promotion with everything that differs between the two sets of days, including that extra advertising: 447 more dollars at about 19 each is roughly 8,600. Once advertising is in the model, the Promo coefficient compares days with the same advertising spend, and nothing is left for the promotion to explain. This is what "holding the other inputs constant" buys. It deals only with the variables that are in the model: anything unrecorded that moves with advertising is still mixed into the AdSpend slope.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The AdSpend slope is 18.85 in the one-input model and 19.30 here. Why did it change so little, when the Promo coefficient changed completely?</p><details class="sol"><summary>Solution</summary><p>A slope changes when an added input is related both to the outcome and to the input already there. Promo is related to AdSpend (the correlation is 0.47), so adding AdSpend takes over what Promo had been credited with. But Promo and Price add almost nothing of their own once advertising is known, so they have little to take from the AdSpend slope. Only 36 of the 365 days are promotion days, so most of the information about advertising comes from the ordinary days in any case.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. R² against adjusted R² <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Sales on AdSpend alone</span><span>then add Price, Promo and Impressions one at a time</span><button class="b link" data-lab="multi" data-load='{"use":["AdSpend"],"clear":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Start with AdSpend alone. Tick Price, then Promo, then Impressions, and after each one read R², adjusted R² and the standard error of the regression from the list of models.</p><details class="sol"><summary>Solution</summary><p>AdSpend alone: R² 0.5387, adjusted R² 0.5374, s 4,940.5. Adding Price: 0.5388, 0.5363, 4,946.7. Adding Promo: 0.5399, 0.5361, 4,947.5. Adding Impressions: 0.5399, 0.5348, 4,954.3.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>R² rose with every input. Adjusted R² fell every time, and the standard error of the regression rose. By both, the one-input model is the best of the four.</p><details class="sol"><summary>Solution</summary><p>Least squares can always use a new input to shave a little off SSE, if only by fitting noise, so R² creeps upward: 0.5387 to 0.5399. Each input also uses up a degree of freedom, and adjusted R² and s both divide SSE by n − k − 1. An input has to cut SSE by more than its share to improve them. None of the three does: their t statistics are −0.31, −0.94 and −0.11, and adjusted R² rises only when an added input's t statistic is larger than 1 in absolute value. Three more coefficients have bought nothing.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. The F test <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Sales on AdSpend, Price and Promo</span><span>then Sales on Price alone</span><button class="b link" data-lab="multi" data-load='{"use":["AdSpend","Price","Promo"],"clear":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>For the three-input model, state the hypotheses of the F test and read F and its p-value. Then leave only Price ticked and read F, its p-value, and the t and p-value of the Price coefficient.</p><details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = β<sub>3</sub> = 0 against H<sub>a</sub>: at least one of them is not zero. F = 141.22 with 3 and 361 degrees of freedom, and its p-value is below 0.0001: reject H<sub>0</sub>. With Price alone, F = 0.58 with a p-value of 0.4460; the Price coefficient has t = −0.76 and the same p-value, 0.4460.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The F test asks whether the model as a whole explains anything. The three-input model does, overwhelmingly, although two of its three inputs are individually insignificant. With one input, the F test and the t test are the same test.</p><details class="sol"><summary>Solution</summary><p>F compares the variation explained per input with the variation left per degree of freedom: (SSR/k)/(SSE/(n − k − 1)). A value near 1 is what noise alone would give; 141 is not. The F test and the t tests answer different questions: "is anything here related to sales?" and "is this input related to sales, given the others?" With a single input the two questions coincide, and F is t squared: 0.76² = 0.58. The usual order of reading is F first, to see whether the model is worth looking at, then the individual coefficients.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Two kinds of prediction interval</h2>
+<p>A fitted line gives a prediction at any <span class="math">x</span>. How far off it could be depends on what is being predicted.</p>
+<ul>
+  <li><b>The mean of y at that x.</b> "What are average daily sales on days when 2,000 is spent on advertising?" The only uncertainty is in the line itself. The interval is called a confidence interval for the mean.</li>
+  <li><b>One new value of y at that x.</b> "What will sales be tomorrow, when 2,000 is spent?" The uncertainty in the line is still there, and to it is added the scatter of individual days around the line. The interval is called a prediction interval, and it is always the wider of the two.</li>
+</ul>
+<p>Software computes both exactly. Near the middle of the data, two rules of thumb come close:</p>
+<div class="formula">
+  <p><span class="r">prediction interval:</span> <span class="math">ŷ ± 2s</span> &nbsp;&nbsp;&nbsp;&nbsp; <span class="r">interval for the mean:</span> <span class="math">ŷ ± 2s/√n</span></p>
+  <p><span class="r">s is the standard error of the regression. Both intervals widen as x moves away from the centre of the data.</span></p>
+</div>
+
+<section class="lab" id="lab-pred" aria-label="Interactive: the interval for the mean and the prediction interval around a fitted line">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="q-data">Data</label>
+      <select id="q-data">
+        <option value="sales">Daily sales on advertising spend</option>
+        <option value="fl">Florida: Buchanan 2000 on Perot 1996, 66 counties</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="q-x">Predict at x = <span id="q-x-v">2,000</span></label>
+      <input type="range" id="q-x" min="1100" max="3200" step="1" value="2000">
+    </div>
+    <div class="ctl" id="q-pbwrap" hidden>
+      <label class="check"><input type="checkbox" id="q-pb"> Show Palm Beach, the county left out of the fit</label>
+    </div>
+    <div class="ctl">
+      <span class="t">Multiplier, in standard errors</span>
+      <div class="seg" role="group" aria-label="Multiplier" id="q-kseg">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+    </div>
+    <div class="statusline" id="q-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="q-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="q-title">The line and its two intervals</h3>
+      <canvas id="q-plot" class="hero" role="img" aria-label="Scatter plot with the fitted line, a narrow band for the mean and a wide band for one new value"></canvas>
+      <div class="legend"><span><i class="fit"></i>fitted line</span><span><i class="bar band2"></i>interval for the mean of y</span><span><i class="bar band1"></i>prediction interval for one new y</span><span><i class="mean solid"></i>the prediction interval at your x</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Prediction ŷ</div><div class="v" id="qs-yhat">–</div></div>
+        <div class="stat"><div class="k">Interval for the mean of y</div><div class="v fit small" id="qs-ci">–</div></div>
+        <div class="stat"><div class="k">Prediction interval for one new y</div><div class="v small" id="qs-pi">–</div></div>
+        <div class="stat"><div class="k">Standard error of the regression, s</div><div class="v" id="qs-s">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Half-width, interval for the mean</div><div class="v fit" id="qs-hm">–</div></div>
+        <div class="stat"><div class="k">Rule of thumb, 2s/√n</div><div class="v" id="qs-rtm">–</div></div>
+        <div class="stat"><div class="k">Half-width, prediction interval</div><div class="v" id="qs-hp">–</div></div>
+        <div class="stat"><div class="k">Rule of thumb, 2s</div><div class="v" id="qs-rtp">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. Average days and one day <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>daily sales on advertising spend</span><span>x = 2,000, then 3,000 and 3,200</span><span>multiplier 2</span><button class="b link" data-lab="pred" data-load='{"data":"sales","x":2000,"k":2,"pb":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>At an advertising spend of 2,000, read the prediction and the two intervals, and compare their half-widths with the rules of thumb. Then move to 3,000, and to 3,200.</p><details class="sol"><summary>Solution</summary><p>At 2,000 the line predicts 50,127. The interval for mean sales is 49,606 to 50,649 (± 522; the rule of thumb gives ± 517). The prediction interval for one day is 40,232 to 60,022 (± 9,895; the rule of thumb gives ± 9,881). At 3,000 the prediction is 68,975, the interval for the mean is ± 1,837 and the prediction interval is ± 10,050. At 3,200 the panel flags an extrapolation: the data stop at 3,010.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Average sales on days with 2,000 of advertising are known to within about 500. Sales on any one such day are known only to within about 10,000. More data would narrow the first interval; it would not narrow the second.</p><details class="sol"><summary>Solution</summary><p>The interval for the mean reflects uncertainty about where the line is, which shrinks like 1/√n. The prediction interval adds the scatter of individual days around the line, s = 4,941, and no amount of data reduces that: it is a feature of daily sales, not of the estimate. Near the centre of the data (mean advertising is 2,037) the rules of thumb are nearly exact. At 3,000, near the edge, the interval for the mean is three and a half times wider than the rule of thumb says, because the fan of possible lines spreads out away from the centre. Beyond the data there is no check that the relationship is still a straight line at all.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Was Palm Beach inside the prediction interval? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Florida, 66 counties without Palm Beach</span><span>x = 30,739, Palm Beach's Perot vote</span><span>multiplier 2</span><button class="b link" data-lab="pred" data-load='{"data":"fl","x":30739,"k":2,"pb":true}' type="button">Load these settings</button></div>
+  <p>Unit 12 fitted a line to the 66 Florida counties other than Palm Beach and used it to say what Palm Beach's Buchanan vote would have been if it had followed the same pattern. That unit could give a prediction, 794, and no measure of its uncertainty.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the prediction for a county with 30,739 Perot votes, the standard error of the regression, and the prediction interval. Palm Beach recorded 3,407 votes for Buchanan. Is that inside the interval? How many standard errors of the regression is it above the line?</p><details class="sol"><summary>Solution</summary><p>The line predicts 794.4. The standard error of the regression is 87.7. The prediction interval for one county is 607.4 to 981.4, and the interval for the mean is 729.9 to 858.9. Palm Beach's 3,407 is far outside: it is 2,613 above the prediction, which is 29.8 standard errors of the regression.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A county that followed the pattern of the other 66 would be expected to record between about 600 and 1,000 Buchanan votes. Palm Beach recorded 3,407. The prediction interval is the right yardstick, because Palm Beach is one county, not an average of counties.</p><details class="sol"><summary>Solution</summary><p>About 95% of new observations from the same process fall inside a prediction interval, and observations three standard errors out are already rare. Thirty is not a matter of chance. The test does not say why Palm Beach differs; it says that whatever generated the other 66 counties' votes did not generate this one. The explanation, the layout of that county's ballot, comes from outside the data. Note the caution from experiment 11 as well: 30,739 is near the top of the range of the 66 counties, where both intervals are at their widest, and the conclusion survives that easily.</p></details></div>
+</div>
+
+<details class="tables" id="tables">
+  <summary><span>Tables: testing a slope with a critical value from the t-table</span><span class="tag-tables">Tables</span><span class="tag-long short-only" hidden>Long course</span></summary>
+  <div class="tbody">
+    <p>The slides marked Tables test a slope by comparing its t statistic with a critical value from the t-table. For a regression the degrees of freedom are <span class="math">n − k − 1</span>: the number of observations, less one for each slope and one for the intercept. With large samples the critical values are the normal ones, and the rule of two is all that is needed. With small samples they are noticeably larger.</p>
+    <h3 class="tq">The t-table</h3>
+    <div class="zlook">
+      <label for="tt-df">Degrees of freedom, n − k − 1</label>
+      <input type="number" id="tt-df" value="10" step="1" min="1">
+      <label for="tt-col">Area in one tail</label>
+      <select id="tt-col" style="width:auto"><option value="0">.100</option><option value="1">.050</option><option value="2" selected>.025</option><option value="3">.010</option><option value="4">.005</option></select>
+      <span id="tt-out"></span>
+    </div>
+    <div class="cmp-wrap"><table class="ztable ttable" id="t-table" aria-label="Student's t table: the value of t that leaves a given area in one tail, by degrees of freedom"></table></div>
+    <p class="cap">Type values or click a cell. For a two-tailed test at level α, use the column with α in two tails.</p>
+
+    <h3 class="tq">Worked questions</h3>
+    <ol class="q">
+      <li>A regression with 5 inputs is fitted to 100 observations. How many degrees of freedom does a t test of one of its slopes have, and what are the critical values at the 5% level?<details class="sol"><summary>Solution</summary><p>n − k − 1 = 100 − 5 − 1 = 94. The table has no row for 94; the nearest row below is 90, which gives 1.987 for .025 in one tail (the exact value for 94 is 1.986). The critical values are ±1.987: a slope is significant at the 5% level if its t statistic is beyond them.</p></details></li>
+      <li>Test the AdSpend slope of the one-input regression at the 5% level by the critical-value approach: b<sub>1</sub> = 18.8481 with a standard error of 0.9155, and n = 365.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: β<sub>1</sub> = 0 against H<sub>a</sub>: β<sub>1</sub> ≠ 0. The degrees of freedom are 365 − 1 − 1 = 363. The table's last rows, 120 and ∞, give 1.980 and 1.960; the exact value is 1.967. The test statistic is t = 18.8481/0.9155 = 20.59, far beyond any of them: reject H<sub>0</sub>. There is a statistically significant linear relationship between advertising spend and sales.</p></details></li>
+      <li>Give a 99% confidence interval for the AdSpend slope of question 2.<details class="sol"><summary>Solution</summary><p>With .005 in each tail and a large sample, the multiplier is 2.576 (the exact value for 363 degrees of freedom is 2.589). The interval is 18.8481 ± 2.576(0.9155) = 18.85 ± 2.36: from 16.49 to 21.21. It is wider than the 95% interval of experiment 6, as a higher confidence level always requires.</p></details></li>
+      <li>A chain regresses weekly sales on shelf space for a product in 12 stores and finds a slope of 4.2 with a standard error of 1.6. Test the slope at the 5% and the 1% levels, and give a 95% confidence interval.<details class="sol"><summary>Solution</summary><p>The degrees of freedom are 12 − 1 − 1 = 10. The test statistic is t = 4.2/1.6 = 2.63. At the 5% level the critical values are ±2.228: reject H<sub>0</sub>. At the 1% level they are ±3.169: do not reject. The 95% interval is 4.2 ± 2.228(1.6) = 4.2 ± 3.56: from 0.64 to 7.76. With 12 stores, two standard errors would give 1.0 to 7.4, which is too narrow: this is the small-sample case in which the rule of two falls short.</p></details></li>
+      <li>The chain in question 4 wants evidence that more shelf space raises sales. State the one-tailed hypotheses and carry out the test at the 5% level.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: β<sub>1</sub> ≤ 0 against H<sub>a</sub>: β<sub>1</sub> &gt; 0, an upper-tail test. With 10 degrees of freedom and .05 in one tail, the critical value is 1.812. Since 2.63 exceeds it, reject H<sub>0</sub>: there is evidence that sales rise with shelf space. Software prints the two-tailed p-value; for a one-tailed test in the direction of the estimate, halve it.</p></details></li>
+    </ol>
+  </div>
+</details>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, report the standard error of the slope by the formula and the standard deviation of your 1,000 slopes. Name the three things that make a slope more precise.<details class="sol"><summary>Solution</summary><p>With seed 123 the formula gives 0.612 and the 1,000 slopes have a standard deviation of 0.589. The standard error of a slope is smaller when the errors around the line are smaller, when there are more observations, and when the x values are more spread out.</p></details></li>
+  <li>From experiment 4, report SST, SSR, SSE, R² and the standard error of the regression for sales on advertising spend. Interpret R² and s in a sentence each.<details class="sol"><summary>Solution</summary><p>SST is 19.207 billion, SSR 10.346 billion and SSE 8.860 billion. R² = 0.5387: advertising spend explains about 54% of the day-to-day variation in sales. s = 4,941: a typical day's sales are about 4,900 away from what the line predicts.</p></details></li>
+  <li>From experiments 6 and 7, state the hypotheses for the test of a slope, and report t, the p-value and the interval for the AdSpend slope and for the Price slope. State each conclusion in a sentence.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: β<sub>1</sub> = 0 against H<sub>a</sub>: β<sub>1</sub> ≠ 0. AdSpend: t = 20.59, p-value below 0.0001, interval 17.017 to 20.679. Sales and advertising spend are related; each extra dollar of advertising goes with between about 17 and 21 more in sales. Price: t = −0.76, p-value 0.4460, interval −353.7 to 158.4. The data do not show a relationship between price and sales; the slope could be negative, zero or positive.</p></details></li>
+  <li>From experiment 8, write the fitted three-input equation and interpret the AdSpend coefficient. Then explain why the Promo coefficient is +7,703 in one regression and −925 in another.<details class="sol"><summary>Solution</summary><p>ŷ = 12,050 + 19.30 × AdSpend − 29.6 × Price − 925 × Promo. Holding price and promotion constant, each additional dollar of advertising goes with 19.30 more in daily sales. Alone, Promo picks up everything that differs between promotion days and other days, including their higher advertising. With AdSpend in the model, the Promo coefficient compares days with the same advertising, and it is within one standard error of zero.</p></details></li>
+  <li>From experiment 9, give R², adjusted R² and the standard error of the regression for the one-input and the four-input models. Which model would you use, and why is R² the wrong guide?<details class="sol"><summary>Solution</summary><p>AdSpend alone: 0.5387, 0.5374 and 4,940.5. All four inputs: 0.5399, 0.5348 and 4,954.3. The one-input model: it has the higher adjusted R² and the smaller standard error of the regression. R² never falls when an input is added, so it always favours the larger model.</p></details></li>
+  <li>From experiment 10, state the hypotheses of the F test for the three-input model, report F and its p-value, and say what the test does and does not tell you.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = β<sub>3</sub> = 0 against H<sub>a</sub>: at least one slope is not zero. F = 141.22 with a p-value below 0.0001: reject H<sub>0</sub>. The model as a whole explains a significant part of the variation in sales. The test does not say which inputs matter; the individual t tests show that only AdSpend does.</p></details></li>
+  <li>From experiments 11 and 12, give the interval for mean sales and the prediction interval at an advertising spend of 2,000, and say which one answers "what will sales be tomorrow?" Then say whether Palm Beach was inside the prediction interval from the other 66 counties.<details class="sol"><summary>Solution</summary><p>The interval for the mean is 49,606 to 50,649; the prediction interval is 40,232 to 60,022. Tomorrow is one day, so the prediction interval answers the question. Palm Beach was not inside: the interval is 607.4 to 981.4 and it recorded 3,407, about 30 standard errors of the regression above the line.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>For every number read from a simulation: the settings and the seed.</li>
+  <li>For every test: the hypotheses written out, the t or F statistic, the p-value, and the conclusion in a full sentence.</li>
+  <li>One screenshot of the Part 4 panel showing the list of models you compared.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulations. Does not confuse the standard error of the regression with the standard error of a slope.</td></tr>
+    <tr><td>Reasoning</td><td>Reads each slope as "holding the other inputs constant". Compares models by adjusted R² and the standard error of the regression, not R². Says "not significant", not "no effect".</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: coefficients, standard errors, t, p-values, intervals.</td></tr>
+    <tr><td>Communication</td><td>States each conclusion in the terms of the problem, with units, and does not claim a cause the design cannot support.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: the sampling simulation of Part 1, the sums of squares, the test and interval for a slope, the regressions with more inputs, and the two intervals for a prediction. Their last step gives the table values of the Tables material. The random generators differ between the scripts and this page, so simulated numbers will match in behavior, not digit for digit; everything computed from data will match exactly.</p>
+<p>The data. <code>SALES.csv</code> and <code>florida_election.csv</code> are in the class data repository; the scripts read them from the folder they are run in, or from the repository if they are not there.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U13_regression_inference.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 13 LAB: HOW SURE ARE WE ABOUT THE SLOPE?                     ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+###########################################################################
+##STEP 1 (PART 1): THE LINE VARIES FROM SAMPLE TO SAMPLE. DRAW MANY      ##
+##SAMPLES FROM A KNOWN LINE AND FIT A LINE TO EACH.                      ##
+###########################################################################
+
+sim &lt;- function(b1 = 3, sigma = 10, n = 30, xlo = 0, xhi = 10, b0 = 20, T = 1000) {
+  x &lt;- seq(xlo, xhi, length.out = n)                 #THE SAME x VALUES IN EVERY SAMPLE
+  est &lt;- se &lt;- numeric(T)
+  for (i in 1:T) {
+    y &lt;- b0 + b1 * x + rnorm(n, 0, sigma)            #FRESH ERRORS EACH TIME
+    co &lt;- summary(lm(y ~ x))$coefficients
+    est[i] &lt;- co[2, 1]; se[i] &lt;- co[2, 2]
+  }
+  round(c(se_by_formula = sigma / sqrt(sum((x - mean(x))^2)), mean_of_slopes = mean(est), sd_of_slopes = sd(est),
+          share_significant = mean(abs(est / se) &gt; 2), share_covering = mean(abs(est - b1) &lt;= 2 * se)), 3)
+}
+set.seed(123)
+sim()                              #EXPERIMENT 1: STANDARD ERROR 0.612; ABOUT 95% OF INTERVALS CONTAIN THE TRUE SLOPE
+sim(sigma = 20)                    #EXPERIMENT 2: 1.223
+sim(n = 120)                       #0.314
+sim(xlo = 3, xhi = 7)              #1.529: A NARROW RANGE OF x GIVES AN IMPRECISE SLOPE
+sim(b1 = 0)                        #EXPERIMENT 3: NO RELATIONSHIP, YET ABOUT 5% OF SLOPES ARE "SIGNIFICANT"
+
+###########################################################################
+##STEP 2 (PART 2): HOW WELL DOES THE LINE FIT? SST = SSR + SSE.          ##
+###########################################################################
+
+repo &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+get_csv &lt;- function(name) if (file.exists(name)) read.csv(name) else read.csv(paste0(repo, name))
+
+sales &lt;- get_csv("SALES.csv")                        #365 DAYS: Sales, Price, AdSpend, Impressions, Promo
+fit1 &lt;- lm(Sales ~ AdSpend, data = sales)
+coef(fit1)                                           #INTERCEPT 12,431; SLOPE 18.85
+sst &lt;- sum((sales$Sales - mean(sales$Sales))^2)      #TOTAL: 19.207 BILLION
+sse &lt;- sum(resid(fit1)^2)                            #UNEXPLAINED: 8.860 BILLION
+ssr &lt;- sum((fitted(fit1) - mean(sales$Sales))^2)     #EXPLAINED: 10.346 BILLION
+c(sst, ssr, sse, ssr + sse)
+ssr / sst                                            #EXPERIMENT 4: R SQUARED 0.5387
+sqrt(sse / (nrow(sales) - 1 - 1))                    #STANDARD ERROR OF THE REGRESSION: 4,941
+sd(sales$Sales)                                      #AGAINST THE STANDARD DEVIATION OF SALES: 7,264
+mean(abs(resid(fit1)) &lt; 2 * sigma(fit1))             #SHARE OF DAYS WITHIN 2s OF THE LINE: 0.967
+summary(lm(Sales ~ Price, data = sales))$r.squared   #EXPERIMENT 5: 0.0016
+summary(lm(Sales ~ Promo, data = sales))$r.squared   #0.1003
+
+###########################################################################
+##STEP 3 (PART 3): THE TEST AND THE INTERVAL FOR A SLOPE.                ##
+###########################################################################
+
+summary(fit1)                                        #THE WHOLE OUTPUT: COEFFICIENTS, STANDARD ERRORS, t, p, R SQUARED, F
+anova(fit1)                                          #THE SUMS OF SQUARES AS A TABLE
+b &lt;- coef(summary(fit1))["AdSpend", ]
+b["Estimate"] / b["Std. Error"]                      #EXPERIMENT 6: t = 20.59
+b["Estimate"] + c(-2, 2) * b["Std. Error"]           #SLOPE +/- 2 STANDARD ERRORS: 17.017 TO 20.679
+confint(fit1)                                        #THE EXACT 95% INTERVAL: 17.048 TO 20.648
+coef(summary(lm(Sales ~ Price, data = sales)))       #EXPERIMENT 7: SLOPE -97.7, STANDARD ERROR 128.0, t = -0.76, p = 0.446
+
+###########################################################################
+##STEP 4 (PART 4): MORE THAN ONE INPUT. ADJUSTED R SQUARED AND F.        ##
+###########################################################################
+
+fit3 &lt;- lm(Sales ~ AdSpend + Price + Promo, data = sales)
+summary(fit3)                                        #EXPERIMENT 8: ONLY AdSpend IS SIGNIFICANT; Promo IS -925 (t = -0.94)
+coef(summary(lm(Sales ~ Promo, data = sales)))       #ALONE, Promo IS +7,703 (t = 6.36)
+tapply(sales$AdSpend, sales$Promo, mean)             #PROMOTION DAYS HAD MORE ADVERTISING: 2,440 AGAINST 1,993
+cor(sales$Promo, sales$AdSpend)                      #0.47
+
+#EXPERIMENT 9: R SQUARED RISES WITH EVERY INPUT; ADJUSTED R SQUARED FALLS; s RISES
+models &lt;- list(Sales ~ AdSpend, Sales ~ AdSpend + Price, Sales ~ AdSpend + Price + Promo, Sales ~ AdSpend + Price + Promo + Impressions)
+t(sapply(models, function(f) { s &lt;- summary(lm(f, data = sales)); round(c(R2 = s$r.squared, adjusted_R2 = s$adj.r.squared, s = s$sigma), 4) }))
+
+#EXPERIMENT 10: THE F TEST
+summary(fit3)$fstatistic                             #F = 141.22 WITH 3 AND 361 DEGREES OF FREEDOM
+pf(141.22, 3, 361, lower.tail = FALSE)               #ITS p-VALUE: ESSENTIALLY ZERO
+summary(lm(Sales ~ Price, data = sales))$fstatistic  #WITH ONE INPUT F = 0.58, WHICH IS t SQUARED: (-0.763)^2
+
+###########################################################################
+##STEP 5 (PART 5): AN INTERVAL FOR THE MEAN AND A PREDICTION INTERVAL.   ##
+###########################################################################
+
+new &lt;- data.frame(AdSpend = c(2000, 3000))
+predict(fit1, new, interval = "confidence")          #EXPERIMENT 11, MEAN SALES: 49,614 TO 50,640 AT 2,000 (EXACT MULTIPLIER 1.967)
+predict(fit1, new, interval = "prediction")          #ONE DAY: 40,398 TO 59,856
+p &lt;- predict(fit1, new, se.fit = TRUE)
+p$fit[1] + c(-2, 2) * p$se.fit[1]                    #WITH THE WORKING MULTIPLIER OF 2: 49,606 TO 50,649
+p$fit[1] + c(-2, 2) * sqrt(p$se.fit[1]^2 + sigma(fit1)^2)   #40,232 TO 60,022
+c(2 * sigma(fit1) / sqrt(nrow(sales)), 2 * sigma(fit1))     #THE RULES OF THUMB: +/- 517 AND +/- 9,881
+range(sales$AdSpend)                                 #THE DATA RUN FROM 1,283 TO 3,010: 3,200 IS AN EXTRAPOLATION
+
+#EXPERIMENT 12: THE 66 FLORIDA COUNTIES WITHOUT PALM BEACH, AND PALM BEACH ITSELF
+fl &lt;- get_csv("florida_election.csv")
+fit66 &lt;- lm(Buchanan00 ~ Perot96, data = fl[fl$county != "PalmBeach", ])
+pb &lt;- fl[fl$county == "PalmBeach", ]
+sigma(fit66)                                         #STANDARD ERROR OF THE REGRESSION: 87.7
+predict(fit66, pb, interval = "prediction")          #794, WITH A PREDICTION INTERVAL OF 608 TO 981
+(pb$Buchanan00 - predict(fit66, pb)) / sigma(fit66)  #PALM BEACH'S 3,407 IS 29.8 STANDARD ERRORS ABOVE THE LINE
+
+###########################################################################
+##STEP 6 (TABLES): CRITICAL VALUES WITH n - k - 1 DEGREES OF FREEDOM.    ##
+###########################################################################
+
+qt(0.975, df = c(94, 363, 10))                       #1.986, 1.967, 2.228
+qt(0.995, df = c(363, 10))                           #2.589, 3.169
+qt(0.95, df = 10)                                    #ONE TAIL AT 5%: 1.812
+4.2 + c(-1, 1) * qt(0.975, 10) * 1.6                 #QUESTION 4: 0.64 TO 7.76
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U13_regression_inference.py <em>numpy, pandas, scipy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 13 LAB: HOW SURE ARE WE ABOUT THE SLOPE?                     ####
+####  Needs numpy, pandas and scipy. Run it section by section.        ####
+###########################################################################
+
+import os
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+###########################################################################
+##A SMALL LEAST SQUARES FUNCTION: y ON ANY NUMBER OF INPUTS, WITH THE    ##
+##STANDARD ERRORS, t, p-VALUES, R SQUARED, ADJUSTED R SQUARED AND F.     ##
+###########################################################################
+
+def ols(y, X, names):
+    y = np.asarray(y, dtype=float)
+    X = np.column_stack([np.ones(len(y))] + [np.asarray(c, dtype=float) for c in X])   #A COLUMN OF ONES FOR THE INTERCEPT
+    n, p = X.shape; k = p - 1
+    XtX_inv = np.linalg.inv(X.T @ X)
+    b = XtX_inv @ X.T @ y
+    resid = y - X @ b
+    sse = resid @ resid; sst = ((y - y.mean()) ** 2).sum(); df = n - k - 1
+    s = np.sqrt(sse / df)                                                              #STANDARD ERROR OF THE REGRESSION
+    se = s * np.sqrt(np.diag(XtX_inv))
+    t = b / se
+    table = pd.DataFrame({"coefficient": b, "std_error": se, "t": t, "p_value": 2 * stats.t.sf(np.abs(t), df),
+                          "minus_2se": b - 2 * se, "plus_2se": b + 2 * se}, index=["Intercept"] + list(names))
+    r2 = 1 - sse / sst; F = ((sst - sse) / k) / (sse / df)
+    return {"table": table, "n": n, "k": k, "df": df, "sst": sst, "ssr": sst - sse, "sse": sse, "r2": r2,
+            "adj_r2": 1 - (1 - r2) * (n - 1) / df, "s": s, "F": F, "p_F": stats.f.sf(F, k, df), "b": b, "XtX_inv": XtX_inv, "resid": resid}
+
+###########################################################################
+##STEP 1 (PART 1): THE LINE VARIES FROM SAMPLE TO SAMPLE. DRAW MANY      ##
+##SAMPLES FROM A KNOWN LINE AND FIT A LINE TO EACH.                      ##
+###########################################################################
+
+def sim(rng, b1=3, sigma=10, n=30, xlo=0, xhi=10, b0=20, T=1000):
+    x = np.linspace(xlo, xhi, n)                                  #THE SAME x VALUES IN EVERY SAMPLE
+    sxx = ((x - x.mean()) ** 2).sum()
+    y = b0 + b1 * x + rng.normal(0, sigma, size=(T, n))           #ONE SAMPLE PER ROW, FRESH ERRORS EACH TIME
+    est = ((x - x.mean()) * (y - y.mean(axis=1, keepdims=True))).sum(axis=1) / sxx
+    a = y.mean(axis=1) - est * x.mean()
+    sse = ((y - a[:, None] - est[:, None] * x) ** 2).sum(axis=1)
+    se = np.sqrt(sse / (n - 2) / sxx)
+    out = {"se_by_formula": sigma / np.sqrt(sxx), "mean_of_slopes": est.mean(), "sd_of_slopes": est.std(ddof=1),
+           "share_significant": np.mean(np.abs(est / se) &gt; 2), "share_covering": np.mean(np.abs(est - b1) &lt;= 2 * se)}
+    return {key: round(float(v), 3) for key, v in out.items()}
+
+rng = np.random.default_rng(123)
+print(sim(rng))                               #EXPERIMENT 1: STANDARD ERROR 0.612; ABOUT 95% OF INTERVALS CONTAIN THE TRUE SLOPE
+print(sim(rng, sigma=20))                     #EXPERIMENT 2: 1.223
+print(sim(rng, n=120))                        #0.314
+print(sim(rng, xlo=3, xhi=7))                 #1.529: A NARROW RANGE OF x GIVES AN IMPRECISE SLOPE
+print(sim(rng, b1=0))                         #EXPERIMENT 3: NO RELATIONSHIP, YET ABOUT 5% OF SLOPES ARE "SIGNIFICANT"
+
+###########################################################################
+##STEP 2 (PART 2): HOW WELL DOES THE LINE FIT? SST = SSR + SSE.          ##
+###########################################################################
+
+REPO = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+
+def get_csv(name):
+    return pd.read_csv(name if os.path.exists(name) else REPO + name)
+
+sales = get_csv("SALES.csv")                                  #365 DAYS: Sales, Price, AdSpend, Impressions, Promo
+fit1 = ols(sales["Sales"], [sales["AdSpend"]], ["AdSpend"])
+print(fit1["table"].round(4))                                 #INTERCEPT 12,431; SLOPE 18.85
+print(round(fit1["sst"]), round(fit1["ssr"]), round(fit1["sse"]))   #19.207, 10.346 AND 8.860 BILLION
+print(round(fit1["r2"], 4), round(fit1["s"], 1), round(sales["Sales"].std(), 1))   #EXPERIMENT 4: R SQUARED 0.5387; s 4,940.5; SD OF SALES 7,264.0
+print(round(np.mean(np.abs(fit1["resid"]) &lt; 2 * fit1["s"]), 3))     #SHARE OF DAYS WITHIN 2s OF THE LINE: 0.967
+print(round(ols(sales["Sales"], [sales["Price"]], ["Price"])["r2"], 4), round(ols(sales["Sales"], [sales["Promo"]], ["Promo"])["r2"], 4))   #EXPERIMENT 5: 0.0016 AND 0.1003
+
+###########################################################################
+##STEP 3 (PART 3): THE TEST AND THE INTERVAL FOR A SLOPE.                ##
+###########################################################################
+
+row = fit1["table"].loc["AdSpend"]
+print(round(row["t"], 2), round(row["minus_2se"], 3), round(row["plus_2se"], 3))    #EXPERIMENT 6: t = 20.59; 17.017 TO 20.679
+tc = stats.t.ppf(0.975, fit1["df"])
+print(round(row["coefficient"] - tc * row["std_error"], 4), round(row["coefficient"] + tc * row["std_error"], 4))   #THE EXACT 95% INTERVAL: 17.048 TO 20.648
+print(ols(sales["Sales"], [sales["Price"]], ["Price"])["table"].round(4))           #EXPERIMENT 7: SLOPE -97.7, STANDARD ERROR 128.0, t = -0.76, p = 0.446
+print(stats.linregress(sales["AdSpend"], sales["Sales"]))     #scipy'S OWN ONE-INPUT REGRESSION, FOR COMPARISON
+
+###########################################################################
+##STEP 4 (PART 4): MORE THAN ONE INPUT. ADJUSTED R SQUARED AND F.        ##
+###########################################################################
+
+fit3 = ols(sales["Sales"], [sales["AdSpend"], sales["Price"], sales["Promo"]], ["AdSpend", "Price", "Promo"])
+print(fit3["table"].round(4))                                 #EXPERIMENT 8: ONLY AdSpend IS SIGNIFICANT; Promo IS -925 (t = -0.94)
+print(ols(sales["Sales"], [sales["Promo"]], ["Promo"])["table"].round(4))           #ALONE, Promo IS +7,703 (t = 6.36)
+print(sales.groupby("Promo")["AdSpend"].mean().round(1), round(sales["Promo"].corr(sales["AdSpend"]), 2))   #2,440 AGAINST 1,993; CORRELATION 0.47
+
+#EXPERIMENT 9: R SQUARED RISES WITH EVERY INPUT; ADJUSTED R SQUARED FALLS; s RISES
+names = ["AdSpend", "Price", "Promo", "Impressions"]
+for j in range(1, 5):
+    m = ols(sales["Sales"], [sales[v] for v in names[:j]], names[:j])
+    print(" + ".join(names[:j]), round(m["r2"], 4), round(m["adj_r2"], 4), round(m["s"], 1))
+
+#EXPERIMENT 10: THE F TEST
+print(round(fit3["F"], 2), fit3["k"], fit3["df"], fit3["p_F"])                      #F = 141.22 WITH 3 AND 361 DEGREES OF FREEDOM; p ESSENTIALLY ZERO
+mp = ols(sales["Sales"], [sales["Price"]], ["Price"])
+print(round(mp["F"], 2), round(mp["table"].loc["Price", "t"] ** 2, 2), round(mp["p_F"], 4))   #WITH ONE INPUT F = 0.58, WHICH IS t SQUARED
+
+###########################################################################
+##STEP 5 (PART 5): AN INTERVAL FOR THE MEAN AND A PREDICTION INTERVAL.   ##
+###########################################################################
+
+def predict(m, x, k=2):
+    x0 = np.array([1.0, x])
+    fit = x0 @ m["b"]
+    se_mean = m["s"] * np.sqrt(x0 @ m["XtX_inv"] @ x0)            #UNCERTAINTY IN THE LINE
+    se_pred = np.sqrt(se_mean ** 2 + m["s"] ** 2)                 #PLUS THE SCATTER OF ONE NEW VALUE
+    return {"fit": round(float(fit), 1), "mean": (round(float(fit - k * se_mean), 1), round(float(fit + k * se_mean), 1)),
+            "one_new_value": (round(float(fit - k * se_pred), 1), round(float(fit + k * se_pred), 1))}
+
+print(predict(fit1, 2000))                                    #EXPERIMENT 11: 50,127; MEAN 49,606 TO 50,649; ONE DAY 40,232 TO 60,022
+print(predict(fit1, 3000))                                    #68,975; THE INTERVAL FOR THE MEAN IS WIDER AWAY FROM THE CENTRE
+print(round(2 * fit1["s"] / np.sqrt(fit1["n"])), round(2 * fit1["s"]))              #THE RULES OF THUMB: +/- 517 AND +/- 9,881
+print(sales["AdSpend"].min(), sales["AdSpend"].max())         #THE DATA RUN FROM 1,283 TO 3,010: 3,200 IS AN EXTRAPOLATION
+
+#EXPERIMENT 12: THE 66 FLORIDA COUNTIES WITHOUT PALM BEACH, AND PALM BEACH ITSELF
+fl = get_csv("florida_election.csv")
+f66 = fl[fl["county"] != "PalmBeach"]; pb = fl[fl["county"] == "PalmBeach"].iloc[0]
+fit66 = ols(f66["Buchanan00"], [f66["Perot96"]], ["Perot96"])
+print(round(fit66["s"], 1))                                   #STANDARD ERROR OF THE REGRESSION: 87.7
+print(predict(fit66, pb["Perot96"]))                          #794.4; ONE COUNTY: 607.4 TO 981.4
+print(round((pb["Buchanan00"] - predict(fit66, pb["Perot96"])["fit"]) / fit66["s"], 1))   #PALM BEACH'S 3,407 IS 29.8 STANDARD ERRORS ABOVE THE LINE
+
+###########################################################################
+##STEP 6 (TABLES): CRITICAL VALUES WITH n - k - 1 DEGREES OF FREEDOM.    ##
+###########################################################################
+
+print(stats.t.ppf(0.975, [94, 363, 10]))                      #1.986, 1.967, 2.228
+print(stats.t.ppf(0.995, [363, 10]))                          #2.589, 3.169
+print(stats.t.ppf(0.95, 10))                                  #ONE TAIL AT 5%: 1.812
+print(4.2 + np.array([-1, 1]) * stats.t.ppf(0.975, 10) * 1.6) #QUESTION 4: 0.64 TO 7.76
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions and the Analysis ToolPak's Regression tool</em></span></div>
+  <div class="xlbody">
+    <p>Open <code>SALES.csv</code>. The columns are Date (A), Day (B), Month (C), Promo (D), Sales (E), Price (F), AdSpend (G) and Impressions (H), in rows 2 to 366.</p>
+    <h4>A. One input by worksheet functions (Parts 2 and 3)</h4>
+    <ol>
+      <li>Slope and intercept: <code>=SLOPE(E2:E366,G2:G366)</code> gives 18.848 and <code>=INTERCEPT(E2:E366,G2:G366)</code> gives 12,431.</li>
+      <li>R²: <code>=RSQ(E2:E366,G2:G366)</code> gives 0.5387. Standard error of the regression: <code>=STEYX(E2:E366,G2:G366)</code> gives 4,940.5.</li>
+      <li>SST: <code>=DEVSQ(E2:E366)</code> gives 19,206,652,726. SSE: the square of STEYX times 363. SSR: SST minus SSE.</li>
+      <li>Standard error of the slope: <code>=INDEX(LINEST(E2:E366,G2:G366,TRUE,TRUE),2,1)</code> gives 0.9155. Then t is the slope divided by it, 20.59, and the interval is the slope plus and minus twice it.</li>
+      <li>p-value of the slope: <code>=T.DIST.2T(ABS(t),363)</code>.</li>
+    </ol>
+    <h4>B. The Regression tool (Parts 3 and 4)</h4>
+    <ol>
+      <li>If Data Analysis is not on the Data tab: File, Options, Add-ins, Manage Excel Add-ins, Go, and tick Analysis ToolPak.</li>
+      <li>Data, Data Analysis, Regression. Input Y Range: <code>E1:E366</code>. Input X Range: <code>G1:G366</code>. Tick Labels. The output is the table shown in Part 3.</li>
+      <li>For several inputs the X columns must be next to one another. Copy Promo into a new column beside Price and AdSpend (insert a column after G and copy column D into it), so that Price, AdSpend and Promo are columns F, G and H. Run the tool again with Input X Range <code>F1:H366</code>.</li>
+      <li>Read Adjusted R Square, Standard Error, F and Significance F from the top two blocks, and each coefficient's row from the third. Experiment 8's Promo coefficient is −925 with a t Stat of −0.94.</li>
+    </ol>
+    <h4>C. Intervals for a prediction (Part 5)</h4>
+    <ol>
+      <li>Prediction at an advertising spend of 2,000: <code>=FORECAST.LINEAR(2000,E2:E366,G2:G366)</code> gives 50,127.</li>
+      <li>With s from STEYX in a cell named s: the rule-of-thumb prediction interval is the prediction <code>±2*s</code>, about ± 9,881; the rule-of-thumb interval for the mean is the prediction <code>±2*s/SQRT(365)</code>, about ± 517.</li>
+      <li>The exact half-widths need the distance of x from its mean. Standard error of the mean at x = 2,000: <code>=s*SQRT(1/365+(2000-AVERAGE(G2:G366))^2/DEVSQ(G2:G366))</code> gives 261; twice it is 522. For one new value: <code>=s*SQRT(1+1/365+(2000-AVERAGE(G2:G366))^2/DEVSQ(G2:G366))</code> gives 4,947; twice it is 9,895.</li>
+    </ol>
+    <h4>D. Table values (the Tables material)</h4>
+    <ol>
+      <li>The two-tailed 5% critical value with n − k − 1 degrees of freedom: <code>=T.INV.2T(0.05,94)</code> gives 1.986, and <code>=T.INV.2T(0.05,10)</code> gives 2.228.</li>
+      <li>One tail at 5% with 10 degrees of freedom: <code>=T.INV(0.95,10)</code> gives 1.812.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 13 core: random numbers, the normal, t and F distributions, least squares with any number of inputs, and the sampling simulation (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* P(F > f) with d1 and d2 degrees of freedom */
+function fpval(f,d1,d2){if(!(f>0))return 1;return ibeta(d2/2,d1/2,d2/(d2+d1*f));}
+function tp2(t,df){return 2*(1-tcdf(Math.abs(t),df));}
+/* least squares of y on the columns in xs (an array of arrays), with an intercept. The inputs are centred first, which keeps the arithmetic well conditioned */
+function ols(xs,y){const n=y.length,k=xs.length;const mean=a=>{let s=0;for(const v of a)s+=v;return s/a.length;};const my=mean(y),mx=xs.map(mean);
+  const A=[];for(let i=0;i<k;i++){A.push(new Array(2*k).fill(0));for(let j=0;j<k;j++){let s=0;for(let r=0;r<n;r++)s+=(xs[i][r]-mx[i])*(xs[j][r]-mx[j]);A[i][j]=s;}A[i][k+i]=1;}
+  const c=[];for(let i=0;i<k;i++){let s=0;for(let r=0;r<n;r++)s+=(xs[i][r]-mx[i])*(y[r]-my);c.push(s);}
+  for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];const d=A[i][i];for(let j=0;j<2*k;j++)A[i][j]/=d;for(let r=0;r<k;r++)if(r!==i){const f=A[r][i];if(f)for(let j=0;j<2*k;j++)A[r][j]-=f*A[i][j];}}
+  const inv=A.map(r=>r.slice(k));const b=inv.map(r=>r.reduce((s,v,j)=>s+v*c[j],0));const b0=my-b.reduce((s,v,j)=>s+v*mx[j],0);
+  let sse=0,sst=0;const res=new Array(n);for(let r=0;r<n;r++){let f=b0;for(let j=0;j<k;j++)f+=b[j]*xs[j][r];res[r]=y[r]-f;sse+=res[r]*res[r];sst+=(y[r]-my)*(y[r]-my);}
+  const df=n-k-1,s=Math.sqrt(sse/df);const se=inv.map((r,j)=>s*Math.sqrt(r[j]));let q=0;for(let i=0;i<k;i++)for(let j=0;j<k;j++)q+=mx[i]*inv[i][j]*mx[j];const se0=s*Math.sqrt(1/n+q);
+  const r2=1-sse/sst,F=k?((sst-sse)/k)/(sse/df):NaN;
+  return{n,k,df,b0,b,se0,se,s,sse,sst,ssr:sst-sse,r2,adj:1-(1-r2)*(n-1)/df,F,pF:k?fpval(F,k,df):NaN,res,my,mx,inv};}
+/* standard errors of the fitted mean and of one new value at x, for a regression with one input */
+function predSE(m,x){const h=1/m.n+(x-m.mx[0])*(x-m.mx[0])*m.inv[0][0];return{fit:m.b0+m.b[0]*x,seMean:m.s*Math.sqrt(h),sePred:m.s*Math.sqrt(1+h)};}
+/* T samples from y = b0 + b1 x + error, with n values of x evenly spaced from xlo to xhi and normal errors with standard deviation sigma.
+   Returns every slope and intercept, the share of samples whose slope is more than k of its standard errors from zero, and the share whose interval contains the true slope */
+function simSlopes(o,T,seed){const u=mulberry32(seed);const z=()=>{const u1=1-u(),u2=u();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);};
+  const n=o.n,x=[];for(let i=0;i<n;i++)x.push(o.xlo+(o.xhi-o.xlo)*i/(n-1));const mx=x.reduce((a,b)=>a+b,0)/n;let sxx=0;for(const v of x)sxx+=(v-mx)*(v-mx);
+  const B1=new Float64Array(T),B0=new Float64Array(T);let rej=0,cov=0,first=null;
+  for(let t=0;t<T;t++){const y=new Array(n);let my=0;for(let i=0;i<n;i++){y[i]=o.b0+o.b1*x[i]+o.sigma*z();my+=y[i];}my/=n;let sxy=0;for(let i=0;i<n;i++)sxy+=(x[i]-mx)*(y[i]-my);
+    const b1=sxy/sxx,b0=my-b1*mx;let sse=0;for(let i=0;i<n;i++){const e=y[i]-b0-b1*x[i];sse+=e*e;}const se=Math.sqrt(sse/(n-2)/sxx);
+    B1[t]=b1;B0[t]=b0;if(Math.abs(b1/se)>o.k)rej++;if(Math.abs(b1-o.b1)<=o.k*se)cov++;if(t===0)first={x,y,b0,b1,se,s:Math.sqrt(sse/(n-2))};}
+  let m=0;for(const v of B1)m+=v;m/=T;let v2=0;for(const v of B1)v2+=(v-m)*(v-m);
+  return{B1,B0,first,mean:m,sd:T>1?Math.sqrt(v2/(T-1)):NaN,rej:rej/T,cov:cov/T,seTrue:o.sigma/Math.sqrt(sxx),sxx};}
+const DATA={"sales":{"Sales":[56199,58000,44754,50303,50835,45594,48085,55418,49774,50692,57991,62964,43140,43776,53455,55951,51558,56520,66536,46137,48995,52163,60140,43982,44255,42349,51890,46204,40913,59333,57394,46307,39193,37955,45807,46916,42475,55474,49457,58915,72162,45969,43592,45913,55495,49798,52641,47164,51691,46994,56839,49173,53583,54514,59516,47356,44091,48958,37199,53505,49019,56130,52165,44097,54723,39953,47201,52665,53658,59622,36843,58638,60137,42993,38865,48236,40763,52358,52533,64193,58449,44388,44448,55941,47755,44692,44887,50003,58263,53925,47054,45888,51992,50100,70135,63451,48257,67715,52555,54057,55264,48192,39045,35397,62126,57235,51545,47998,53419,59757,48377,49854,54696,50500,54860,58175,54910,53290,49919,48503,47428,50807,45886,49514,59344,57276,51620,56088,44718,50598,53978,42114,59270,51084,37303,45815,44705,60325,55857,53521,45282,53263,53692,50057,41696,36559,45193,56842,57519,46377,45141,46869,52434,60222,56815,48308,36654,41954,47718,42443,64078,51876,46378,55397,51062,56712,53163,44917,45741,56841,58044,47923,50320,52352,46033,54458,44723,44715,64129,56000,39921,36722,55509,59090,36552,60557,51691,46937,46354,49978,59601,52475,44307,40405,52958,43372,44875,63370,50581,61542,42342,40688,59559,44776,47435,56247,51397,50510,35677,61679,36127,49079,57048,72038,56890,49255,47812,64413,56190,43824,42308,54149,52486,58587,62834,60968,62766,43704,44318,44186,50045,42775,39558,55503,51608,41659,32841,50985,43697,43304,48106,53029,56901,54758,44415,60061,53563,39379,43756,47163,47315,46671,55847,47039,48897,35508,49094,44839,47128,44733,44443,54186,60790,50032,60029,50250,55730,59728,52336,55519,53511,52241,50401,55620,57890,41926,49304,62389,42488,50004,49844,34795,57954,54266,57938,54475,59608,44625,59974,42308,57933,58030,48048,55296,55938,38937,42746,50100,39922,47501,36052,45367,39784,44479,55267,65923,48856,61148,51720,54189,50318,39984,47956,48553,51818,50969,52128,45101,64237,54234,53501,37412,43241,50255,58056,60404,55209,45463,43188,55666,48975,38903,50371,57350,51159,62751,45978,53519,52470,49671,64974,46183,43435,40010,49648,64857,44842,41757,54451,56417,47727,61395,57935,51216,48128,48816,54680,58255,49297,62418,56214,60066,52623,67318,60657],"Price":[10.66,10.16,12.77,11.68,16.1,17.66,13.2,16.76,18.86,15.52,13.18,10.53,14.35,10.74,18.65,12.31,19.25,19.67,14.52,15.69,18.1,17.78,18.32,16.0,17.77,11.95,17.89,14.67,13.5,19.08,13.46,14.8,11.36,13.39,19.17,14.52,19.03,14.22,10.11,17.07,12.77,17.01,12.82,12.57,12.0,16.99,19.64,19.21,14.12,11.59,18.23,19.22,12.35,16.1,10.63,13.06,18.44,15.05,13.69,16.42,16.46,20.0,18.03,16.39,11.34,12.78,10.74,18.05,10.56,14.31,11.87,14.35,11.03,19.94,10.18,19.42,12.66,12.03,10.46,17.78,11.88,10.63,18.51,16.87,16.85,10.27,16.23,15.13,11.91,18.92,17.09,13.28,16.92,18.32,16.86,17.57,19.56,10.13,12.44,10.39,17.32,11.54,18.65,11.4,10.29,15.77,12.84,17.26,19.52,12.3,17.44,10.97,13.0,15.52,15.4,15.92,19.79,19.81,15.0,16.32,19.64,15.56,19.02,13.28,18.11,16.17,12.72,11.86,11.41,19.72,17.21,13.56,13.07,16.4,13.66,18.43,17.69,16.75,10.58,13.75,16.66,10.18,17.58,10.09,15.38,13.05,15.18,14.37,11.05,19.64,10.24,15.42,12.31,14.76,11.33,14.82,15.52,17.75,15.28,19.65,17.26,17.83,19.92,13.22,12.29,19.87,11.81,16.25,11.53,15.27,10.96,13.87,15.76,16.95,12.63,16.47,11.82,18.47,13.35,15.47,17.32,19.23,12.29,17.79,10.06,16.88,18.63,18.24,10.95,13.6,18.03,10.16,10.2,18.18,16.5,18.39,17.48,19.22,14.65,11.26,17.66,12.15,17.24,19.37,16.16,12.86,13.9,16.73,12.73,10.87,19.86,18.79,10.79,12.4,11.15,16.95,14.55,19.94,15.81,18.02,18.09,12.22,13.14,13.44,18.93,15.66,10.28,15.48,19.02,10.69,15.27,10.3,19.01,10.41,14.03,17.24,12.36,12.23,15.33,18.69,13.69,17.3,16.62,18.58,11.6,12.2,16.4,12.42,11.51,15.79,12.37,13.41,17.6,10.53,18.16,13.66,19.88,14.62,13.63,17.95,16.75,12.2,14.38,16.74,13.94,16.2,10.59,18.64,15.52,12.87,12.83,14.34,14.01,10.64,18.22,11.41,10.46,11.91,17.2,17.76,16.22,12.29,18.35,16.09,11.48,10.05,10.83,16.55,10.75,10.62,17.03,12.55,11.86,16.59,17.57,11.68,15.29,15.46,11.72,10.79,12.31,18.41,11.95,17.16,13.91,14.24,13.87,18.1,15.63,18.32,18.35,16.86,16.63,19.27,17.81,12.66,10.62,15.19,12.42,12.07,12.67,15.64,14.45,13.25,16.4,13.65,16.38,18.04,18.86,13.4,18.3,15.92,13.01,11.98,10.36,10.55,19.48,10.92,10.05,15.14,15.63,14.38,10.96,10.42,17.72,12.59,16.92,16.92,13.8,19.39,16.14,14.88,13.39,19.75,15.23,11.57,18.66,17.39,10.51,19.72,10.37,11.26,17.08,17.17,12.07],"AdSpend":[1785.85,2549.9,2089.87,2443.31,1931.54,2149.91,2273.17,2100.67,2074.9,1907.92,2231.48,2083.77,1806.33,1963.04,2009.35,2053.65,1891.17,2095.76,2478.67,1788.51,1786.71,2524.28,2045.31,1911.98,1788.02,1832.87,2061.92,1905.45,1484.26,1950.47,2461.33,2020.82,1503.94,1814.34,2002.01,1694.84,1810.82,2260.46,1830.73,2225.72,2868.06,1701.38,1855.81,1886.45,2364.09,1980.43,2147.61,1647.05,2033.87,2186.19,2131.7,1933.86,1828.67,2088.84,2493.44,1910.38,1837.38,2289.24,1388.57,2472.39,1828.88,2095.87,2167.16,2049.11,2329.91,1731.61,2056.15,2309.92,2169.02,2609.47,1283.19,2030.91,2081.42,2107.76,1927.59,2028.45,1701.41,1881.48,2069.54,2332.74,2219.38,1887.71,1592.49,1824.47,1939.48,1723.04,1383.22,2008.15,2225.96,2159.74,1842.02,2070.66,1995.16,2177.42,3010.43,2664.91,1755.99,2414.17,1762.42,1841.79,1956.69,1896.43,1994.72,1603.45,2452.27,2390.8,1783.14,1839.26,2369.58,2501.66,1991.65,1927.6,2077.34,1887.37,2020.88,2158.96,2079.61,2042.94,2460.18,2266.47,1820.59,2090.18,2087.05,1866.66,2092.81,2300.9,1813.94,2098.73,1540.02,2034.05,1632.42,1554.49,2384.05,1715.07,1675.84,1989.95,1699.54,2374.68,2181.8,2194.69,1777.64,2395.93,2161.26,1701.41,1903.84,1636.43,1537.11,1893.22,2305.64,2010.31,1667.79,2050.92,1882.03,2108.8,2385.44,1886.64,1719.33,1827.34,1821.14,1965.82,2336.88,2101.14,2068.97,2140.17,2240.8,1924.41,2115.53,1679.65,1952.55,2144.85,2475.66,2185.8,1873.6,2133.25,2026.5,2146.26,1819.88,1789.29,2141.16,2202.16,1829.78,1735.9,1925.27,2110.13,1617.48,2156.95,2124.39,2027.62,1993.13,1916.27,2497.09,2153.17,1652.13,1520.96,2158.65,1650.91,1802.36,2029.55,1905.55,2380.44,1616.88,1541.44,2180.24,1852.18,1690.27,2471.83,1912.82,1908.34,1714.79,2338.91,1683.29,1959.13,2100.39,2707.46,2120.54,1981.57,2014.03,2095.76,2198.88,1804.85,1643.42,2235.69,2331.96,2212.09,2598.39,2119.33,2448.78,2200.07,2164.35,2088.53,1844.7,1883.89,1944.41,2382.24,2077.49,1878.22,1588.18,1892.91,1756.5,1897.84,1905.07,2066.71,2152.85,2268.36,1806.07,2131.06,1819.26,1667.2,1951.59,1942.66,2060.98,2249.57,2735.01,1649.09,1908.03,1681.7,1967.68,2233.8,1917.8,2118.39,1950.03,2395.96,2513.04,1731.9,2569.48,1699.08,2167.95,2280.76,2439.35,2288.42,2163.62,2072.66,2191.81,2208.23,2330.06,1670.02,2463.25,2400.81,1859.55,2108.65,1773.08,1474.95,2312.79,2265.25,2492.42,2069.79,2282.47,1913.05,2103.44,1736.67,2104.9,2226.0,1695.61,2071.96,2754.37,1599.19,1693.25,1736.18,1469.54,1839.87,1757.1,2076.58,1806.68,1904.59,1974.62,2850.51,1553.3,2099.92,1927.25,2063.23,2104.0,1856.79,1784.12,2326.46,2252.12,2108.56,1926.46,1885.5,2589.54,2432.61,2050.96,1428.11,1644.91,2221.98,2001.63,2323.82,2126.08,2180.64,2001.61,2241.68,1874.14,1622.69,2280.21,2287.0,2164.57,2612.07,1766.79,1838.74,2149.36,2404.4,2453.22,2142.19,1850.65,2057.85,2388.56,2920.5,1796.39,1701.27,2269.0,2170.13,1827.83,1776.58,1968.44,1871.53,2022.33,1837.74,2184.66,2326.18,2157.43,2171.68,2141.72,2357.77,2241.21,2687.57,2228.64],"Impressions":[4200,5891,7133,6028,4863,6231,6043,4067,4433,6670,4153,5400,3872,5849,5743,7622,4628,5048,7025,4574,2714,6616,5602,6376,5808,4459,4340,7301,2876,7142,7190,5213,4955,5353,3527,4698,5900,5538,5525,4689,8320,4854,6523,5590,5645,5808,5561,6235,5198,6249,7907,5625,4166,4719,5143,3705,5295,4957,5113,7495,5082,4012,5254,4040,6237,3676,5724,7836,5550,6818,5574,4377,5714,4149,4327,4401,5005,5580,5371,4691,4084,6737,5245,5838,5450,6071,5189,7155,4121,4142,5146,5071,4285,7165,6722,6478,3706,6479,4093,3766,5486,5152,4654,3261,4244,4439,5146,6004,6462,7475,4118,5670,5129,4596,3621,4517,5564,3902,3351,7636,3477,4662,3376,6991,4712,3906,5054,4042,7753,4112,5140,3942,3227,5741,5210,6053,5088,5062,7036,5579,6852,4347,5509,5052,4947,4919,6128,3410,5900,5998,4681,5130,5765,4116,3922,5797,5765,3807,3920,4706,7110,5832,4686,3997,5139,2558,5418,4868,4737,5998,5511,4631,3638,4367,4966,5271,6997,4475,3615,2475,4468,5909,5817,5981,5924,4371,6084,3107,4054,6086,8542,4444,4980,2938,5119,4868,5077,5104,5664,7403,6943,4488,4497,4755,4570,7057,3821,5407,4035,5571,5670,5446,3525,5369,4414,5485,6085,6250,6084,7080,5049,2388,7828,4997,8108,6361,4893,5315,3532,5297,4453,4528,3782,4354,6480,5877,3694,5641,6790,4849,5703,5501,4972,4172,5216,4888,6175,6154,5267,4684,5700,5556,7254,4791,5342,4687,4765,4739,5487,4243,6277,6215,8230,5382,7753,6042,6093,7184,5376,6049,3207,5449,5732,5360,7733,6591,3837,4263,5716,6345,3807,3837,5027,6125,5483,5023,3798,5429,4115,5610,2950,4640,8037,3676,7304,5907,4777,4337,4462,5575,5384,5408,5455,4160,5148,6491,2955,4969,5486,4924,6622,3382,4394,2785,6871,4640,6029,4210,5751,4563,3400,4669,5242,4123,6002,4797,5307,5229,4776,3786,5742,5091,4059,4061,3628,7928,4408,4148,4303,5257,7153,5000,4977,6990,8404,5897,4165,5729,3688,5006,6538,5326,4867,4571,4623,5466,3372,4963,7394,5971,5581,7975,3515,5214,4999],"Promo":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0]},"florida":[["Alachua",8072,263],["Baker",667,73],["Bay",5922,248],["Bradford",819,65],["Brevard",25249,570],["Broward",38964,788],["Calhoun",630,90],["Charlotte",7783,182],["Citrus",7244,270],["Clay",3281,186],["Collier",6320,122],["Columbia",1970,89],["Desoto",965,36],["Dixie",652,29],["Duval",13844,652],["Escambia",8587,502],["Flagler",2185,83],["Franklin",878,33],["Gadsden",938,38],["Gilchrist",841,29],["Glades",521,9],["Gulf",1054,71],["Hamilton",406,23],["Hardee",851,30],["Hendry",1135,22],["Hernando",7272,242],["Highlands",3739,127],["Hillsborough",25154,847],["Holmes",1208,76],["IndianRiver",4635,105],["Jackson",1602,102],["Jefferson",393,29],["Lafayette",316,10],["Lake",8813,289],["Lee",18389,305],["Leon",6672,282],["Levy",1774,67],["Liberty",376,39],["Madison",578,29],["Manatee",10360,271],["Marion",11340,563],["Martin",5005,112],["Miami-Dade",24722,560],["Monroe",4817,47],["Nassau",1657,90],["Okaloosa",5432,267],["Okeechobee",1666,43],["Orange",18191,446],["Osceola",6091,145],["PalmBeach",30739,3407],["Pasco",18011,570],["Pinellas",36990,1013],["Polk",14991,532],["Putnam",3272,148],["SantaRosa",4957,311],["Sarasota",14939,305],["Seminole",9357,194],["St.Johns",4205,229],["St.Lucie",8482,124],["Sumter",2375,114],["Suwannee",1874,108],["Taylor",1140,27],["Union",425,37],["Volusia",17319,496],["Wakulla",1091,46],["Walton",2342,120],["Washington",1287,88]]};
+if(typeof module!=='undefined')module.exports={mulberry32,Phi,invPhi,tcdf,tcrit,fpval,tp2,ols,predSE,simSlopes,DATA};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const neg=(x,d)=>Number.isFinite(x)?(x<0?'−':'')+num(Math.abs(x),d):'–';
+const val=id=>{const s=$(id).value.trim();if(s==='')return NaN;return parseFloat(s);};
+/* decimals that suit the size of a number: 57,774 or 18.85 or 0.0244 */
+const dec=x=>{const a=Math.abs(x);return a>=1000?0:a>=100?1:a>=10?2:a>=0.1?3:a>=0.01?4:5;};
+const pv=p=>p<0.0001?'< 0.0001':fix(p,4);
+const bil=x=>(x/1e9).toFixed(3)+' bn';
+function normalCurve(F,mu,se,color,width,dash){F.curve(v=>Math.exp(-0.5*((v-mu)/se)**2)/(se*Math.sqrt(2*Math.PI)),color,width||2.5,dash||null,600);}
+function shadeNormal(F,mu,se,a,b,fill){const ctx=F.ctx;const pdf=v=>Math.exp(-0.5*((v-mu)/se)**2)/(se*Math.sqrt(2*Math.PI));if(!(b>a))return;ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(F.X(a),F.Y(0));const N=160;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;ctx.lineTo(F.X(x),F.Y(pdf(x)));}ctx.lineTo(F.X(b),F.Y(0));ctx.closePath();ctx.fill();}
+function label(F,txt,x,y,color,align){const ctx=F.ctx;ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;let tx=x;if(align==='center')tx=Math.max(F.L+tw/2+6,Math.min(F.L+F.pw-tw/2-6,x));
+  const x0=align==='center'?tx-tw/2:align==='right'?tx-tw:tx;ctx.fillStyle=F.th.panel;ctx.fillRect(x0-4,y-2,tw+8,16);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,tx,y);}
+const S=DATA.sales;const UNITS={AdSpend:'advertising spend (dollars a day)',Price:'price (dollars)',Impressions:'impressions',Promo:'Promo: 1 on promotion days'};
+
+/* ============================================================ Part 1: the line varies from sample to sample */
+const M={b0:20,b1:3,sigma:10,n:30,xlo:0,xhi:10,k:2,seed:123,lock:false,sim:null,one:null};
+const M_DEFAULTS={b1:3,sigma:10,n:30,range:'wide',seed:123,lock:false};
+function mOpts(){return{b0:M.b0,b1:M.b1,sigma:M.sigma,n:M.n,xlo:M.xlo,xhi:M.xhi,k:M.k};}
+function mValid(){return Number.isFinite(M.b1)&&M.sigma>0&&M.n>=3&&M.n<=500;}
+function mDraw(){if(!mValid()){$('m-status').textContent='Check the inputs: the standard deviation has to be positive and n between 3 and 500.';return;}
+  const o=mOpts();const lim=Math.max(Math.abs(M.b0),Math.abs(M.b0+M.b1*10))+3.2*M.sigma;const ylo=Math.min(M.b0,M.b0+M.b1*10)-3.2*M.sigma,yhi=Math.max(M.b0,M.b0+M.b1*10)+3.2*M.sigma;
+  const F=frame($('m-plot'),{xmin:0,xmax:10,ymin:ylo,ymax:yhi,xlabel:'x',ylabel:'y',left:48});const ctx=F.ctx;F.clip();
+  if(M.sim){ctx.strokeStyle=alpha(F.th.fit,.16);ctx.lineWidth=1;for(let t=0;t<Math.min(100,M.sim.B1.length);t++){ctx.beginPath();ctx.moveTo(F.X(0),F.Y(M.sim.B0[t]));ctx.lineTo(F.X(10),F.Y(M.sim.B0[t]+10*M.sim.B1[t]));ctx.stroke();}}
+  const f=M.one||(M.sim?M.sim.first:null);
+  if(f){ctx.fillStyle=alpha(F.th.dots,.8);for(let i=0;i<f.x.length;i++){ctx.beginPath();ctx.arc(F.X(f.x[i]),F.Y(f.y[i]),2.6,0,2*Math.PI);ctx.fill();}
+    ctx.strokeStyle=F.th.fit;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(F.X(0),F.Y(f.b0));ctx.lineTo(F.X(10),F.Y(f.b0+10*f.b1));ctx.stroke();}
+  ctx.save();ctx.setLineDash([7,5]);ctx.strokeStyle=F.th.truth;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(F.X(0),F.Y(M.b0));ctx.lineTo(F.X(10),F.Y(M.b0+10*M.b1));ctx.stroke();ctx.restore();F.unclip();
+  if(!f)F.note('Press Draw one sample');
+  /* the histogram of slopes */
+  const sim0=M.sim||simSlopes(o,1,1);const se=sim0.seTrue;const lo=M.b1-4.5*se,hi=M.b1+4.5*se,nb=45,bw=(hi-lo)/nb;const peak=1/(se*Math.sqrt(2*Math.PI));let ymax=1.25*peak;const dens=new Float64Array(nb);
+  if(M.sim){const T=M.sim.B1.length;for(let i=0;i<T;i++){const j=Math.floor((M.sim.B1[i]-lo)/bw);if(j>=0&&j<nb)dens[j]+=1/(T*bw);}ymax=Math.max(ymax,1.08*Math.max(...dens));}
+  const H=frame($('m-hist'),{xmin:lo,xmax:hi,ymin:0,ymax,xlabel:'slope of the fitted line',ylabel:'',yticks:[],left:20});H.clip();
+  if(M.sim){for(let j=0;j<nb;j++){if(!dens[j])continue;const x0=lo+j*bw;H.ctx.fillStyle=H.th.bar;H.ctx.fillRect(H.X(x0)+0.5,H.Y(dens[j]),H.X(x0+bw)-H.X(x0)-1,H.Y(0)-H.Y(dens[j]));}}
+  normalCurve(H,M.b1,se,H.th.fit);H.unclip();H.vline(M.b1,H.th.truth,'true slope','right',1.8);if(lo<0&&hi>0&&M.b1!==0)H.vline(0,H.th.muted,'0','left',1);
+  if(f&&M.one)H.vline(f.b1,H.th.mean,'this sample','left',2);if(!M.sim)H.note('Press Draw 1,000 samples');
+  $('ms-true').textContent=neg(M.b1,3);$('ms-se').textContent=num(se,3);$('ms-one').textContent=f?`${neg(f.b1,3)} (s.e. ${num(f.se,3)})`:'–';
+  $('ms-mean').textContent=M.sim?neg(M.sim.mean,3):'–';$('ms-sd').textContent=M.sim?num(M.sim.sd,3):'–';$('ms-rej').textContent=M.sim?fix(100*M.sim.rej,1)+'%':'–';$('ms-cov').textContent=M.sim?fix(100*M.sim.cov,1)+'%':'–';
+  $('m-title').textContent=M.sim?`100 of the 1,000 fitted lines, n = ${M.n} each`:f?`One sample of ${M.n} and its least squares line`:'Samples from a known line';}
+function mOne(fresh){if(!mValid()){mDraw();return;}if(fresh&&!M.lock){M.seed=newSeed();$('m-seed').value=M.seed;}M.sim=null;M.one=simSlopes(mOpts(),1,M.seed).first;mDraw();
+  $('m-status').textContent=`Seed ${fmtN(M.seed)} (${M.lock?'locked':'unlocked'}). This sample's line has a slope of ${neg(M.one.b1,3)}; the true slope is ${neg(M.b1,3)}.`;}
+function mRun(fresh){if(!mValid()){mDraw();return;}if(fresh&&!M.lock){M.seed=newSeed();$('m-seed').value=M.seed;}M.one=null;M.sim=simSlopes(mOpts(),1000,M.seed);mDraw();
+  $('m-status').textContent=`Seed ${fmtN(M.seed)} (${M.lock?'locked':'unlocked'}). The 1,000 slopes average ${neg(M.sim.mean,3)} with a standard deviation of ${num(M.sim.sd,3)}; the formula gives ${num(M.sim.seTrue,3)}. ${fix(100*M.sim.rej,1)}% of the slopes are more than two of their own standard errors from zero.`;}
+function mRead(){M.b1=val('m-b1');M.sigma=val('m-sigma');M.n=Math.round(val('m-n'));M.sim=null;M.one=null;mDraw();}
+function mRange(r){if(r==='narrow'){M.xlo=3;M.xhi=7;}else{M.xlo=0;M.xhi=10;}segSet($('m-range'),'range',r);}
+function mApply(s){['b1','sigma','n'].forEach(k=>{if(s[k]!=null)$('m-'+k).value=s[k];});if(s.range)mRange(s.range);if(s.seed!=null){M.seed=s.seed;$('m-seed').value=s.seed;}if(s.lock!=null){M.lock=!!s.lock;$('m-lock').checked=M.lock;}mRead();
+  $('m-status').textContent='Settings loaded. Press Draw one sample, or Draw 1,000 samples.';}
+['m-b1','m-sigma','m-n'].forEach(id=>$(id).addEventListener('input',mRead));
+$('m-range').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b)return;mRange(b.dataset.range);M.sim=null;M.one=null;mDraw();});
+$('m-seed').addEventListener('change',()=>{const v=parseInt($('m-seed').value,10);if(Number.isFinite(v)){M.seed=Math.max(0,v);$('m-seed').value=M.seed;M.sim=null;M.one=null;mDraw();}});
+$('m-lock').addEventListener('change',()=>{M.lock=$('m-lock').checked;});
+$('m-one').addEventListener('click',()=>mOne(true));$('m-run').addEventListener('click',()=>mRun(true));
+$('m-reset').addEventListener('click',()=>{mApply(M_DEFAULTS);$('m-status').textContent='Defaults restored.';});
+mDraw();onResize([$('m-plot'),$('m-hist')],mDraw);redrawAll.push(mDraw);
+
+/* ============================================================ Part 2: how much of the variation the line explains */
+const Fi={x:'AdSpend',show:'none'};
+function fDraw(){const x=S[Fi.x],y=S.Sales;const m=ols([x],y);const xmin=Math.min(...x),xmax=Math.max(...x),pad=(xmax-xmin)*0.06;
+  const F=frame($('f-plot'),{xmin:xmin-pad,xmax:xmax+pad,ymin:30000,ymax:75000,xlabel:UNITS[Fi.x],ylabel:'daily sales',left:62,xticks:Fi.x==='Promo'?[0,1]:undefined});const ctx=F.ctx;F.clip();
+  const jit=Fi.x==='Promo'?i=>((i*0.6180339887)%1-0.5)*0.3:()=>0;
+  if(Fi.show!=='none'){ctx.lineWidth=1;ctx.strokeStyle=Fi.show==='mean'?alpha(F.th.mean,.45):alpha(F.th.truth,.45);for(let i=0;i<y.length;i++){const X=F.X(x[i]+jit(i));ctx.beginPath();ctx.moveTo(X,F.Y(y[i]));ctx.lineTo(X,F.Y(Fi.show==='mean'?m.my:m.b0+m.b[0]*x[i]));ctx.stroke();}}
+  ctx.fillStyle=alpha(F.th.dots,.6);for(let i=0;i<y.length;i++){ctx.beginPath();ctx.arc(F.X(x[i]+jit(i)),F.Y(y[i]),2.4,0,2*Math.PI);ctx.fill();}
+  ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle=F.th.mean;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(F.X(xmin-pad),F.Y(m.my));ctx.lineTo(F.X(xmax+pad),F.Y(m.my));ctx.stroke();ctx.restore();
+  ctx.strokeStyle=F.th.fit;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(F.X(xmin-pad),F.Y(m.b0+m.b[0]*(xmin-pad)));ctx.lineTo(F.X(xmax+pad),F.Y(m.b0+m.b[0]*(xmax+pad)));ctx.stroke();F.unclip();
+  /* the bar: total variation split into explained and unexplained */
+  const B=frame($('f-bars'),{xmin:0,xmax:m.sst/1e9,ymin:0,ymax:3,xlabel:'sum of squares, in billions',ylabel:'',yticks:[],left:20});const c2=B.ctx;B.clip();
+  const bar=(a,b,row,col)=>{c2.fillStyle=col;c2.fillRect(B.X(a/1e9),B.Y(row)-13,Math.max(0,B.X(b/1e9)-B.X(a/1e9)),26);};
+  bar(0,m.sst,2,alpha(B.th.mean,.6));bar(0,m.ssr,1,B.th.fit);bar(m.ssr,m.sst,1,alpha(B.th.truth,.6));B.unclip();
+  label(B,`SST ${bil(m.sst)}: total variation around the mean`,B.X(0)+8,B.Y(2)-7,B.th.ink,'left');
+  if(m.r2>0.22)label(B,`SSR ${bil(m.ssr)}: explained`,B.X(0)+8,B.Y(1)-7,B.th.fit,'left');label(B,`SSE ${bil(m.sse)}: unexplained`,B.X(m.sst/1e9)-8,B.Y(1)-7,B.th.truth,'right');
+  let within=0;for(const e of m.res)if(Math.abs(e)<2*m.s)within++;let sdy=Math.sqrt(m.sst/(m.n-1));
+  $('fs-line').textContent=`${num(m.b0,0)} ${m.b[0]<0?'−':'+'} ${num(Math.abs(m.b[0]),dec(m.b[0]))} × ${Fi.x}`;$('fs-sst').textContent=bil(m.sst);$('fs-ssr').textContent=bil(m.ssr);$('fs-sse').textContent=bil(m.sse);
+  $('fs-r2').textContent=fix(m.r2,4);$('fs-s').textContent=num(m.s,0);$('fs-sdy').textContent=num(sdy,0);$('fs-within').textContent=fix(100*within/m.n,1)+'%';
+  $('f-title').textContent=`Daily sales against ${Fi.x}: 365 days`;
+  $('f-status').textContent=`The line explains ${fix(100*m.r2,1)}% of the variation in daily sales. A typical day is about ${num(m.s,0)} from the line; without the line, a typical day is about ${num(sdy,0)} from the mean.`;}
+function fApply(s){if(s.x){Fi.x=s.x;$('f-x').value=s.x;}if(s.show){Fi.show=s.show;segSet($('f-show'),'show',s.show);}fDraw();}
+$('f-x').addEventListener('change',()=>{Fi.x=$('f-x').value;fDraw();});
+$('f-show').addEventListener('click',e=>{const b=e.target.closest('button[data-show]');if(!b)return;Fi.show=b.dataset.show;segSet($('f-show'),'show',Fi.show);fDraw();});
+$('f-reset').addEventListener('click',()=>fApply({x:'AdSpend',show:'none'}));
+fDraw();onResize([$('f-plot'),$('f-bars')],fDraw);redrawAll.push(fDraw);
+
+/* ============================================================ Part 3: is the slope different from zero? */
+const T_PRE={
+  ad:{name:'AdSpend',b:18.8481,se:0.91548,df:363},price:{name:'Price',b:-97.675,se:128.036,df:363},promo:{name:'Promo',b:7703.29,se:1211.24,df:363},
+  promo3:{name:'Promo, with AdSpend and Price in the model',b:-925.42,se:985.27,df:361},fl:{name:'Perot 1996 vote, 66 Florida counties',b:0.024352,se:0.0012729,df:64}};
+const Ts={b:18.8481,se:0.91548,df:363,h0:0,k:2,pre:'ad'};
+function tValid(){return Number.isFinite(Ts.b)&&Ts.se>0&&Ts.df>=1&&Number.isFinite(Ts.h0);}
+function tDraw(){if(!tValid()){$('t-status').textContent='Check the inputs: the standard error has to be positive and the degrees of freedom at least 1.';return;}
+  const se=Ts.se,t=(Ts.b-Ts.h0)/se,p=tp2(t,Ts.df),lo=Ts.b-Ts.k*se,hi=Ts.b+Ts.k*se,rej=Math.abs(t)>Ts.k,dd=dec(se);
+  const span=Math.max(4.5,Math.abs(t)+Ts.k+1.2)*se;const peak=1/(se*Math.sqrt(2*Math.PI));
+  const F=frame($('t-plot'),{xmin:Ts.h0-span,xmax:Ts.h0+span,ymin:-0.34*peak,ymax:1.18*peak,xlabel:'estimated slope',ylabel:'',yticks:[],left:20});const ctx=F.ctx;F.clip();
+  shadeNormal(F,Ts.h0,se,Ts.h0-span,Ts.h0-Ts.k*se,alpha(F.th.truth,.14));shadeNormal(F,Ts.h0,se,Ts.h0+Ts.k*se,Ts.h0+span,alpha(F.th.truth,.14));
+  const ad=Math.abs(Ts.b-Ts.h0);shadeNormal(F,Ts.h0,se,Ts.h0-span,Ts.h0-ad,alpha(F.th.mean,.5));shadeNormal(F,Ts.h0,se,Ts.h0+ad,Ts.h0+span,alpha(F.th.mean,.5));normalCurve(F,Ts.h0,se,F.th.fit);
+  ctx.strokeStyle=F.th.rule;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(F.X(Ts.h0-span),F.Y(0));ctx.lineTo(F.X(Ts.h0+span),F.Y(0));ctx.stroke();
+  const yb=F.Y(-0.2*peak);ctx.strokeStyle=F.th.constc;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(F.X(lo),yb);ctx.lineTo(F.X(hi),yb);ctx.stroke();ctx.fillStyle=F.th.constc;ctx.beginPath();ctx.arc(F.X(Ts.b),yb,5,0,2*Math.PI);ctx.fill();F.unclip();
+  F.vline(Ts.h0,F.th.fit,Ts.h0===0?'no relationship: slope 0':'claimed slope','left',1.5);F.vline(Ts.h0-Ts.k*se,F.th.truth,'','left',1);F.vline(Ts.h0+Ts.k*se,F.th.truth,'','right',1);F.vline(Ts.b,F.th.mean,'estimate',Ts.b>=Ts.h0?'right':'left',2.2);
+  label(F,`slope ± ${num(Ts.k,3)} s.e.: ${neg(lo,dd)} to ${neg(hi,dd)}`,F.X(Ts.b),yb+9,F.th.constc,'center');
+  const inside=lo<=Ts.h0&&Ts.h0<=hi;
+  $('ts-t').textContent=(t>=0?'+':'−')+fix(Math.abs(t),2);$('ts-dec').textContent=rej?'Significant':'Not significant';$('ts-dec').className='v '+(rej?'truth':'const');$('ts-p').textContent=pv(p);
+  $('ts-ci').textContent=`${neg(lo,dd)} to ${neg(hi,dd)}`;$('ts-zero').textContent=inside?'inside the interval':'outside the interval';$('ts-zero').className='v '+(inside?'const':'truth');$('ts-tc').textContent=fix(tcrit(0.025,Ts.df),3);
+  $('t-title').textContent=`If the true slope were ${num(Ts.h0)}: estimates would be close to normal around ${num(Ts.h0)} with standard error ${num(se,dec(se))}`;
+  $('t-status').textContent=`The estimate ${neg(Ts.b,dec(se))} is ${fix(Math.abs(t),2)} standard errors ${t>=0?'above':'below'} ${num(Ts.h0)}. With a threshold of ${num(Ts.k,3)}: ${rej?'the slope is significant':'the slope is not significant'}. Two-tailed p-value ${p<0.0001?'below 0.0001':fix(p,4)}.`;}
+function tRead(){Ts.b=val('t-b');Ts.se=val('t-se');Ts.df=Math.round(val('t-df'));Ts.h0=val('t-h0');tDraw();}
+function tApply(s){const p=s.pre&&T_PRE[s.pre]?T_PRE[s.pre]:null;if(p){Ts.pre=s.pre;$('t-pre').value=s.pre;$('t-b').value=p.b;$('t-se').value=p.se;$('t-df').value=p.df;$('t-h0').value=0;}
+  ['b','se','df','h0'].forEach(k=>{if(s[k]!=null)$('t-'+k).value=s[k];});if(s.k!=null){Ts.k=s.k;segSet($('t-kseg'),'k',s.k);}tRead();}
+['t-b','t-se','t-df','t-h0'].forEach(id=>$(id).addEventListener('input',tRead));
+$('t-pre').addEventListener('change',()=>tApply({pre:$('t-pre').value}));
+$('t-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;Ts.k=+b.dataset.k;segSet($('t-kseg'),'k',Ts.k);tDraw();});
+$('t-reset').addEventListener('click',()=>{tApply({pre:'ad',k:2});$('t-status').textContent+=' Defaults restored.';});
+tApply({pre:'ad',k:2});onResize([$('t-plot')],tDraw);redrawAll.push(tDraw);
+
+/* ============================================================ Part 4: more than one input */
+const VARS=['AdSpend','Price','Promo','Impressions'];const X={on:{AdSpend:true,Price:false,Promo:false,Impressions:false},log:[]};
+function xModel(){const use=VARS.filter(v=>X.on[v]);return use.length?{use,m:ols(use.map(v=>S[v]),S.Sales)}:null;}
+function xDraw(){const r=xModel();const tb=$('x-table');
+  if(!r){tb.innerHTML='<tbody><tr><td>Tick at least one input.</td></tr></tbody>';['xs-r2','xs-adj','xs-s','xs-f','xs-pf','xs-df'].forEach(id=>{$(id).textContent='–';});$('x-status').textContent='No inputs are selected.';return;}
+  const m=r.m;const row=(name,b,se)=>{const t=b/se,p=tp2(t,m.df),d=dec(se);return `<tr><td>${name}</td><td>${neg(b,d)}</td><td>${num(se,d)}</td><td class="${Math.abs(t)>2?'truth':''}">${t<0?'−':''}${fix(Math.abs(t),2)}</td><td>${pv(p)}</td><td>${neg(b-2*se,d)} to ${neg(b+2*se,d)}</td></tr>`;};
+  tb.innerHTML='<thead><tr><th></th><th>Coefficient</th><th>Standard error</th><th>t</th><th>p-value</th><th>Coefficient ± 2 standard errors</th></tr></thead><tbody>'+row('Intercept',m.b0,m.se0)+r.use.map((v,j)=>row(v,m.b[j],m.se[j])).join('')+'</tbody>';
+  $('xs-r2').textContent=fix(m.r2,4);$('xs-adj').textContent=(m.adj<0?'−':'')+fix(Math.abs(m.adj),4);$('xs-s').textContent=num(m.s,1);$('xs-f').textContent=num(m.F,2);$('xs-pf').textContent=pv(m.pF);$('xs-df').textContent=`${m.k} and ${m.df}`;
+  $('x-title').textContent=`Sales on ${r.use.join(', ')}: n = 365, k = ${m.k}`;
+  const sig=r.use.filter((v,j)=>Math.abs(m.b[j]/m.se[j])>2);
+  $('x-status').textContent=`${r.use.length===1?'One input':r.use.length+' inputs'}. R² ${fix(m.r2,4)}, adjusted R² ${fix(m.adj,4)}, standard error of the regression ${num(m.s,1)}. More than two standard errors from zero: ${sig.length?sig.join(', '):'none'}.`;
+  const key=r.use.join(' + ');if(!X.log.length||X.log[X.log.length-1].key!==key){X.log=X.log.filter(e=>e.key!==key);X.log.push({key,k:m.k,r2:m.r2,adj:m.adj,s:m.s,F:m.F});if(X.log.length>8)X.log.shift();}
+  const best=Math.max(...X.log.map(e=>e.adj));
+  $('x-log').innerHTML='<thead><tr><th>Models tried</th><th>k</th><th>R²</th><th>Adjusted R²</th><th>Standard error of the regression</th><th>F</th></tr></thead><tbody>'+X.log.map(e=>`<tr><td>${e.key}</td><td>${e.k}</td><td>${fix(e.r2,4)}</td><td class="${e.adj===best?'const':''}">${e.adj<0?'−':''}${fix(Math.abs(e.adj),4)}</td><td>${num(e.s,1)}</td><td>${num(e.F,2)}</td></tr>`).join('')+'</tbody>';}
+function xApply(s){if(s.clear)X.log=[];if(s.use){VARS.forEach(v=>{X.on[v]=s.use.includes(v);$('x-'+v).checked=X.on[v];});}xDraw();}
+VARS.forEach(v=>$('x-'+v).addEventListener('change',()=>{X.on[v]=$('x-'+v).checked;xDraw();}));
+$('x-clear').addEventListener('click',()=>{X.log=[];xDraw();});
+$('x-reset').addEventListener('click',()=>xApply({use:['AdSpend'],clear:true}));
+xDraw();
+
+/* ============================================================ Part 5: an interval for the mean and an interval for one new value */
+const FL=DATA.florida;const Q_DATA={
+  fl:{x:FL.filter(c=>c[0]!=='PalmBeach').map(c=>c[1]),y:FL.filter(c=>c[0]!=='PalmBeach').map(c=>c[2]),xlabel:'Perot votes in 1996',ylabel:'Buchanan votes in 2000',xmax:42000,ymax:1300,step:1,x0:30739,name:'66 Florida counties, without Palm Beach'},
+  sales:{x:S.AdSpend,y:S.Sales,xlabel:'advertising spend (dollars a day)',ylabel:'daily sales',xmin:1100,xmax:3200,ymin:30000,ymax:80000,step:1,x0:2000,name:'365 days of sales'}};
+const PB=FL.find(c=>c[0]==='PalmBeach');
+const Q={data:'sales',x:2000,k:2,pb:false,m:null};
+function qFit(){const d=Q_DATA[Q.data];Q.m=ols([d.x],d.y);}
+function qDraw(){const d=Q_DATA[Q.data],m=Q.m;const xmin=d.xmin||0,xmax=d.xmax,ymin=d.ymin||0,ymax=(Q.data==='fl'&&Q.pb)?3700:d.ymax;
+  const F=frame($('q-plot'),{xmin,xmax,ymin,ymax,xlabel:d.xlabel,ylabel:d.ylabel,left:62});const ctx=F.ctx;F.clip();
+  const band=(which,fill)=>{ctx.fillStyle=fill;ctx.beginPath();const N=120;for(let i=0;i<=N;i++){const x=xmin+(xmax-xmin)*i/N,p=predSE(m,x);const yy=p.fit+Q.k*p[which];i?ctx.lineTo(F.X(x),F.Y(yy)):ctx.moveTo(F.X(x),F.Y(yy));}for(let i=N;i>=0;i--){const x=xmin+(xmax-xmin)*i/N,p=predSE(m,x);ctx.lineTo(F.X(x),F.Y(p.fit-Q.k*p[which]));}ctx.closePath();ctx.fill();};
+  band('sePred',alpha(F.th.fit,.12));band('seMean',alpha(F.th.fit,.38));
+  ctx.fillStyle=alpha(F.th.dots,.65);for(let i=0;i<d.x.length;i++){ctx.beginPath();ctx.arc(F.X(d.x[i]),F.Y(d.y[i]),2.5,0,2*Math.PI);ctx.fill();}
+  ctx.strokeStyle=F.th.fit;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(F.X(xmin),F.Y(m.b0+m.b[0]*xmin));ctx.lineTo(F.X(xmax),F.Y(m.b0+m.b[0]*xmax));ctx.stroke();
+  const p=predSE(m,Q.x);ctx.strokeStyle=F.th.mean;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(F.X(Q.x),F.Y(p.fit-Q.k*p.sePred));ctx.lineTo(F.X(Q.x),F.Y(p.fit+Q.k*p.sePred));ctx.stroke();ctx.fillStyle=F.th.mean;ctx.beginPath();ctx.arc(F.X(Q.x),F.Y(p.fit),5,0,2*Math.PI);ctx.fill();
+  if(Q.data==='fl'&&Q.pb){ctx.fillStyle=F.th.truth;ctx.beginPath();ctx.arc(F.X(PB[1]),F.Y(PB[2]),6,0,2*Math.PI);ctx.fill();}F.unclip();
+  if(Q.data==='fl'&&Q.pb)label(F,`Palm Beach: ${fmtN(PB[2])}`,F.X(PB[1])-10,F.Y(PB[2])-7,F.th.truth,'right');
+  const lo=Math.min(...d.x),hi=Math.max(...d.x),out=Q.x<lo||Q.x>hi;const dy=dec(m.s)>0?1:0;
+  $('q-x-v').textContent=fmtN(Q.x);$('qs-yhat').textContent=num(p.fit,dy);$('qs-ci').textContent=`${num(p.fit-Q.k*p.seMean,dy)} to ${num(p.fit+Q.k*p.seMean,dy)}`;$('qs-pi').textContent=`${num(p.fit-Q.k*p.sePred,dy)} to ${num(p.fit+Q.k*p.sePred,dy)}`;
+  $('qs-s').textContent=num(m.s,dy);$('qs-hm').textContent='± '+num(Q.k*p.seMean,dy);$('qs-hp').textContent='± '+num(Q.k*p.sePred,dy);$('qs-rtm').textContent='± '+num(2*m.s/Math.sqrt(m.n),dy);$('qs-rtp').textContent='± '+num(2*m.s,dy);
+  $('q-title').textContent=`${d.name}: the line, its interval for the mean (dark) and its prediction interval (pale)`;
+  let st=`At x = ${fmtN(Q.x)} the line predicts ${num(p.fit,dy)}. The mean of y there is between ${num(p.fit-Q.k*p.seMean,dy)} and ${num(p.fit+Q.k*p.seMean,dy)}; one new value is between ${num(p.fit-Q.k*p.sePred,dy)} and ${num(p.fit+Q.k*p.sePred,dy)}.`;
+  if(out)st+=` This x is outside the data, which run from ${fmtN(Math.round(lo))} to ${fmtN(Math.round(hi))}: the prediction is an extrapolation.`;
+  if(Q.data==='fl'&&Q.pb)st+=` Palm Beach recorded ${fmtN(PB[2])} with ${fmtN(PB[1])} Perot votes: ${fix((PB[2]-predSE(m,PB[1]).fit)/m.s,1)} standard errors of the regression above the line.`;
+  $('q-status').textContent=st;}
+function qSetData(k,x){Q.data=k;const d=Q_DATA[k];$('q-data').value=k;const sl=$('q-x');sl.min=d.xmin||0;sl.max=d.xmax;sl.step=k==='fl'?1:1;Q.x=x!=null?x:d.x0;sl.value=Q.x;$('q-pbwrap').hidden=k!=='fl';qFit();}
+function qApply(s){qSetData(s.data||Q.data,s.x);if(s.pb!=null){Q.pb=!!s.pb;$('q-pb').checked=Q.pb;}if(s.k!=null){Q.k=s.k;segSet($('q-kseg'),'k',s.k);}qDraw();}
+$('q-data').addEventListener('change',()=>{qSetData($('q-data').value);qDraw();});
+$('q-x').addEventListener('input',()=>{Q.x=+$('q-x').value;qDraw();});
+$('q-pb').addEventListener('change',()=>{Q.pb=$('q-pb').checked;qDraw();});
+$('q-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;Q.k=+b.dataset.k;segSet($('q-kseg'),'k',Q.k);qDraw();});
+$('q-reset').addEventListener('click',()=>qApply({data:'sales',x:2000,pb:false,k:2}));
+qApply({data:'sales',x:2000,pb:false,k:2});onResize([$('q-plot')],qDraw);redrawAll.push(qDraw);
+
+/* ============================================================ the Tables material: a t-table that highlights a lookup */
+(function(){const t=$('t-table');if(!t)return;const tails=[0.10,0.05,0.025,0.01,0.005];const conf=['80%','90%','95%','98%','99%'];const dfs=[];for(let d=1;d<=30;d++)dfs.push(d);[40,60,90,120,Infinity].forEach(d=>dfs.push(d));
+  let h='<thead><tr><th>Confidence level</th>'+conf.map((c,j)=>`<th data-j="${j}">${c}</th>`).join('')+'</tr><tr><th>Area in one tail</th>'+tails.map((a,j)=>`<th data-j="${j}">${a.toFixed(3).slice(1)}</th>`).join('')+'</tr><tr><th>Area in two tails</th>'+tails.map((a,j)=>`<th data-j="${j}">${(2*a).toFixed(3).slice(1)}</th>`).join('')+'</tr></thead><tbody>';
+  dfs.forEach(d=>{h+=`<tr data-d="${d}"><th scope="row">${Number.isFinite(d)?d:'∞'}</th>`+tails.map((a,j)=>`<td data-d="${d}" data-j="${j}">${tcrit(a,d).toFixed(3)}</td>`).join('')+'</tr>';});
+  t.innerHTML=h+'</tbody>';
+  function look(){t.querySelectorAll('.hi,.hirow,.hicol').forEach(e=>e.classList.remove('hi','hirow','hicol'));let d=parseInt($('tt-df').value,10);const j=+$('tt-col').value;if(!(d>=1)){$('tt-out').textContent='Type the degrees of freedom, n − k − 1.';return;}
+    const use=dfs.filter(x=>x<=d).pop();const cell=t.querySelector(`td[data-d="${use}"][data-j="${j}"]`);t.querySelectorAll(`tr[data-d="${use}"] > *`).forEach(e=>e.classList.add('hirow'));t.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('hicol'));cell.classList.add('hi');
+    $('tt-out').textContent=`With ${d} degrees of freedom and ${tails[j].toFixed(3).slice(1)} in one tail, t = ${tcrit(tails[j],d).toFixed(3)}`+(use!==d?` (the table's nearest row below is ${Number.isFinite(use)?use:'∞'}: ${cell.textContent}).`:'.')+` The normal value for the same tail is ${invPhi(1-tails[j]).toFixed(3)}.`;}
+  $('tt-df').addEventListener('input',look);$('tt-col').addEventListener('change',look);t.addEventListener('click',e=>{const c=e.target.closest('td[data-d]');if(!c)return;if(c.dataset.d!=='Infinity')$('tt-df').value=c.dataset.d;$('tt-col').value=c.dataset.j;look();});look();})();
+
+/* ============================================================ settings loaders, code toggle, copy, the Tables switch, the short-course setting, links */
+const LABS={samp:[mApply,'lab-samp'],fit:[fApply,'lab-fit'],slope:[tApply,'lab-slope'],multi:[xApply,'lab-multi'],pred:[qApply,'lab-pred']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const tabs=[...document.querySelectorAll('details.tables')];const sw=$('show-tables');
+  if(sw){sw.addEventListener('change',()=>tabs.forEach(d=>{d.open=sw.checked;}));tabs.forEach(d=>d.addEventListener('toggle',()=>{sw.checked=tabs.length>0&&tabs.every(x=>x.open);}));}
+  const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  go[0](s);if(q.get('run')==='1'&&btn.dataset.lab==='samp')mRun(false);if(q.get('one')==='1'&&btn.dataset.lab==='samp')mOne(false);
+  requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

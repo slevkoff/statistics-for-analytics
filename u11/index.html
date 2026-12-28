@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 11: Differences in Means</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 and 11 ---------- */
+canvas.short{height:150px;}
+.legend i.rejbar{background:var(--truth);opacity:.22;}
+.legend i.rejbar2{background:var(--truth);opacity:.5;}
+.legend i.pbar{background:var(--mean);opacity:.55;}
+.legend i.upbar{background:var(--fit);opacity:.5;}
+.legend i.palebar{background:var(--fit);opacity:.28;}
+.legend i.fitbar{background:var(--fit);}
+.legend i.fitdot{background:var(--fit);}
+.legend i.mean.solid{border-top:3px solid var(--mean);}
+.legend i.truth.dash{border-top-style:dashed;}
+.params.three{grid-template-columns:1fr 1fr 1fr;}
+.controls select{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;}
+.panel.solo{max-width:980px;margin:10px 0 16px;}
+.panelbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.panelbar h3{margin:0;}
+.panelbar .seg{flex:none;min-width:240px;}
+table.cmp.small{max-width:760px;margin:6px 0 14px;}
+table.cmp.small td,table.cmp.small th{text-align:right;}
+table.cmp.small td:first-child,table.cmp.small th:first-child{text-align:left;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);}
+table.ztable.ttable th[scope=row]{text-align:right;}
+table.ztable.ttable thead th:first-child{text-align:left;white-space:nowrap;}
+.zlook select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U11%20-%20Differences%20in%20Means.pptx" download>Download the Unit 11 slides</a></p>
+<h1>Comparing two groups</h1>
+<p class="lede">Unit 10 tested one mean against a claimed value. Most real questions compare two means with each other: students whose instructors were offered a bonus against students whose instructors were not, promotion days against ordinary days, the same restaurants before and after a law changed. This lab applies the rule you already have, two standard errors, to a difference. The only new thing to learn is the standard error of that difference, and it depends on whether the two samples are independent or paired.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: the difference between two sample means</a></li>
+  <li><a href="#part2">Part 2: an experiment</a></li>
+  <li><a href="#part3">Part 3: a comparison that is not an experiment</a></li>
+  <li><a href="#part4">Part 4: paired samples</a></li>
+  <li><a href="#part5">Part 5: what pooling assumes</a></li>
+  <li><a href="#part6">Part 6: the same comparison as a regression</a></li>
+  <li><a href="#part7">Part 7: pass rates</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. The solutions quote the numbers for the seeds the settings buttons load; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned.</p>
+<div class="coursebar">
+  <label class="check"><input type="checkbox" id="show-tables"> Show table-based material</label>
+  <span class="hint">This page opens without it. The table-based material works small-sample and one-tailed comparisons from a printed t-table, as the slides marked Tables do. Nothing else on the page depends on it.<span class="short-only" hidden> In this course it is not assigned.</span></span>
+</div>
+<p>The lab uses three sets of data. The instructor-incentive experiment is the one from the opening case study (Brownback and Sadoff, 2020). The daily sales file is <code>SALES.csv</code> from Unit 1. The restaurant survey is Card and Krueger's (1994) study of the minimum wage; this page works from its summary statistics, and the replication section says where to get the file.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>The difference between two sample means</h2>
+<p>Take a sample from each of two groups and subtract one sample mean from the other. Like any statistic, that difference would come out differently with other samples. If the two samples are independent, their sampling errors do not cancel or reinforce each other in any systematic way, and the variances of the two sample means add:</p>
+<div class="formula">
+  <p><span class="r">standard error of</span> <span class="math">x̄<sub>1</sub> − x̄<sub>2</sub></span> <span class="r">=</span> <span class="math">√( σ<sub>1</sub>²/n<sub>1</sub> + σ<sub>2</sub>²/n<sub>2</sub> )</span></p>
+  <p><span class="r">The difference is noisier than either mean alone: two sources of sampling error, not one.</span></p>
+</div>
+<p>When the two groups have about the same spread, the two sample standard deviations are combined, or pooled, into one estimate <span class="math">s<sub>p</sub></span>, weighting each by its sample size:</p>
+<div class="formula">
+  <p><span class="math">s<sub>p</sub>² = [ (n<sub>1</sub> − 1) s<sub>1</sub>² + (n<sub>2</sub> − 1) s<sub>2</sub>² ] <span class="r">/</span> (n<sub>1</sub> + n<sub>2</sub> − 2)</span></p>
+  <p><span class="r">pooled standard error</span> <span class="math">= s<sub>p</sub> √( 1/n<sub>1</sub> + 1/n<sub>2</sub> )</span></p>
+</div>
+<p>The test is the one from Unit 10. The claim is that the two population means are equal, so the difference is zero. If that were true, about 95% of differences between sample means would fall within two standard errors of zero. A difference further out than that is called statistically significant at the 5% level.</p>
+<p>The panel draws 10,000 pairs of samples from two populations you describe, and plots the 10,000 differences in means. A bar is red when the differences in it are more than two pooled standard errors from zero.</p>
+
+<section class="lab" id="lab-null" aria-label="Interactive: the difference between two sample means over repeated pairs of samples">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Group 1</span>
+      <div class="params">
+        <div class="g"><span>standard deviation σ<sub>1</sub></span><input type="number" id="d-s1" value="10" min="0" step="any" aria-label="Standard deviation of group 1"></div>
+        <div class="g"><span>sample size n<sub>1</sub></span><input type="number" id="d-n1" value="25" min="2" max="1000" step="1" aria-label="Sample size of group 1"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Group 2</span>
+      <div class="params">
+        <div class="g"><span>standard deviation σ<sub>2</sub></span><input type="number" id="d-s2" value="10" min="0" step="any" aria-label="Standard deviation of group 2"></div>
+        <div class="g"><span>sample size n<sub>2</sub></span><input type="number" id="d-n2" value="25" min="2" max="1000" step="1" aria-label="Sample size of group 2"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-delta">True difference between the population means</label>
+      <input type="number" id="d-delta" value="0" step="any">
+      <div class="hint">At 0 the two populations have the same mean, and any difference between the sample means is luck.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="d-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="d-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="d-run">Draw 10,000 pairs of samples</button></div>
+    <div class="statusline" id="d-status">Press Draw 10,000 pairs of samples.</div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="d-title">Differences between two sample means</h3>
+      <canvas id="d-plot" class="hero" role="img" aria-label="Histogram of differences between two sample means over 10,000 pairs of samples, with the normal curve the formula predicts"></canvas>
+      <div class="legend"><span><i class="bar"></i>differences within two pooled standard errors of zero</span><span><i class="bar rejbar2"></i>differences further out: significant</span><span><i class="fit"></i>the normal curve the formula predicts</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard error of each sample mean</div><div class="v" id="ds-each">–</div></div>
+        <div class="stat"><div class="k">Standard error of the difference, by the formula</div><div class="v fit" id="ds-true">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of the 10,000 differences</div><div class="v" id="ds-sd">–</div></div>
+        <div class="stat"><div class="k">Share more than two pooled standard errors from zero</div><div class="v truth" id="ds-rej">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Average pooled standard error</div><div class="v" id="ds-pooled">–</div></div>
+        <div class="stat"><div class="k">Average standard error without pooling</div><div class="v" id="ds-sep">–</div></div>
+        <div class="stat"><div class="k">Share more than two of those from zero</div><div class="v" id="ds-rejsep">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Two samples from the same population <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>σ = 10 in both groups</span><span>n = 25 in both</span><span>true difference 0</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="null" data-load='{"s1":10,"s2":10,"n1":25,"n2":25,"delta":0,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the standard error of each sample mean and the standard error of the difference. Press Draw 10,000 pairs of samples. Compare the standard deviation of the 10,000 differences with the formula, and read the share that are more than two pooled standard errors from zero. Then unlock the seed and draw a few more times.</p><details class="sol"><summary>Solution</summary><p>Each sample mean has a standard error of 10/√25 = 2. The difference has a standard error of √(2² + 2²) = 2.828. With seed 123 the 10,000 differences have a standard deviation of 2.830, and 5.2% of them are more than two pooled standard errors from zero. Seeds 7, 42 and 2026 give 5.0%, 4.8% and 4.7%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Two samples from the same population almost never have the same mean. The differences center on zero with a standard error of 2.83, larger than the 2 of either mean, and about 5% of them look "significant" by luck alone.</p><details class="sol"><summary>Solution</summary><p>The variances add: 4 + 4 = 8, and √8 = 2.83. Standard errors themselves do not add (that would give 4) and do not cancel. Because the populations have the same mean here, every red bar is a Type I error, and the two-standard-error rule holds their share at about 5%, as it did for one mean in Unit 10. A difference between two sample means is evidence of a real difference only when it is large compared with this standard error.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. What the standard error of a difference depends on <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>σ = 10 in both groups</span><span>n = 100 and 100, then 25 and 400</span><span>true difference 0</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="null" data-load='{"s1":10,"s2":10,"n1":100,"n2":100,"delta":0,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With 100 in each group, read the standard error of the difference and draw the samples. Then change the sample sizes to 25 and 400 and do the same. Both designs use more data than experiment 1. Which one gives the smaller standard error?</p><details class="sol"><summary>Solution</summary><p>With 100 and 100, each mean has a standard error of 1 and the difference has √(1 + 1) = 1.414 (simulated 1.413). With 25 and 400, the standard errors are 2 and 0.5, and the difference has √(4 + 0.25) = 2.062 (simulated 2.022). The balanced design uses 200 observations and gives 1.414; the unbalanced one uses 425 and gives 2.062.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The smaller group sets the limit. Piling observations into one group cannot push the standard error of the difference below the standard error of the other group's mean.</p><details class="sol"><summary>Solution</summary><p>The standard error of the difference is √(σ²/n<sub>1</sub> + σ²/n<sub>2</sub>), and the larger of the two terms dominates. With 25 in the first group that term is 4 however large the second group is, so the standard error can never fall below 2. For a fixed total, equal group sizes give the smallest standard error when the spreads are equal. This is why experiments aim for arms of similar size.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. When there is a real difference <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>σ = 10 in both groups</span><span>n = 25 in both, then 100 in both</span><span>true difference 6</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="null" data-load='{"s1":10,"s2":10,"n1":25,"n2":25,"delta":6,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The first population's mean is now 6 above the second's. Draw the samples and read the share of differences that are significant. Then raise both sample sizes to 100 and draw again.</p><details class="sol"><summary>Solution</summary><p>Seed 123. With 25 in each group the differences center on 6 with a standard error of 2.828, and 55.3% of them are more than two pooled standard errors from zero. With 100 in each group the standard error is 1.414 and 98.8% are significant.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A true difference of 6 is detected in only about half of the studies with 25 per group. This is the power of the test from Unit 10, now for two groups. Larger groups shrink the standard error and raise the power.</p><details class="sol"><summary>Solution</summary><p>The true difference is 6/2.828 = 2.1 standard errors from zero with 25 per group, barely past the threshold, so about half of the sample differences fall short of it. With 100 per group it is 6/1.414 = 4.2 standard errors away, and almost every sample detects it. A study that finds "no significant difference" with small groups has not shown that the groups are the same.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>An experiment: do instructor incentives raise scores?</h2>
+<p>The course opened with an experiment at a community college. Instructors were assigned at random to one of two arms. Those in the incentive arm were paid a bonus for each of their students who passed an objective end-of-course exam; those in the control arm were not. The data have one row for each student in each course: 2,131 in the incentive arm and 2,710 in the control arm. The opening case study left a question open: the incentive arm's mean exam score is about four and a half points higher. Is that more than luck?</p>
+<p>The panel takes the size, mean and standard deviation of each group and does the arithmetic of Part 1. The upper plot shows each group's spread (pale bar, one standard deviation either side of the mean) and how precisely its mean is known (dark bar, two standard errors either side). The lower plot shows where the difference would fall if the two groups had the same mean.</p>
+
+<section class="lab" id="lab-two" aria-label="Interactive: comparing the means of two independent groups">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="g-pre">Data</label>
+      <select id="g-pre">
+        <option value="rct">Experiment: exam scores, by student</option>
+        <option value="sections">Experiment: mean scores, by course section</option>
+        <option value="sales">Daily sales: promotion days and other days</option>
+        <option value="changes">Restaurants: change in employment, by state</option>
+        <option value="pass">Experiment: passed the exam (1 or 0), by student</option>
+        <option value="passsec">Experiment: share passing, by course section</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t" id="g-l1">Group 1</span>
+      <div class="params three">
+        <div class="g"><span>size n<sub>1</sub></span><input type="number" id="g-n1" min="2" step="1" aria-label="Size of group 1"></div>
+        <div class="g"><span>mean</span><input type="number" id="g-m1" step="any" aria-label="Mean of group 1"></div>
+        <div class="g"><span>standard deviation</span><input type="number" id="g-s1" min="0" step="any" aria-label="Standard deviation of group 1"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t" id="g-l2">Group 2</span>
+      <div class="params three">
+        <div class="g"><span>size n<sub>2</sub></span><input type="number" id="g-n2" min="2" step="1" aria-label="Size of group 2"></div>
+        <div class="g"><span>mean</span><input type="number" id="g-m2" step="any" aria-label="Mean of group 2"></div>
+        <div class="g"><span>standard deviation</span><input type="number" id="g-s2" min="0" step="any" aria-label="Standard deviation of group 2"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Threshold, in standard errors</span>
+      <div class="seg" role="group" aria-label="Threshold" id="g-kseg">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+      <div class="hint">Levels of significance of 10%, 5%, about 5% (the working value) and 1%, for a two-tailed test.</div>
+    </div>
+    <div class="statusline" id="g-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="g-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="g-gtitle">The two groups</h3>
+      <canvas id="g-groups" class="short" role="img" aria-label="For each group, a pale bar of one standard deviation either side of the mean and a dark bar of two standard errors either side"></canvas>
+      <div class="legend"><span><i class="bar palebar"></i>mean ± one standard deviation: where the individuals are</span><span><i class="bar fitbar"></i>mean ± two standard errors: where the group's mean is</span></div>
+    </div>
+    <div class="panel">
+      <h3 id="g-title">Where the difference would fall if the groups had the same mean</h3>
+      <canvas id="g-plot" class="mid" role="img" aria-label="Normal curve centered on zero with the rejection regions shaded, the observed difference marked, and the interval around it drawn underneath"></canvas>
+      <div class="legend"><span><i class="fit"></i>differences, if the means were equal</span><span><i class="bar rejbar"></i>beyond the threshold</span><span><i class="mean"></i>the observed difference</span><span><i class="bar pbar"></i>p-value: as far out or farther</span><span><i class="const"></i>interval around the difference</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Difference in means</div><div class="v" id="gs-d">–</div></div>
+        <div class="stat"><div class="k">Pooled standard deviation</div><div class="v" id="gs-sp">–</div></div>
+        <div class="stat"><div class="k">Pooled standard error of the difference</div><div class="v fit" id="gs-se">–</div></div>
+        <div class="stat"><div class="k">Distance from zero, in standard errors</div><div class="v" id="gs-z">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">At this threshold the difference is</div><div class="v" id="gs-dec">–</div></div>
+        <div class="stat"><div class="k">p-value, two-tailed</div><div class="v" id="gs-p">–</div></div>
+        <div class="stat"><div class="k">Interval for the difference</div><div class="v const" id="gs-ci">–</div></div>
+        <div class="stat"><div class="k">Zero is</div><div class="v" id="gs-zero">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Standard error without pooling</div><div class="v" id="gs-ses">–</div></div>
+        <div class="stat"><div class="k">Distance from zero with that one</div><div class="v" id="gs-zs">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. Is four and a half points more than luck? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>incentives: n = 2,131, mean 56.547, s = 33.442</span><span>control: n = 2,710, mean 52.128, s = 33.444</span><span>threshold 2</span><button class="b link" data-lab="two" data-load='{"pre":"rct","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>State the null and alternative hypotheses. Read the difference in means, the pooled standard deviation, the pooled standard error and the distance from zero in standard errors. Is the difference significant? Read the interval for the difference.</p><details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ<sub>1</sub> − μ<sub>2</sub> = 0 against H<sub>a</sub>: μ<sub>1</sub> − μ<sub>2</sub> ≠ 0, where the two means are the mean exam scores with and without incentives. The difference is 56.547 − 52.128 = 4.419 points. The pooled standard deviation is 33.44 and the pooled standard error is 33.44 × √(1/2,131 + 1/2,710) = 0.968. The difference is 4.419/0.968 = 4.56 standard errors above zero, well past two, so it is significant; the p-value is below 0.0001. The interval is 4.419 ± 2(0.968): from 2.482 to 6.356 points.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Look at the upper plot. The pale bars overlap almost completely: individual scores in the two arms are spread over the same wide range. The dark bars do not overlap: the two means are pinned down tightly, and they differ.</p><details class="sol"><summary>Solution</summary><p>A standard deviation of 33 points describes students, and a typical student in either arm could score anywhere from the 20s to the 80s. A standard error of about 0.7 for each mean describes averages of more than two thousand scores. A significant difference in means does not say that most students in one group outscore most students in the other. It says the two averages differ by more than sampling error can explain. Whether 4.4 points on a 100-point exam matters is a separate, practical question that the test does not answer.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The incentive was given to instructors chosen at random. Why does that make the 4.4-point difference easier to interpret than the same difference would be if instructors had volunteered for the bonus scheme?</p><details class="sol"><summary>Solution</summary><p>Random assignment makes the two arms alike, on average, in everything else that affects scores: the instructors' experience, the courses, the students. The only systematic difference between the arms is the incentive, so a difference in outcomes too large to be luck can be attributed to it. Had instructors volunteered, the volunteers might be the more confident or more effective teachers, and the gap would mix the effect of the incentive with the difference between the kinds of instructor. The test rules out luck. Only the design rules out other explanations.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Instructors were randomized, not students, and the students of one instructor share that instructor. The 4,841 rows are therefore not 4,841 independent observations, and the pooled standard error of 0.968 is too small. The published study allows for this by clustering its standard errors by instructor. Experiment 5 shows a simple way to see the size of the problem.</p></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Counting sections, not students <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>incentive sections: n = 133, mean 56.494, s = 14.687</span><span>control sections: n = 169, mean 51.340, s = 13.263</span><span>threshold 2</span><button class="b link" data-lab="two" data-load='{"pre":"sections","k":2}' type="button">Load these settings</button></div>
+  <p>One cautious way to respect the design is to reduce each of the 302 course sections to a single number, its mean score, and compare the 133 incentive sections with the 169 control sections.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the difference, the pooled standard error and the distance from zero. Compare them with experiment 4.</p><details class="sol"><summary>Solution</summary><p>The difference between the mean section scores is 56.494 − 51.340 = 5.154 points. The pooled standard error is 1.612, and the difference is 3.20 standard errors from zero: still significant, with a p-value of 0.0014. The interval is 1.93 to 8.378. The standard error is two-thirds larger than the 0.968 of experiment 4.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With sections as the unit, the evidence is weaker than the student rows suggested, and the conclusion survives. The honest sample size is closer to the number of units that were randomized than to the number of rows in the file.</p><details class="sol"><summary>Solution</summary><p>Students in one section rise and fall together with their instructor, so each extra student in a section adds less new information than an independent observation would. Treating rows as independent overstates the precision; here it turns a distance of about 3 standard errors into 4.6. The difference itself changes a little, from 4.4 to 5.2, because every section now counts equally whatever its size. The formulas of this unit require independent observations, and it is the study's design that says what the independent units are.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>A comparison that is not an experiment</h2>
+<p>The sales file from Unit 1 records 365 days at one store. On 36 of them a promotion was running. Mean daily sales were 57,774 on promotion days and 50,071 on the other 329 days. The arithmetic is exactly the same as in Part 2. What it licenses you to conclude is not.</p>
+
+<div class="exp" id="exp6">
+  <h3>6. Promotion days against other days <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>promotion days: n = 36, mean 57,774.14, s = 6,526.24</span><span>other days: n = 329, mean 50,070.84, s = 6,938.40</span><span>threshold 2</span><button class="b link" data-lab="two" data-load='{"pre":"sales","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the difference in mean daily sales, its pooled standard error, the distance from zero and the interval.</p><details class="sol"><summary>Solution</summary><p>The difference is 7,703. The pooled standard deviation is 6,900 and the pooled standard error is 6,900 × √(1/36 + 1/329) = 1,211. The difference is 6.36 standard errors above zero, with a p-value below 0.0001. The interval is 5,281 to 10,126.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The difference is far too large to be luck: sales really were higher on promotion days. With only 36 promotion days, the standard error is set almost entirely by that group.</p><details class="sol"><summary>Solution</summary><p>At 6.4 standard errors, chance is not a serious explanation. As in experiment 2, the smaller group sets the precision: the promotion days alone would give 6,900/√36 = 1,150, and the 329 other days add only the difference between that and 1,211. A larger number of ordinary days would not have helped; more promotion days would.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Does this show that running a promotion raises daily sales by about 7,700? In this file, promotion days also had more advertising (an average of 2,440 against 1,993), a lower price (14.46 against 14.94), and six of the 36 fell in December.</p><details class="sol"><summary>Solution</summary><p>No. The store chose its promotion days; nobody assigned them at random. They differ from other days in advertising, in price and in season, and each of those could raise sales on its own. The test answers one question, whether the difference is more than sampling error, and here the answer is clearly yes. It says nothing about why the groups differ. In Part 2 random assignment took care of that; here it has to be argued, or dealt with by holding the other variables fixed, which is what multiple regression does in Units 13 and 14. Statistical significance is not evidence of cause.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Paired samples: the same restaurants, before and after</h2>
+<p>In April 1992 New Jersey raised its minimum wage from $4.25 to $5.05 an hour. The economists David Card and Alan Krueger surveyed fast-food restaurants in New Jersey and in neighbouring eastern Pennsylvania, where the minimum stayed at $4.25, shortly before the rise and again about eight months after it. The standard prediction was that a higher minimum wage would reduce employment. Employment here is full-time-equivalent: full-time workers and managers, plus half the part-time workers.</p>
+<p>Each restaurant appears twice, so the two samples are not independent: a restaurant that was large before is large after. Such samples are paired. The way to analyse them is to take the difference within each pair first. That turns two columns into one column of changes, and the problem is the one-mean test of Unit 10, applied to the changes:</p>
+<div class="formula">
+  <p><span class="math">d = </span><span class="r">after − before, for each restaurant</span></p>
+  <p><span class="r">standard error of the mean change</span> <span class="math">= s<sub>d</sub> / √n</span> &nbsp;&nbsp; <span class="r">where s<sub>d</sub> is the standard deviation of the changes and n is the number of pairs</span></p>
+</div>
+<p>The histogram shows the changes themselves, restaurant by restaurant.</p>
+<div class="panel solo">
+  <div class="panelbar"><h3 id="h-title">The change at each restaurant</h3>
+    <div class="seg" role="group" aria-label="State" id="h-seg"><button type="button" data-which="nj" aria-pressed="true">New Jersey</button><button type="button" data-which="pa">Pennsylvania</button></div></div>
+  <canvas id="h-plot" class="mid" role="img" aria-label="Histogram of the change in employment at each restaurant, in bins of four"></canvas>
+  <div class="legend"><span><i class="bar rejbar2"></i>restaurants where employment fell</span><span><i class="bar upbar"></i>restaurants where it rose or stayed the same</span><span><i class="mean"></i>the mean change</span></div>
+</div>
+<p>The panel below does the paired arithmetic. It also shows what would happen if the pairing were ignored and the before and after figures were treated as two independent samples. The link between the two is the correlation between before and after:</p>
+<div class="formula">
+  <p><span class="math">s<sub>d</sub>² = s<sub>1</sub>² + s<sub>2</sub>² − 2 r s<sub>1</sub> s<sub>2</sub></span></p>
+  <p><span class="r">With no correlation the last term vanishes and the paired standard error equals the independent one. The stronger the correlation, the more pairing removes.</span></p>
+</div>
+
+<section class="lab" id="lab-pair" aria-label="Interactive: a paired comparison, and the same data treated as independent samples">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="p-pre">Data</label>
+      <select id="p-pre">
+        <option value="njemp">New Jersey: employment per restaurant</option>
+        <option value="njwage">New Jersey: starting wage</option>
+        <option value="paemp">Pennsylvania: employment per restaurant</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">The pairs</span>
+      <div class="params">
+        <div class="g"><span>number of pairs n</span><input type="number" id="p-n" min="2" step="1" aria-label="Number of pairs"></div>
+        <div class="g"><span>&nbsp;</span><span class="hint" style="margin:0">before, then after</span></div>
+        <div class="g"><span>mean before</span><input type="number" id="p-m1" step="any" aria-label="Mean before"></div>
+        <div class="g"><span>mean after</span><input type="number" id="p-m2" step="any" aria-label="Mean after"></div>
+        <div class="g"><span>standard deviation before</span><input type="number" id="p-s1" min="0" step="any" aria-label="Standard deviation before"></div>
+        <div class="g"><span>standard deviation after</span><input type="number" id="p-s2" min="0" step="any" aria-label="Standard deviation after"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="p-r">Correlation between before and after: <span id="p-r-v">0.587</span></label>
+      <input type="range" id="p-r" min="0" max="0.95" step="0.0001" value="0.5869">
+      <div class="hint">The data button sets it to the value in the data. Move it to see what pairing is worth at other correlations.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Threshold, in standard errors</span>
+      <div class="seg" role="group" aria-label="Threshold" id="p-kseg">
+        <button type="button" data-k="1.645">1.645</button>
+        <button type="button" data-k="1.96">1.96</button>
+        <button type="button" data-k="2" aria-pressed="true">2</button>
+        <button type="button" data-k="2.576">2.576</button>
+      </div>
+    </div>
+    <div class="statusline" id="p-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="p-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="p-title">Paired samples</h3>
+      <canvas id="p-int" class="short" role="img" aria-label="Two intervals around the mean change: the paired interval and the wider one from treating the samples as independent"></canvas>
+      <div class="legend"><span><i class="const"></i>interval from the paired analysis</span><span><i class="truth"></i>interval if the two waves are treated as independent samples</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Mean change, after − before</div><div class="v" id="ps-d">–</div></div>
+        <div class="stat"><div class="k">Standard deviation of the changes</div><div class="v" id="ps-sd">–</div></div>
+        <div class="stat"><div class="k">Standard error of the mean change</div><div class="v fit" id="ps-se">–</div></div>
+        <div class="stat"><div class="k">Distance from zero, in standard errors</div><div class="v" id="ps-z">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">At this threshold the change is</div><div class="v" id="ps-dec">–</div></div>
+        <div class="stat"><div class="k">p-value, two-tailed</div><div class="v" id="ps-p">–</div></div>
+        <div class="stat"><div class="k">Interval for the mean change</div><div class="v const" id="ps-ci">–</div></div>
+        <div class="stat"><div class="k">Paired standard error is</div><div class="v" id="ps-ratio">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Standard error as independent samples</div><div class="v truth" id="ps-sei">–</div></div>
+        <div class="stat"><div class="k">Distance from zero with that one</div><div class="v" id="ps-zi">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>What pairing is worth: the standard error against the correlation</h3>
+      <canvas id="p-curve" class="mid" role="img" aria-label="Curve of the paired standard error falling as the correlation between before and after rises, with the independent-samples value as a horizontal line"></canvas>
+      <div class="legend"><span><i class="fit"></i>paired standard error</span><span><i class="truth dash"></i>standard error as independent samples</span><span><i class="dot ambdot"></i>the correlation set by the slider</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. Did employment fall in New Jersey? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>309 New Jersey restaurants</span><span>mean before 20.43, after 20.90</span><span>threshold 2</span><button class="b link" data-lab="pair" data-load='{"pre":"njemp","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>State the hypotheses. Read the mean change, the standard deviation of the changes, the standard error and the distance from zero. Is the change significant? Then read the standard error the same data would give if the two waves were treated as independent samples.</p><details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ<sub>d</sub> = 0 against H<sub>a</sub>: μ<sub>d</sub> ≠ 0, where μ<sub>d</sub> is the mean change in employment per restaurant. The mean change is 20.897 − 20.431 = +0.467 workers. The changes have a standard deviation of 8.452, so the standard error is 8.452/√309 = 0.481. The change is 0.97 standard errors from zero: not significant, with a p-value of 0.3318. The interval is −0.495 to 1.428. Treated as independent samples, the standard error would be 0.748; the paired one is 36% smaller.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Employment in New Jersey's restaurants did not fall after the minimum wage rose. On average it rose by about half a worker, a change that is within one standard error of zero.</p><details class="sol"><summary>Solution</summary><p>The histogram shows why the standard error is what it is: individual restaurants changed a great deal, some by ten workers or more in each direction, and 51% went up while 44% went down. The mean of 309 such changes is known to within about half a worker. The interval, −0.5 to 1.4, says what the data rule out: an average loss of more than about half a worker per restaurant, out of twenty. Not rejecting "no change" does not prove there was none, but the interval is narrow enough to exclude a large fall.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. What pairing is worth <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>309 New Jersey restaurants</span><span>correlation 0.587, then 0 and 0.9</span><span>threshold 2</span><button class="b link" data-lab="pair" data-load='{"pre":"njemp","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The correlation between a restaurant's employment before and after is 0.587. Slide the correlation down to 0 and read the paired standard error. Then slide it up to 0.9. Finally choose Pennsylvania in the Data menu and read its mean change, standard error and distance from zero.</p><details class="sol"><summary>Solution</summary><p>At a correlation of 0 the paired standard error is 0.748, the same as the independent-samples figure. At 0.587, the value in the data, it is 0.481. At 0.9 it would be 0.237. In Pennsylvania (75 restaurants, correlation 0.480) the mean change is −2.283 with a standard error of 1.253: 1.82 standard errors below zero, not significant at a threshold of 2, with an interval of −4.79 to 0.223.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Pairing helps to the extent that the two measurements on the same unit move together. It removes the variation between units, here the fact that some restaurants are simply bigger than others, from the comparison.</p><details class="sol"><summary>Solution</summary><p>Restaurants range from a handful of workers to more than fifty, and that spread (a standard deviation of about 9) is in both the before and the after figures. Treating the waves as independent leaves it in the standard error twice. Differencing within each restaurant cancels whatever is constant about that restaurant, and only the changes remain. The stronger the correlation between before and after, the more there is to cancel. With no correlation, pairing gains nothing.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Pairing is a fact about how the data were collected, not a choice of method. If each observation in one sample belongs with exactly one in the other (the same store, the same person, a matched pair), analyse the differences. If the two samples are separate sets of units, as in Parts 2 and 3, there are no pairs to difference, and the pooled formula applies.</p></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Did the law change anything? The starting wage <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>302 New Jersey restaurants</span><span>mean starting wage $4.62 before, $5.08 after</span><span>threshold 2</span><button class="b link" data-lab="pair" data-load='{"pre":"njwage","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The same paired test, on the starting wage each restaurant paid. Read the mean change, its standard error and the distance from zero. Compare the distance with experiment 7.</p><details class="sol"><summary>Solution</summary><p>The mean starting wage rose by $0.466, from $4.62 to $5.08. The changes have a standard deviation of $0.337, so the standard error is 0.337/√302 = $0.0194. The change is 24.02 standard errors from zero. The interval is $0.4275 to $0.5051.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The law did what it was meant to do to wages: a rise of 47 cents, 24 standard errors from zero. The same test on the same restaurants finds a change in employment of about one standard error.</p><details class="sol"><summary>Solution</summary><p>This rules out one easy explanation for experiment 7, that the law was ignored or did not bind. Starting wages moved sharply and almost uniformly: the standard deviation of wages fell from $0.35 to $0.11 as restaurants bunched at the new minimum of $5.05. Employment at those same restaurants did not move in any way the data can distinguish from zero. A test that can detect a 47-cent change this clearly is not a weak test; the absence of an employment effect is a finding, not a failure to look.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. New Jersey against Pennsylvania <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>New Jersey: 309 changes, mean +0.467, s = 8.452</span><span>Pennsylvania: 75 changes, mean −2.283, s = 10.854</span><span>threshold 2, then 2.576</span><button class="b link" data-lab="two" data-load='{"pre":"changes","k":2}' type="button">Load these settings</button></div>
+  <p>A before-and-after change has a weakness: other things happened in those eight months, including a recession. Pennsylvania's restaurants went through the same months without a rise in the minimum wage. Each restaurant now contributes one number, its change, and the New Jersey and Pennsylvania restaurants are two independent groups. This experiment uses the panel in Part 2.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the difference between the mean change in New Jersey and the mean change in Pennsylvania, its pooled standard error, the distance from zero and the interval. Then switch the threshold to 2.576.</p><details class="sol"><summary>Solution</summary><p>The difference is 0.467 − (−2.283) = 2.75 workers per restaurant in New Jersey's favour. The pooled standard deviation is 8.968 and the pooled standard error is 1.154, so the difference is 2.38 standard errors above zero: significant at a threshold of 2, with a p-value of 0.0172 and an interval of 0.441 to 5.059. At 2.576 it is not significant: the interval, −0.224 to 5.724, includes zero.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Relative to Pennsylvania, employment in New Jersey's restaurants rose by 2.75 workers per restaurant. That is the opposite of what the standard prediction said, and it is more than two standard errors from zero.</p><details class="sol"><summary>Solution</summary><p>Pennsylvania's restaurants lost 2.28 workers on average over the same months. If New Jersey's restaurants would have followed the same path without the law, then the law's effect is not the +0.47 of experiment 7 but the gap between the two states, +2.75. This comparison of two changes is called a difference in differences. It is significant at the 5% level and not at the 1% level, so the evidence that employment rose is moderate; the evidence against a large fall is strong.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>This was not an experiment: nobody assigned states to a minimum wage at random. What has to be true for the 2.75 to be the effect of the law?</p><details class="sol"><summary>Solution</summary><p>The two groups must have been on the same course apart from the law: whatever else changed between the two surveys, the recession, the season, prices, must have affected restaurants on both sides of the state line alike. Card and Krueger chose neighbouring areas for that reason. The assumption cannot be tested with these two surveys alone, and later studies argued over it. Comparing changes is much stronger than comparing New Jersey with itself, and still weaker than random assignment.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>What pooling assumes</h2>
+<p>Pooling combines the two sample standard deviations into one, which is right when the two populations have the same spread. When they do not, the pooled figure is a weighted average that leans towards the larger group. If the smaller group is the more variable one, the pooled standard error comes out too small. The panel in Part 2 reports a second standard error that does not pool, <span class="math">√( s<sub>1</sub>²/n<sub>1</sub> + s<sub>2</sub>²/n<sub>2</sub> )</span>, and the panel in Part 1 counts significant differences both ways.</p>
+
+<div class="exp" id="exp11">
+  <h3>11. Unequal spreads, unequal groups <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>group 1: σ = 8.45, n = 309</span><span>group 2: σ = 10.85, n = 75</span><span>true difference 0</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="null" data-load='{"s1":8.45,"s2":10.85,"n1":309,"n2":75,"delta":0,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <p>These settings copy the shape of experiment 10, with no true difference: a large group with the smaller spread and a small group with the larger one.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Draw the samples. Compare the average pooled standard error with the formula's standard error, and read the share of differences that are significant with each kind of standard error. Then try a more extreme case: σ = 5 with n = 100 in group 1, and σ = 20 with n = 10 in group 2. Then swap the two standard deviations. Finally set both sample sizes to 30 with standard deviations of 5 and 20.</p><details class="sol"><summary>Solution</summary><p>Seed 123. First settings: the true standard error is 1.342, the average pooled one is 1.153, and 9.1% of the differences are more than two pooled standard errors from zero; without pooling the average is 1.339 and the share is 5.1%. Extreme case: true 6.344, pooled 2.459, and 44.0% significant; without pooling 7.6%. Swapped (σ = 20 with n = 100, σ = 5 with n = 10): true 2.550, pooled 6.349, and 0.0% significant; without pooling 5.2%. Equal sizes of 30: both kinds average 3.734 against a true 3.764, and 5.0% are significant either way.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>When the smaller group has the larger spread, the pooled standard error is too small and true nulls are rejected too often: 9% of the time in place of 5% for groups shaped like experiment 10's. When the groups are the same size, pooling does no harm whatever the spreads.</p><details class="sol"><summary>Solution</summary><p>The pooled variance weights each group's variance by its size, so the large, quiet group dominates it. The standard error of the difference, though, is dominated by the small group, whose mean is the noisy one. Pooling then understates the noise exactly where it matters. In the opposite case it overstates it and almost never rejects. With equal group sizes the two formulas give the same number. In experiment 10, the panel shows 1.342 without pooling against 1.154 pooled; the published paper reports 1.34. The difference of 2.75 is 2.05 standard errors from zero by that figure, still past two, but less comfortably.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Before pooling, compare the two standard deviations and the two group sizes. Similar spreads, or similar sizes: pooling is safe. A small group with a much larger spread: do not pool. Software offers the unpooled version (often called Welch's test) as an option, and in R it is the default. This course works the pooled test and expects you to know when it is not to be trusted.</p></div>
+</div>
+
+<!-- =================================================================== PART 6 -->
+<h2 id="part6"><span class="partno">Part 6</span>The same comparison as a regression</h2>
+<p>Give each day a variable that is 1 on promotion days and 0 on other days. A variable like this, which only marks membership of a group, is called a dummy variable. Now fit a line to daily sales against it, as in Unit 12. There are only two places on the horizontal axis, so the line has only two predictions to make: one for the days at 0 and one for the days at 1.</p>
+<div class="formula">
+  <p><span class="math">ŷ = b<sub>0</sub> + b<sub>1</sub> · Promo</span> &nbsp;&nbsp; <span class="r">on other days it predicts b<sub>0</sub>; on promotion days it predicts b<sub>0</sub> + b<sub>1</sub></span></p>
+</div>
+
+<section class="lab" id="lab-dummy" aria-label="Interactive: fitting a line to daily sales against a promotion dummy">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="r-b0">Intercept b<sub>0</sub>: <span id="r-b0-v">52,000</span></label>
+      <input type="range" id="r-b0" min="40000" max="62000" step="1" value="52000">
+    </div>
+    <div class="ctl">
+      <label class="t" for="r-b1">Slope b<sub>1</sub>: <span id="r-b1-v">0</span></label>
+      <input type="range" id="r-b1" min="-6000" max="16000" step="1" value="0">
+    </div>
+    <div class="ctl">
+      <label class="check"><input type="checkbox" id="r-means"> Show the two group means</label>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="r-ols">Jump to least squares</button></div>
+    <div class="statusline" id="r-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="r-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Daily sales against the promotion dummy: 329 other days and 36 promotion days</h3>
+      <canvas id="r-plot" class="hero" role="img" aria-label="Daily sales plotted in two columns, other days at 0 and promotion days at 1, with a line through them"></canvas>
+      <div class="legend"><span><i class="dot"></i>other days</span><span><i class="dot fitdot"></i>promotion days</span><span><i class="truth"></i>your line</span><span><i class="mean solid"></i>group means</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Prediction for other days</div><div class="v" id="rs-at0">–</div></div>
+        <div class="stat"><div class="k">Prediction for promotion days</div><div class="v" id="rs-at1">–</div></div>
+        <div class="stat"><div class="k">Sum of squared errors</div><div class="v" id="rs-sse">–</div></div>
+        <div class="stat"><div class="k">Compared with the smallest possible</div><div class="v" id="rs-ratio">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Your line</div><div class="v truth" id="rs-line">–</div></div>
+        <div class="stat"><div class="k">Standard error of the slope</div><div class="v fit" id="rs-se">–</div></div>
+        <div class="stat"><div class="k">Slope, in standard errors from zero</div><div class="v" id="rs-t">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. A line through two groups <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>intercept 52,000</span><span>slope 0</span><button class="b link" data-lab="dummy" data-load='{"b0":52000,"b1":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Move the two sliders to make the sum of squared errors as small as you can. Tick Show the two group means and see where your line passes. Then press Jump to least squares and read the intercept, the slope, the standard error of the slope and the slope's distance from zero. Compare them with experiment 6.</p><details class="sol"><summary>Solution</summary><p>The starting line, flat at 52,000, has a sum of squared errors 1.140 times the smallest possible. The least squares line is ŷ = 50,071 + 7,703 × Promo. It passes through the two group means: 50,071 on other days and 50,071 + 7,703 = 57,774 on promotion days. The standard error of the slope is 1,211, and the slope is 6.36 standard errors from zero. These are the difference in means, the pooled standard error and the distance of experiment 6.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The regression of an outcome on a dummy variable is the two-group comparison. The intercept is the mean of the group coded 0, the slope is the difference in means, and the test of the slope is the pooled test of that difference.</p><details class="sol"><summary>Solution</summary><p>Within each group, the prediction that minimises squared error is that group's mean (Unit 2), so the least squares line has to pass through both means. Its slope, the rise for a one-unit change in the dummy, is then the gap between them. The regression's standard error for the slope is built from the residuals around the two means, pooled across the groups, which is the pooled standard deviation. Nothing new has been computed; it has been written in a form that can take more variables. Units 13 and 14 add them, so that promotion days can be compared with other days at the same price and the same advertising.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 7 -->
+<h2 id="part7"><span class="partno">Part 7</span>A yes-or-no outcome: pass rates</h2>
+<p>The opening case study reported the experiment as pass rates: 47.1% of the students in the incentive arm scored 70 or more on the exam, against 40.0% in the control arm. A pass rate looks like a different kind of number from a mean score. It is not. Give each student a 1 for a pass and a 0 otherwise. The mean of that column is the number of 1s divided by the number of students, which is the share who passed. A difference in pass rates is therefore a difference in two means, and the test of Part 2 applies as it stands: the same panel, the same pooled standard error, the same two standard errors.</p>
+<p>The settings buttons below load the Part 2 panel. The means are the two pass rates, written as decimals, and the standard deviations are those of the two columns of 1s and 0s.</p>
+
+<div class="exp" id="exp13">
+  <h3>13. Is seven percentage points more than luck? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>incentives: n = 2,131, pass rate 0.4707, s = 0.4993</span><span>control: n = 2,710, pass rate 0.4004, s = 0.4901</span><span>threshold 2</span><button class="b link" data-lab="two" data-load='{"pre":"pass","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>State the null and alternative hypotheses. Read the difference in means, the pooled standard deviation, the pooled standard error and the distance from zero in standard errors. Is the difference significant? Read the interval and say it in percentage points.</p><details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ<sub>1</sub> − μ<sub>2</sub> = 0 against H<sub>a</sub>: μ<sub>1</sub> − μ<sub>2</sub> ≠ 0, where each μ is the mean of the 1-or-0 pass variable, which is the pass rate, with and without incentives. The difference is 0.4707 − 0.4004 = 0.0703, or 7.03 percentage points. The pooled standard deviation is 0.494 and the pooled standard error is 0.494 × √(1/2,131 + 1/2,710) = 0.0143. The difference is 0.0703/0.0143 = 4.91 standard errors above zero, well past two, so it is significant; the p-value is below 0.0001. The interval is 0.0703 ± 2(0.0143): from 0.0417 to 0.0989, or about 4.2 to 9.9 percentage points.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Nothing new was needed. Coding a pass as 1 and a fail as 0 turned a share into a mean, and the rule for a difference in means did the rest. The difference is further from zero, in standard errors, than the difference in scores of experiment 4.</p><details class="sol"><summary>Solution</summary><p>The mean of a column of 1s and 0s is the share of 1s: a mean of 0.4707 says that 47.07% of the 2,131 students in the incentive arm passed. With exam scores the difference was 4.56 standard errors from zero (experiment 4); with pass rates it is 4.91. Both are far past two, so both say the gap is not luck. They are not the same question. The first is about the average score. The second is about how many students reached 70, which is what the bonus was paid for. An incentive could move one without the other, for example by lifting scores that were already above 70.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>One report of this experiment says the incentive raised the pass rate by 7 points. Another says it raised the pass rate by 17.6%. Can both be right? Which of the two does the interval describe?</p><details class="sol"><summary>Solution</summary><p>Both are right. The pass rate rose from 40.04% to 47.07%, a difference of 7.03 percentage points. Measured against the control arm's rate, that is 0.0703/0.4004 = 0.176, or 17.6% more students passing. The test and the interval work with the difference itself, so the interval of 0.0417 to 0.0989 is in percentage points: between about 4.2 and 9.9 more passes for every hundred students. "Percent" and "percentage points" are not interchangeable, and a report should say which one it means.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Two cautions. The two-standard-error rule needs large samples, and with a 1-or-0 variable that means many passes and many fails in each group, as there are here. With only a handful of either, do not trust it. And the caution of experiment 4 applies unchanged: instructors were randomized, not students, so the 4,841 rows overstate the evidence. Experiment 14 counts sections.</p></div>
+</div>
+
+<div class="exp" id="exp14">
+  <h3>14. Pass rates by course section <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>incentive sections: n = 133, mean share passing 0.4715, s = 0.2413</span><span>control sections: n = 169, mean share passing 0.3988, s = 0.2173</span><span>threshold 2</span><button class="b link" data-lab="two" data-load='{"pre":"passsec","k":2}' type="button">Load these settings</button></div>
+  <p>As in experiment 5, reduce each of the 302 course sections to a single number, this time the share of its students who passed, and compare the 133 incentive sections with the 169 control sections.</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the difference, the pooled standard error and the distance from zero. Compare them with experiment 13.</p><details class="sol"><summary>Solution</summary><p>The difference between the mean section pass rates is 0.4715 − 0.3988 = 0.0727, or 7.27 percentage points. The pooled standard error is 0.0264, and the difference is 2.75 standard errors from zero: still significant, with a p-value of 0.0060. The interval is 0.0198 to 0.1256. The standard error is almost twice the 0.0143 of experiment 13.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With sections as the unit, the evidence is weaker than the student rows suggested, and the conclusion survives, as it did for scores in experiment 5. The outcome is no longer a 1 or a 0: a section's pass rate can be any share between 0 and 1, and the arithmetic does not change.</p><details class="sol"><summary>Solution</summary><p>Students in one section pass or fail partly together, because they share an instructor, so the student rows carry less independent information than their number suggests: the distance falls from 4.91 standard errors to 2.75. The difference itself changes a little, from 7.0 to 7.3 points, because every section now counts equally whatever its size. The same arithmetic handles a 1-or-0 outcome and a share between 0 and 1 because it only ever asks for three things about each group: its size, its mean and its standard deviation.</p></details></div>
+</div>
+
+<details class="tables" id="tables">
+  <summary><span>Tables: small samples and one-tailed comparisons from a printed t-table</span><span class="tag-tables">Tables</span><span class="tag-long short-only" hidden>Long course</span></summary>
+  <div class="tbody">
+    <p>With large samples the thresholds of 1.645, 1.96 and 2.576 serve for differences as they did for one mean. With small samples, and standard deviations estimated from them, the multiplier comes from the t distribution, as in Unit 10. The test statistic is the same distance in standard errors, now called <span class="math">t</span>. What changes with the design is the number of degrees of freedom:</p>
+    <ul>
+      <li>Paired samples: <span class="math">t = d̄ / (s<sub>d</sub>/√n)</span>, with <span class="math">n − 1</span> degrees of freedom, where <span class="math">n</span> is the number of pairs.</li>
+      <li>Two independent samples, pooled: <span class="math">t = (x̄<sub>1</sub> − x̄<sub>2</sub>) / ( s<sub>p</sub> √(1/n<sub>1</sub> + 1/n<sub>2</sub>) )</span>, with <span class="math">n<sub>1</sub> + n<sub>2</sub> − 2</span> degrees of freedom.</li>
+    </ul>
+    <p>Both assume that the populations are roughly normal: the differences, for paired samples; each group, for independent ones. The pooled test also assumes equal spreads (Part 5).</p>
+    <h3 class="tq">The t-table</h3>
+    <div class="zlook">
+      <label for="t-df">Degrees of freedom</label>
+      <input type="number" id="t-df" value="7" step="1" min="1">
+      <label for="t-col">Area in one tail</label>
+      <select id="t-col" style="width:auto"><option value="0">.100</option><option value="1">.050</option><option value="2" selected>.025</option><option value="3">.010</option><option value="4">.005</option></select>
+      <span id="t-out"></span>
+    </div>
+    <div class="cmp-wrap"><table class="ztable ttable" id="t-table" aria-label="Student's t table: the value of t that leaves a given area in one tail, by degrees of freedom"></table></div>
+    <p class="cap">Type values or click a cell. For a two-tailed test at level α, use the column with α in two tails; for a one-tailed test, the column with α in one tail.</p>
+
+    <h3 class="tq">Worked questions</h3>
+    <p>The two small data sets below are invented for practice.</p>
+    <div class="cmp-wrap"><table class="cmp small">
+      <thead><tr><th>Salesperson</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+      <tbody>
+        <tr><td>Weekly sales before training</td><td>52</td><td>61</td><td>47</td><td>70</td><td>55</td><td>64</td><td>58</td><td>49</td></tr>
+        <tr><td>Weekly sales after training</td><td>57</td><td>63</td><td>52</td><td>71</td><td>61</td><td>66</td><td>57</td><td>55</td></tr>
+        <tr class="sum"><td>Change</td><td>5</td><td>2</td><td>5</td><td>1</td><td>6</td><td>2</td><td>−1</td><td>6</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="q">
+      <li>Eight salespeople's weekly sales are recorded before and after a training course. Test at the 5% level whether mean sales changed, and give a 95% confidence interval for the mean change.<details class="sol"><summary>Solution</summary><p>The samples are paired by salesperson, so work with the eight changes. Their mean is 26/8 = 3.25 and their standard deviation is 2.605, so the standard error is 2.605/√8 = 0.921. H<sub>0</sub>: μ<sub>d</sub> = 0 against H<sub>a</sub>: μ<sub>d</sub> ≠ 0. The test statistic is t = 3.25/0.921 = 3.53. With 7 degrees of freedom and .025 in each tail, the critical values are ±2.365. Since 3.53 is beyond 2.365, reject H<sub>0</sub>: mean sales changed. The interval is 3.25 ± 2.365(0.921) = 3.25 ± 2.18: from 1.07 to 5.43.</p></details></li>
+      <li>Suppose the pairing in question 1 were ignored and the before and after figures were treated as two independent samples of eight. Redo the test.<details class="sol"><summary>Solution</summary><p>The sample means are 57.00 and 60.25, with standard deviations 7.82 and 6.25. The pooled variance is (7(61.14) + 7(39.07))/14 = 50.11, so s<sub>p</sub> = 7.08 and the standard error is 7.08 × √(1/8 + 1/8) = 3.54. Then t = 3.25/3.54 = 0.92, and with 14 degrees of freedom the critical values are ±2.145: do not reject. The same data give opposite verdicts. Salespeople differ far more from one another than any one of them changed, and the independent-samples formula leaves that variation in the standard error. The paired analysis is the correct one, because the data are paired.</p></details></li>
+      <li>The firm will adopt the course only if it raises sales. State the hypotheses for question 1 as a one-tailed test and carry it out at the 5% and the 1% levels.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ<sub>d</sub> ≤ 0 against H<sub>a</sub>: μ<sub>d</sub> &gt; 0, an upper-tail test. With 7 degrees of freedom the critical value is 1.895 at the 5% level and 2.998 at the 1% level. The test statistic, 3.53, exceeds both: reject H<sub>0</sub> at either level. There is strong evidence that mean sales rose after the course. With no control group, the test cannot say that the course was the cause.</p></details></li>
+      <li>A courier compares two routes. Ten deliveries by route A average 34.2 minutes with a standard deviation of 4.1; ten by route B average 38.6 minutes with a standard deviation of 4.9. Test at the 5% level whether the mean times differ, give a 95% confidence interval, and say whether the result holds at the 1% level.<details class="sol"><summary>Solution</summary><p>The deliveries on the two routes are separate, so the samples are independent. The pooled variance is (9(4.1²) + 9(4.9²))/18 = (16.81 + 24.01)/2 = 20.41, so s<sub>p</sub> = 4.518 and the standard error is 4.518 × √(1/10 + 1/10) = 2.020. The test statistic is t = (34.2 − 38.6)/2.020 = −2.18. With 18 degrees of freedom and .025 in each tail, the critical values are ±2.101: reject H<sub>0</sub> at the 5% level. The interval is −4.4 ± 2.101(2.020) = −4.4 ± 4.24: from −8.64 to −0.16 minutes. At the 1% level the critical values are ±2.878, and −2.18 is inside them: do not reject.</p></details></li>
+      <li>Bracket the two-tailed p-value for question 4 from the table.<details class="sol"><summary>Solution</summary><p>In the row for 18 degrees of freedom, 2.18 lies between 2.101 (.025 in one tail) and 2.552 (.010 in one tail). The area beyond 2.18 in one tail is therefore between .010 and .025, and the two-tailed p-value is between .02 and .05. That agrees with question 4: reject at the 5% level, not at the 1% level. A printed t-table gives a range for a p-value; software gives the number, here 0.043.</p></details></li>
+      <li>Redo experiments 7 and 10 with table values. What do the degrees of freedom do to the answer?<details class="sol"><summary>Solution</summary><p>Experiment 7 is paired with 309 restaurants: 308 degrees of freedom. Experiment 10 pools 309 and 75 changes: 382 degrees of freedom. The table's last rows, 120 and ∞, give 1.980 and 1.960 for .025 in one tail; the exact values for 308 and 382 are 1.968 and 1.966. So t = 0.97 is not significant, and t = 2.38 is significant at the 5% level and not at the 1% level (2.576), exactly as with the normal thresholds. With samples this large the t distribution and the normal are indistinguishable, which is why the default path of this lab does not need the table.</p></details></li>
+    </ol>
+  </div>
+</details>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiment 1, report the standard error of each sample mean, the standard error of the difference, and the share of differences that were significant. Explain in one or two sentences why the standard error of a difference is larger than the standard error of either mean.<details class="sol"><summary>Solution</summary><p>Each mean has a standard error of 2, the difference has 2.828, and with seed 123, 5.2% of the 10,000 differences were significant although the populations had the same mean. A difference carries the sampling error of both samples. Because the samples are independent their variances add, 4 + 4 = 8, and the standard error is √8 = 2.83.</p></details></li>
+  <li>From experiment 4, state the hypotheses and report the difference in mean exam scores, its pooled standard error, the distance from zero and the interval. Write one sentence of conclusion that a college dean could act on, and one sentence on why the standard error is too small.<details class="sol"><summary>Solution</summary><p>H<sub>0</sub>: μ<sub>1</sub> − μ<sub>2</sub> = 0 against H<sub>a</sub>: μ<sub>1</sub> − μ<sub>2</sub> ≠ 0. The difference is 4.419 points, the pooled standard error is 0.968, the distance is 4.56 standard errors and the interval is 2.482 to 6.356. Conclusion: students of instructors who were offered the incentive scored about 4.4 points higher on average, a difference too large to be chance, and because instructors were assigned at random it can be attributed to the incentive. Caution: instructors, not students, were randomized, so the student rows are not independent and the true standard error is larger (1.612 when sections are the unit).</p></details></li>
+  <li>From experiment 6, report the difference in mean daily sales, its standard error and the distance from zero. Then explain why this does not show that a promotion raises sales by that amount.<details class="sol"><summary>Solution</summary><p>The difference is 7,703, the pooled standard error is 1,211 and the distance is 6.36 standard errors. The difference is certainly not luck. But promotion days were chosen, not assigned at random, and they also had more advertising, lower prices and more December days. The 7,703 mixes the effect of the promotion with the effects of everything else that differs between the two sets of days.</p></details></li>
+  <li>From experiments 7 and 8, report the mean change in New Jersey employment, its paired standard error, and the standard error the data would give as independent samples. Explain what pairing removed.<details class="sol"><summary>Solution</summary><p>The mean change is +0.467 workers per restaurant with a paired standard error of 0.481, so the change is 0.97 standard errors from zero and not significant. As independent samples the standard error would be 0.748. Pairing removed the variation between restaurants: each restaurant is compared with itself, so its size, which is the same in both surveys, cancels. The correlation of 0.587 between before and after measures how much there was to cancel.</p></details></li>
+  <li>From experiments 9 and 10, compare the evidence that the law changed wages with the evidence that it changed employment. Then report the New Jersey minus Pennsylvania difference and say what it adds to experiment 7.<details class="sol"><summary>Solution</summary><p>Starting wages rose by $0.466, 24 standard errors from zero: beyond doubt. Employment in the same restaurants changed by +0.467, less than one standard error from zero. Against Pennsylvania, where employment fell by 2.283, New Jersey's change is 2.75 higher, with a pooled standard error of 1.154: 2.38 standard errors from zero. A before-and-after change alone cannot separate the law from everything else that happened in those months. Pennsylvania supplies an estimate of what would have happened anyway.</p></details></li>
+  <li>Say whether each design gives paired or independent samples, and name the standard error to use. (a) Forty customers each rate two versions of a product. (b) Fifty stores get a new layout and sixty others do not; sales are compared. (c) The same 25 stores' sales in March of this year and March of last year.<details class="sol"><summary>Solution</summary><p>(a) Paired: each customer gives two ratings. Use the standard deviation of the 40 differences divided by √40. (b) Independent: the two sets of stores are different stores. Use the pooled standard error, s<sub>p</sub>√(1/50 + 1/60), after checking that the spreads are similar. (c) Paired: each store is measured twice. Use the standard deviation of the 25 changes divided by √25.</p></details></li>
+  <li>From experiment 12, write down the least squares line and say what its intercept and slope are in terms of the two groups. What does the test of the slope correspond to?<details class="sol"><summary>Solution</summary><p>ŷ = 50,071 + 7,703 × Promo. The intercept is mean daily sales on other days; the slope is the difference between mean sales on promotion days and on other days. The slope's standard error is 1,211 and it is 6.36 standard errors from zero: the pooled two-sample test of experiment 6.</p></details></li>
+  <li>From experiment 13, report the two pass rates, their difference in percentage points, the pooled standard error, the distance from zero and the interval. Explain in one sentence why a pass rate can be tested with the formulas for a difference in means.<details class="sol"><summary>Solution</summary><p>The pass rates are 0.4707 with incentives and 0.4004 without, a difference of 0.0703, or 7.03 percentage points. The pooled standard error is 0.0143, the difference is 4.91 standard errors from zero, and the interval is 0.0417 to 0.0989: about 4.2 to 9.9 percentage points. A pass rate is the mean of a variable that is 1 for a pass and 0 otherwise, so a difference in pass rates is a difference in two means.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>For every number read from a simulation: the settings and the seed.</li>
+  <li>For every test: the two hypotheses written out, whether the samples are paired or independent, the distance in standard errors, and the decision in a full sentence.</li>
+  <li>One screenshot of the Part 4 panel with the New Jersey employment data loaded.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints for the seeds the buttons load, or reports its own seed. Uses the paired standard error for paired data and the pooled one for independent groups. Gives a difference in pass rates in percentage points.</td></tr>
+    <tr><td>Reasoning</td><td>Keeps apart two questions: whether a difference is more than chance, and what caused it. Says "not significant", not "no difference".</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: differences, standard errors, distances, intervals.</td></tr>
+    <tr><td>Communication</td><td>States each conclusion in the terms of the problem, with units, in a sentence a manager could act on.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: the pooled and paired arithmetic, the simulation of Part 1, the three data sets, the pooling check of Part 5, the regression of Part 6 and the pass rates of Part 7. Their last step works the small-sample questions of the Tables material. The random generators differ between the scripts and this page, so simulated numbers will match in behavior, not digit for digit; everything computed from data will match exactly.</p>
+<p>The data. <code>instructor_incentives_RCT.csv</code> and <code>SALES.csv</code> are in the class data repository, and the scripts read them from there or from the folder they are run in. The restaurant survey is not reposted: the scripts download <code>njmin.zip</code> from David Card's data page, <a href="https://davidcard.berkeley.edu/data_sets.html">davidcard.berkeley.edu/data_sets.html</a>, the first time they are run. The Excel steps work from the two class files and from the restaurant summary statistics on this page.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U11_differences_in_means.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 11 LAB: COMPARING TWO GROUPS                                 ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+###########################################################################
+##STEP 1: THE ARITHMETIC. TWO INDEPENDENT GROUPS WITH A POOLED STANDARD  ##
+##ERROR, AND PAIRED SAMPLES. k = 2 IS THE WORKING THRESHOLD FOR 5%.      ##
+###########################################################################
+
+two_groups &lt;- function(x1, x2, k = 2) {
+  n1 &lt;- length(x1); n2 &lt;- length(x2)
+  d &lt;- mean(x1) - mean(x2)
+  sp &lt;- sqrt(((n1 - 1) * var(x1) + (n2 - 1) * var(x2)) / (n1 + n2 - 2))    #POOLED STANDARD DEVIATION
+  se &lt;- sp * sqrt(1 / n1 + 1 / n2)                                          #POOLED STANDARD ERROR
+  round(c(difference = d, pooled_sd = sp, se = se, distance = d / se, p_value = 2 * (1 - pnorm(abs(d / se))),
+          lower = d - k * se, upper = d + k * se, se_unpooled = sqrt(var(x1) / n1 + var(x2) / n2)), 4)
+}
+paired &lt;- function(before, after, k = 2) {
+  d &lt;- after - before; n &lt;- length(d)                                       #ONE CHANGE PER PAIR
+  se &lt;- sd(d) / sqrt(n)
+  round(c(mean_change = mean(d), sd_change = sd(d), se = se, distance = mean(d) / se,
+          p_value = 2 * (1 - pnorm(abs(mean(d) / se))), lower = mean(d) - k * se, upper = mean(d) + k * se,
+          se_as_independent = sqrt(var(before) / n + var(after) / n), correlation = cor(before, after)), 4)
+}
+
+###########################################################################
+##STEP 2 (PART 1): MANY PAIRS OF SAMPLES. THE STANDARD DEVIATION OF THE  ##
+##DIFFERENCES, AND THE SHARE MORE THAN TWO STANDARD ERRORS FROM ZERO.    ##
+###########################################################################
+
+sim &lt;- function(n1 = 25, n2 = 25, s1 = 10, s2 = 10, delta = 0, T = 10000) {
+  d &lt;- pooled &lt;- unpooled &lt;- numeric(T)
+  for (i in 1:T) {
+    a &lt;- rnorm(n1, 50 + delta, s1); b &lt;- rnorm(n2, 50, s2)
+    d[i] &lt;- mean(a) - mean(b)
+    pooled[i] &lt;- sqrt(((n1 - 1) * var(a) + (n2 - 1) * var(b)) / (n1 + n2 - 2) * (1 / n1 + 1 / n2))
+    unpooled[i] &lt;- sqrt(var(a) / n1 + var(b) / n2)
+  }
+  round(c(se_by_formula = sqrt(s1^2 / n1 + s2^2 / n2), sd_of_differences = sd(d), average_pooled_se = mean(pooled),
+          share_significant = mean(abs(d) &gt; 2 * pooled), share_significant_unpooled = mean(abs(d) &gt; 2 * unpooled)), 3)
+}
+set.seed(123)
+sim()                              #EXPERIMENT 1: SE 2.828; ABOUT 5% SIGNIFICANT ALTHOUGH THERE IS NO DIFFERENCE
+sim(n1 = 100, n2 = 100)            #EXPERIMENT 2: SE 1.414
+sim(n1 = 25, n2 = 400)             #SE 2.062: THE SMALLER GROUP SETS THE LIMIT
+sim(delta = 6)                     #EXPERIMENT 3: A TRUE DIFFERENCE OF 6 IS DETECTED ABOUT HALF THE TIME
+sim(n1 = 100, n2 = 100, delta = 6) #AND NEARLY ALWAYS WITH 100 PER GROUP
+
+###########################################################################
+##STEP 3 (PART 2): THE INSTRUCTOR-INCENTIVE EXPERIMENT.                  ##
+###########################################################################
+
+repo &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+get_csv &lt;- function(name) if (file.exists(name)) read.csv(name, strip.white = TRUE) else read.csv(paste0(repo, name), strip.white = TRUE)
+
+rct &lt;- get_csv("instructor_incentives_RCT.csv")       #4,841 ROWS: ONE STUDENT IN ONE COURSE
+treated &lt;- rct$Score[rct$Treatment == "Instructor Incentives"]
+control &lt;- rct$Score[rct$Treatment == "Control"]
+c(length(treated), mean(treated), sd(treated))        #2,131   56.547   33.442
+c(length(control), mean(control), sd(control))        #2,710   52.128   33.444
+two_groups(treated, control)       #EXPERIMENT 4: DIFFERENCE 4.419, SE 0.968, 4.56 STANDARD ERRORS, 2.482 TO 6.356
+t.test(treated, control, var.equal = TRUE)            #THE SAME TEST FROM R: t = 4.56
+
+#EXPERIMENT 5: ONE NUMBER PER COURSE SECTION, BECAUSE INSTRUCTORS, NOT STUDENTS, WERE RANDOMIZED
+sec &lt;- aggregate(Score ~ Course + Treatment, data = rct, FUN = mean)
+table(sec$Treatment)                                  #169 CONTROL SECTIONS, 133 INCENTIVE SECTIONS
+two_groups(sec$Score[sec$Treatment == "Instructor Incentives"], sec$Score[sec$Treatment == "Control"])   #5.154, SE 1.612, 3.20
+
+###########################################################################
+##STEP 4 (PART 3): PROMOTION DAYS AGAINST OTHER DAYS.                    ##
+###########################################################################
+
+sales &lt;- get_csv("SALES.csv")                         #365 DAYS
+two_groups(sales$Sales[sales$Promo == 1], sales$Sales[sales$Promo == 0])   #EXPERIMENT 6: 7,703, SE 1,211, 6.36
+aggregate(cbind(AdSpend, Price) ~ Promo, data = sales, FUN = mean)         #PROMOTION DAYS ALSO HAD MORE ADVERTISING AND A LOWER PRICE
+table(sales$Promo, sales$Month)[2, "December"]                             #AND SIX OF THE 36 WERE IN DECEMBER
+
+###########################################################################
+##STEP 5 (PART 4): CARD AND KRUEGER'S RESTAURANTS. PAIRED BY RESTAURANT. ##
+###########################################################################
+
+if (!file.exists("njmin.zip")) download.file("https://davidcard.berkeley.edu/data_sets/njmin.zip", "njmin.zip", mode = "wb")
+nm &lt;- c("SHEET","CHAIN","CO_OWNED","STATE","SOUTHJ","CENTRALJ","NORTHJ","PA1","PA2","SHORE","NCALLS","EMPFT","EMPPT",
+        "NMGRS","WAGE_ST","INCTIME","FIRSTINC","BONUS","PCTAFF","MEALS","OPEN","HRSOPEN","PSODA","PFRY","PENTREE","NREGS",
+        "NREGS11","TYPE2","STATUS2","DATE2","NCALLS2","EMPFT2","EMPPT2","NMGRS2","WAGE_ST2","INCTIME2","FIRSTIN2",
+        "SPECIAL2","MEALS2","OPEN2R","HRSOPEN2","PSODA2","PFRY2","PENTREE2","NREGS2","NREGS112")
+ck &lt;- read.table(unz("njmin.zip", "public.dat"), na.strings = ".", col.names = nm)    #410 RESTAURANTS; STATE IS 1 IN NEW JERSEY
+ck$fte1 &lt;- ck$EMPFT + ck$NMGRS + 0.5 * ck$EMPPT       #FULL-TIME-EQUIVALENT EMPLOYMENT, FIRST SURVEY
+ck$fte2 &lt;- ck$EMPFT2 + ck$NMGRS2 + 0.5 * ck$EMPPT2    #SECOND SURVEY
+both &lt;- !is.na(ck$fte1) &amp; !is.na(ck$fte2)
+nj &lt;- ck[both &amp; ck$STATE == 1, ]; pa &lt;- ck[both &amp; ck$STATE == 0, ]       #309 AND 75 RESTAURANTS
+
+paired(nj$fte1, nj$fte2)           #EXPERIMENT 7: +0.467, SE 0.481, 0.97 STANDARD ERRORS; AS INDEPENDENT SAMPLES 0.748
+paired(pa$fte1, pa$fte2)           #EXPERIMENT 8, PENNSYLVANIA: -2.283, SE 1.253, -1.82
+w &lt;- ck$STATE == 1 &amp; !is.na(ck$WAGE_ST) &amp; !is.na(ck$WAGE_ST2)
+paired(ck$WAGE_ST[w], ck$WAGE_ST2[w])                 #EXPERIMENT 9: STARTING WAGE +0.466, SE 0.0194, 24 STANDARD ERRORS
+hist(nj$fte2 - nj$fte1, breaks = 30, main = "New Jersey: change in employment at each restaurant", xlab = "after minus before")
+
+#EXPERIMENT 10: THE CHANGE IN NEW JERSEY AGAINST THE CHANGE IN PENNSYLVANIA, TWO INDEPENDENT GROUPS
+two_groups(nj$fte2 - nj$fte1, pa$fte2 - pa$fte1)      #2.75, POOLED SE 1.154, 2.38; UNPOOLED SE 1.342
+two_groups(nj$fte2 - nj$fte1, pa$fte2 - pa$fte1, k = 2.576)   #AT THE 1% LEVEL THE INTERVAL INCLUDES ZERO
+
+###########################################################################
+##STEP 6 (PART 5): WHAT POOLING ASSUMES. NO TRUE DIFFERENCE; THE SMALL   ##
+##GROUP HAS THE LARGER SPREAD.                                           ##
+###########################################################################
+
+set.seed(123)
+sim(n1 = 309, n2 = 75, s1 = 8.45, s2 = 10.85)         #EXPERIMENT 11: ABOUT 9% SIGNIFICANT WITH POOLING, ABOUT 5% WITHOUT
+sim(n1 = 100, n2 = 10, s1 = 5, s2 = 20)               #MORE THAN 40% WITH POOLING
+sim(n1 = 100, n2 = 10, s1 = 20, s2 = 5)               #ALMOST NONE
+sim(n1 = 30, n2 = 30, s1 = 5, s2 = 20)                #EQUAL SIZES: POOLING DOES NO HARM
+t.test(nj$fte2 - nj$fte1, pa$fte2 - pa$fte1)          #R'S DEFAULT DOES NOT POOL (WELCH): t = 2.05
+
+###########################################################################
+##STEP 7 (PART 6): THE SAME COMPARISON AS A REGRESSION ON A DUMMY.       ##
+###########################################################################
+
+fit &lt;- lm(Sales ~ Promo, data = sales)
+summary(fit)$coefficients          #EXPERIMENT 12: INTERCEPT 50,071; SLOPE 7,703 WITH STANDARD ERROR 1,211, t = 6.36
+tapply(sales$Sales, sales$Promo, mean)                #THE TWO GROUP MEANS: 50,071 AND 57,774
+
+###########################################################################
+##STEP 8 (PART 7): PASS RATES. A PASS RATE IS THE MEAN OF A 1-OR-0 COLUMN.##
+###########################################################################
+
+rct$Pass &lt;- as.numeric(rct$Score &gt;= 70)               #1 IF THE STUDENT PASSED, 0 IF NOT
+pass_t &lt;- rct$Pass[rct$Treatment == "Instructor Incentives"]
+pass_c &lt;- rct$Pass[rct$Treatment == "Control"]
+c(length(pass_t), mean(pass_t), sd(pass_t))           #2,131   0.4707   0.4993
+c(length(pass_c), mean(pass_c), sd(pass_c))           #2,710   0.4004   0.4901
+two_groups(pass_t, pass_c)         #EXPERIMENT 13: DIFFERENCE 0.0703, SE 0.0143, 4.91 STANDARD ERRORS, 0.0417 TO 0.0989
+t.test(pass_t, pass_c, var.equal = TRUE)              #THE SAME TEST FROM R: t = 4.91
+(mean(pass_t) - mean(pass_c)) / mean(pass_c)          #AS A PERCENT OF THE CONTROL RATE: 0.176
+
+#EXPERIMENT 14: THE SHARE PASSING IN EACH COURSE SECTION
+secp &lt;- aggregate(Pass ~ Course + Treatment, data = rct, FUN = mean)
+two_groups(secp$Pass[secp$Treatment == "Instructor Incentives"], secp$Pass[secp$Treatment == "Control"])   #0.0727, SE 0.0264, 2.75
+
+###########################################################################
+##STEP 9 (TABLES): SMALL SAMPLES WITH THE t DISTRIBUTION.                ##
+###########################################################################
+
+before &lt;- c(52, 61, 47, 70, 55, 64, 58, 49)
+after  &lt;- c(57, 63, 52, 71, 61, 66, 57, 55)
+t.test(after, before, paired = TRUE)                  #QUESTION 1: t = 3.53, 7 DEGREES OF FREEDOM, 1.07 TO 5.43
+t.test(after, before, var.equal = TRUE)$statistic     #QUESTION 2, PAIRING IGNORED: t = 0.92
+qt(c(0.975, 0.95, 0.99), df = 7)                      #2.365, 1.895, 2.998
+sp &lt;- sqrt((9 * 4.1^2 + 9 * 4.9^2) / 18); se &lt;- sp * sqrt(1 / 10 + 1 / 10)
+c(sp, se, (34.2 - 38.6) / se, 2 * pt((34.2 - 38.6) / se, 18))   #QUESTION 4: 4.518, 2.020, t = -2.18, p = 0.043
+qt(c(0.975, 0.995), df = 18)                          #2.101, 2.878
+qt(0.975, df = c(308, 382))                           #QUESTION 6: 1.968, 1.966
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U11_differences_in_means.py <em>numpy, pandas, scipy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 11 LAB: COMPARING TWO GROUPS                                 ####
+####  Needs numpy, pandas and scipy. Run it section by section.        ####
+###########################################################################
+
+import io
+import os
+import urllib.request
+import zipfile
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+###########################################################################
+##STEP 1: THE ARITHMETIC. TWO INDEPENDENT GROUPS WITH A POOLED STANDARD  ##
+##ERROR, AND PAIRED SAMPLES. k = 2 IS THE WORKING THRESHOLD FOR 5%.      ##
+###########################################################################
+
+def two_groups(x1, x2, k=2):
+    x1 = np.asarray(x1, dtype=float); x2 = np.asarray(x2, dtype=float)
+    n1, n2 = len(x1), len(x2)
+    d = x1.mean() - x2.mean()
+    sp = np.sqrt(((n1 - 1) * x1.var(ddof=1) + (n2 - 1) * x2.var(ddof=1)) / (n1 + n2 - 2))   #POOLED STANDARD DEVIATION
+    se = sp * np.sqrt(1 / n1 + 1 / n2)                                                      #POOLED STANDARD ERROR
+    out = {"difference": d, "pooled_sd": sp, "se": se, "distance": d / se, "p_value": 2 * (1 - stats.norm.cdf(abs(d / se))),
+           "lower": d - k * se, "upper": d + k * se, "se_unpooled": np.sqrt(x1.var(ddof=1) / n1 + x2.var(ddof=1) / n2)}
+    return {key: round(float(v), 4) for key, v in out.items()}
+
+def paired(before, after, k=2):
+    before = np.asarray(before, dtype=float); after = np.asarray(after, dtype=float)
+    d = after - before; n = len(d)                                                          #ONE CHANGE PER PAIR
+    se = d.std(ddof=1) / np.sqrt(n)
+    out = {"mean_change": d.mean(), "sd_change": d.std(ddof=1), "se": se, "distance": d.mean() / se,
+           "p_value": 2 * (1 - stats.norm.cdf(abs(d.mean() / se))), "lower": d.mean() - k * se, "upper": d.mean() + k * se,
+           "se_as_independent": np.sqrt(before.var(ddof=1) / n + after.var(ddof=1) / n), "correlation": np.corrcoef(before, after)[0, 1]}
+    return {key: round(float(v), 4) for key, v in out.items()}
+
+###########################################################################
+##STEP 2 (PART 1): MANY PAIRS OF SAMPLES. THE STANDARD DEVIATION OF THE  ##
+##DIFFERENCES, AND THE SHARE MORE THAN TWO STANDARD ERRORS FROM ZERO.    ##
+###########################################################################
+
+def sim(rng, n1=25, n2=25, s1=10, s2=10, delta=0, T=10000):
+    a = rng.normal(50 + delta, s1, size=(T, n1)); b = rng.normal(50, s2, size=(T, n2))     #ONE PAIR OF SAMPLES PER ROW
+    d = a.mean(axis=1) - b.mean(axis=1)
+    va, vb = a.var(axis=1, ddof=1), b.var(axis=1, ddof=1)
+    pooled = np.sqrt(((n1 - 1) * va + (n2 - 1) * vb) / (n1 + n2 - 2) * (1 / n1 + 1 / n2))
+    unpooled = np.sqrt(va / n1 + vb / n2)
+    out = {"se_by_formula": np.sqrt(s1 ** 2 / n1 + s2 ** 2 / n2), "sd_of_differences": d.std(ddof=1), "average_pooled_se": pooled.mean(),
+           "share_significant": np.mean(np.abs(d) &gt; 2 * pooled), "share_significant_unpooled": np.mean(np.abs(d) &gt; 2 * unpooled)}
+    return {key: round(float(v), 3) for key, v in out.items()}
+
+rng = np.random.default_rng(123)
+print(sim(rng))                               #EXPERIMENT 1: SE 2.828; ABOUT 5% SIGNIFICANT ALTHOUGH THERE IS NO DIFFERENCE
+print(sim(rng, n1=100, n2=100))               #EXPERIMENT 2: SE 1.414
+print(sim(rng, n1=25, n2=400))                #SE 2.062: THE SMALLER GROUP SETS THE LIMIT
+print(sim(rng, delta=6))                      #EXPERIMENT 3: A TRUE DIFFERENCE OF 6 IS DETECTED ABOUT HALF THE TIME
+print(sim(rng, n1=100, n2=100, delta=6))      #AND NEARLY ALWAYS WITH 100 PER GROUP
+
+###########################################################################
+##STEP 3 (PART 2): THE INSTRUCTOR-INCENTIVE EXPERIMENT.                  ##
+###########################################################################
+
+REPO = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+
+def get_csv(name):
+    df = pd.read_csv(name if os.path.exists(name) else REPO + name, skipinitialspace=True)
+    df.columns = df.columns.str.strip()                       #THE EXPERIMENT FILE HAS A TRAILING SPACE AFTER ITS LAST COLUMN
+    return df
+
+rct = get_csv("instructor_incentives_RCT.csv")                #4,841 ROWS: ONE STUDENT IN ONE COURSE
+rct["Treatment"] = rct["Treatment"].str.strip()
+treated = rct.loc[rct["Treatment"] == "Instructor Incentives", "Score"]
+control = rct.loc[rct["Treatment"] == "Control", "Score"]
+print(len(treated), round(treated.mean(), 3), round(treated.std(), 3))    #2,131   56.547   33.442
+print(len(control), round(control.mean(), 3), round(control.std(), 3))    #2,710   52.128   33.444
+print(two_groups(treated, control))           #EXPERIMENT 4: DIFFERENCE 4.419, SE 0.968, 4.56 STANDARD ERRORS, 2.482 TO 6.356
+print(stats.ttest_ind(treated, control, equal_var=True))      #THE SAME TEST FROM scipy: t = 4.56
+
+#EXPERIMENT 5: ONE NUMBER PER COURSE SECTION, BECAUSE INSTRUCTORS, NOT STUDENTS, WERE RANDOMIZED
+sec = rct.groupby(["Course", "Treatment"], as_index=False)["Score"].mean()
+print(sec["Treatment"].value_counts())                        #169 CONTROL SECTIONS, 133 INCENTIVE SECTIONS
+print(two_groups(sec.loc[sec["Treatment"] == "Instructor Incentives", "Score"], sec.loc[sec["Treatment"] == "Control", "Score"]))   #5.154, SE 1.612, 3.20
+
+###########################################################################
+##STEP 4 (PART 3): PROMOTION DAYS AGAINST OTHER DAYS.                    ##
+###########################################################################
+
+sales = get_csv("SALES.csv")                                  #365 DAYS
+print(two_groups(sales.loc[sales["Promo"] == 1, "Sales"], sales.loc[sales["Promo"] == 0, "Sales"]))   #EXPERIMENT 6: 7,703, SE 1,211, 6.36
+print(sales.groupby("Promo")[["AdSpend", "Price"]].mean().round(2))       #PROMOTION DAYS ALSO HAD MORE ADVERTISING AND A LOWER PRICE
+print(((sales["Promo"] == 1) &amp; (sales["Month"] == "December")).sum())     #AND SIX OF THE 36 WERE IN DECEMBER
+
+###########################################################################
+##STEP 5 (PART 4): CARD AND KRUEGER'S RESTAURANTS. PAIRED BY RESTAURANT. ##
+###########################################################################
+
+if not os.path.exists("njmin.zip"):
+    urllib.request.urlretrieve("https://davidcard.berkeley.edu/data_sets/njmin.zip", "njmin.zip")
+nm = ["SHEET", "CHAIN", "CO_OWNED", "STATE", "SOUTHJ", "CENTRALJ", "NORTHJ", "PA1", "PA2", "SHORE", "NCALLS", "EMPFT", "EMPPT",
+      "NMGRS", "WAGE_ST", "INCTIME", "FIRSTINC", "BONUS", "PCTAFF", "MEALS", "OPEN", "HRSOPEN", "PSODA", "PFRY", "PENTREE", "NREGS",
+      "NREGS11", "TYPE2", "STATUS2", "DATE2", "NCALLS2", "EMPFT2", "EMPPT2", "NMGRS2", "WAGE_ST2", "INCTIME2", "FIRSTIN2",
+      "SPECIAL2", "MEALS2", "OPEN2R", "HRSOPEN2", "PSODA2", "PFRY2", "PENTREE2", "NREGS2", "NREGS112"]
+with zipfile.ZipFile("njmin.zip") as z:
+    ck = pd.read_csv(io.BytesIO(z.read("public.dat")), sep=r"\s+", header=None, names=nm, na_values=".")   #410 RESTAURANTS; STATE IS 1 IN NEW JERSEY
+ck["fte1"] = ck["EMPFT"] + ck["NMGRS"] + 0.5 * ck["EMPPT"]    #FULL-TIME-EQUIVALENT EMPLOYMENT, FIRST SURVEY
+ck["fte2"] = ck["EMPFT2"] + ck["NMGRS2"] + 0.5 * ck["EMPPT2"] #SECOND SURVEY
+both = ck["fte1"].notna() &amp; ck["fte2"].notna()
+nj = ck[both &amp; (ck["STATE"] == 1)]; pa = ck[both &amp; (ck["STATE"] == 0)]    #309 AND 75 RESTAURANTS
+
+print(paired(nj["fte1"], nj["fte2"]))         #EXPERIMENT 7: +0.467, SE 0.481, 0.97 STANDARD ERRORS; AS INDEPENDENT SAMPLES 0.748
+print(paired(pa["fte1"], pa["fte2"]))         #EXPERIMENT 8, PENNSYLVANIA: -2.283, SE 1.253, -1.82
+w = ck[(ck["STATE"] == 1) &amp; ck["WAGE_ST"].notna() &amp; ck["WAGE_ST2"].notna()]
+print(paired(w["WAGE_ST"], w["WAGE_ST2"]))    #EXPERIMENT 9: STARTING WAGE +0.466, SE 0.0194, 24 STANDARD ERRORS
+
+#EXPERIMENT 10: THE CHANGE IN NEW JERSEY AGAINST THE CHANGE IN PENNSYLVANIA, TWO INDEPENDENT GROUPS
+print(two_groups(nj["fte2"] - nj["fte1"], pa["fte2"] - pa["fte1"]))             #2.75, POOLED SE 1.154, 2.38; UNPOOLED SE 1.342
+print(two_groups(nj["fte2"] - nj["fte1"], pa["fte2"] - pa["fte1"], k=2.576))    #AT THE 1% LEVEL THE INTERVAL INCLUDES ZERO
+
+###########################################################################
+##STEP 6 (PART 5): WHAT POOLING ASSUMES. NO TRUE DIFFERENCE; THE SMALL   ##
+##GROUP HAS THE LARGER SPREAD.                                           ##
+###########################################################################
+
+rng = np.random.default_rng(123)
+print(sim(rng, n1=309, n2=75, s1=8.45, s2=10.85))             #EXPERIMENT 11: ABOUT 9% SIGNIFICANT WITH POOLING, ABOUT 5% WITHOUT
+print(sim(rng, n1=100, n2=10, s1=5, s2=20))                   #MORE THAN 40% WITH POOLING
+print(sim(rng, n1=100, n2=10, s1=20, s2=5))                   #ALMOST NONE
+print(sim(rng, n1=30, n2=30, s1=5, s2=20))                    #EQUAL SIZES: POOLING DOES NO HARM
+print(stats.ttest_ind(nj["fte2"] - nj["fte1"], pa["fte2"] - pa["fte1"], equal_var=False))   #WITHOUT POOLING (WELCH): t = 2.05
+
+###########################################################################
+##STEP 7 (PART 6): THE SAME COMPARISON AS A REGRESSION ON A DUMMY.       ##
+###########################################################################
+
+fit = stats.linregress(sales["Promo"], sales["Sales"])
+print(round(fit.intercept), round(fit.slope), round(fit.stderr), round(fit.slope / fit.stderr, 2))   #EXPERIMENT 12: 50,071; 7,703; 1,211; 6.36
+print(sales.groupby("Promo")["Sales"].mean().round())         #THE TWO GROUP MEANS: 50,071 AND 57,774
+
+###########################################################################
+##STEP 8 (PART 7): PASS RATES. A PASS RATE IS THE MEAN OF A 1-OR-0 COLUMN.##
+###########################################################################
+
+rct["Pass"] = (rct["Score"] &gt;= 70).astype(int)                #1 IF THE STUDENT PASSED, 0 IF NOT
+pass_t = rct.loc[rct["Treatment"] == "Instructor Incentives", "Pass"]
+pass_c = rct.loc[rct["Treatment"] == "Control", "Pass"]
+print(len(pass_t), round(pass_t.mean(), 4), round(pass_t.std(), 4))       #2,131   0.4707   0.4993
+print(len(pass_c), round(pass_c.mean(), 4), round(pass_c.std(), 4))       #2,710   0.4004   0.4901
+print(two_groups(pass_t, pass_c))             #EXPERIMENT 13: DIFFERENCE 0.0703, SE 0.0143, 4.91 STANDARD ERRORS, 0.0417 TO 0.0989
+print(stats.ttest_ind(pass_t, pass_c, equal_var=True))        #THE SAME TEST FROM scipy: t = 4.91
+print(round((pass_t.mean() - pass_c.mean()) / pass_c.mean(), 3))          #AS A PERCENT OF THE CONTROL RATE: 0.176
+
+#EXPERIMENT 14: THE SHARE PASSING IN EACH COURSE SECTION
+secp = rct.groupby(["Course", "Treatment"], as_index=False)["Pass"].mean()
+print(two_groups(secp.loc[secp["Treatment"] == "Instructor Incentives", "Pass"], secp.loc[secp["Treatment"] == "Control", "Pass"]))   #0.0727, SE 0.0264, 2.75
+
+###########################################################################
+##STEP 9 (TABLES): SMALL SAMPLES WITH THE t DISTRIBUTION.                ##
+###########################################################################
+
+before = np.array([52, 61, 47, 70, 55, 64, 58, 49])
+after = np.array([57, 63, 52, 71, 61, 66, 57, 55])
+print(stats.ttest_rel(after, before))                         #QUESTION 1: t = 3.53, 7 DEGREES OF FREEDOM
+d = after - before; se = d.std(ddof=1) / np.sqrt(8)
+print(d.mean() + np.array([-1, 1]) * stats.t.ppf(0.975, 7) * se)          #95% INTERVAL: 1.07 TO 5.43
+print(stats.ttest_ind(after, before, equal_var=True).statistic)           #QUESTION 2, PAIRING IGNORED: t = 0.92
+print(stats.t.ppf([0.975, 0.95, 0.99], 7))                    #2.365, 1.895, 2.998
+sp = np.sqrt((9 * 4.1 ** 2 + 9 * 4.9 ** 2) / 18); se = sp * np.sqrt(1 / 10 + 1 / 10)
+print(round(sp, 3), round(se, 3), round((34.2 - 38.6) / se, 2), round(2 * stats.t.cdf((34.2 - 38.6) / se, 18), 3))   #QUESTION 4: 4.518, 2.020, -2.18, 0.043
+print(stats.t.ppf([0.975, 0.995], 18))                        #2.101, 2.878
+print(stats.t.ppf(0.975, [308, 382]))                         #QUESTION 6: 1.968, 1.966
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions only, no add-ins</em></span></div>
+  <div class="xlbody">
+    <h4>A. Two independent groups from summary statistics (Parts 2 to 4)</h4>
+    <ol>
+      <li>Type the experiment's figures: 2131 in B1, 56.547 in B2 and 33.442 in B3 for the incentive arm; 2710 in C1, 52.128 in C2 and 33.444 in C3 for the control arm.</li>
+      <li>Difference in B5: <code>=B2-C2</code> gives 4.419.</li>
+      <li>Pooled standard deviation in B6: <code>=SQRT(((B1-1)*B3^2+(C1-1)*C3^2)/(B1+C1-2))</code> gives 33.44.</li>
+      <li>Pooled standard error in B7: <code>=B6*SQRT(1/B1+1/C1)</code> gives 0.968. Distance in B8: <code>=B5/B7</code> gives 4.56.</li>
+      <li>Two-tailed p-value: <code>=2*(1-NORM.S.DIST(ABS(B8),TRUE))</code>. Interval: <code>=B5-2*B7</code> to <code>=B5+2*B7</code>, 2.482 to 6.356.</li>
+      <li>Standard error without pooling: <code>=SQRT(B3^2/B1+C3^2/C1)</code>.</li>
+      <li>Replace the six inputs with 309, 0.4667, 8.4522 and 75, −2.2833, 10.8536 for experiment 10: 2.75, 1.154 and 2.38, and 1.342 without pooling.</li>
+    </ol>
+    <h4>B. Two groups from the data: SALES.csv (Parts 3 and 6)</h4>
+    <ol>
+      <li>Open <code>SALES.csv</code>. Promo is column D and Sales is column E, in rows 2 to 366. Sort the rows by Promo, so the 329 other days are in rows 2 to 330 and the 36 promotion days in rows 331 to 366.</li>
+      <li>Means: <code>=AVERAGE(E331:E366)</code> gives 57,774 and <code>=AVERAGE(E2:E330)</code> gives 50,071. Standard deviations: <code>=STDEV.S(E331:E366)</code> and <code>=STDEV.S(E2:E330)</code> give 6,526 and 6,938. Put them through the steps of section A: 7,703, 1,211 and 6.36.</li>
+      <li>Excel's own pooled test: <code>=T.TEST(E331:E366,E2:E330,2,2)</code> returns the two-tailed p-value. The last argument is the type: 2 pools, 3 does not, 1 is for paired samples.</li>
+      <li>The regression of Part 6: <code>=INTERCEPT(E2:E366,D2:D366)</code> gives 50,071 and <code>=SLOPE(E2:E366,D2:D366)</code> gives 7,703. In one cell, type <code>=INDEX(LINEST(E2:E366,D2:D366,TRUE,TRUE),2,1)</code> for the standard error of the slope: 1,211.</li>
+    </ol>
+    <h4>C. Paired samples from summary statistics (Part 4)</h4>
+    <ol>
+      <li>New Jersey employment: 309 in B1, mean before 20.4306 in B2, mean after 20.8972 in B3, standard deviation of the changes 8.4522 in B4.</li>
+      <li>Mean change: <code>=B3-B2</code> gives 0.467. Standard error: <code>=B4/SQRT(B1)</code> gives 0.481. Distance: the first divided by the second, 0.97.</li>
+      <li>As independent samples, with the two standard deviations 9.2128 in B5 and 9.3815 in B6: <code>=SQRT((B5^2+B6^2)/B1)</code> gives 0.748.</li>
+      <li>The link between the two: <code>=SQRT(B5^2+B6^2-2*0.5869*B5*B6)</code> returns the standard deviation of the changes, 8.452, from the correlation of 0.5869.</li>
+      <li>With the pairs themselves in two columns, <code>=T.TEST(range1,range2,2,1)</code> is the paired test.</li>
+    </ol>
+    <h4>D. Small samples (the Tables material)</h4>
+    <ol>
+      <li>Type the eight before figures in A1:A8 and the after figures in B1:B8. In C1 type <code>=B1-A1</code> and fill down.</li>
+      <li><code>=AVERAGE(C1:C8)</code> gives 3.25, <code>=STDEV.S(C1:C8)</code> gives 2.605, and <code>=AVERAGE(C1:C8)/(STDEV.S(C1:C8)/SQRT(8))</code> gives t = 3.53.</li>
+      <li>Critical value with 7 degrees of freedom: <code>=T.INV.2T(0.05,7)</code> gives 2.365. p-value: <code>=T.TEST(B1:B8,A1:A8,2,1)</code> gives 0.0096.</li>
+      <li>Pairing ignored: <code>=T.TEST(B1:B8,A1:A8,2,2)</code> gives 0.37, not significant.</li>
+    </ol>
+    <h4>E. Pass rates as the mean of a 1-or-0 column (Part 7)</h4>
+    <ol>
+      <li>Open <code>instructor_incentives_RCT.csv</code>. Treatment is column E and Score is column F, in rows 2 to 4842. In G1 type Passed; in G2 type <code>=IF(F2&gt;=70,1,0)</code> and fill down to row 4842.</li>
+      <li>Pass rates: <code>=AVERAGEIF(E2:E4842,"Instructor Incentives",G2:G4842)</code> gives 0.4707 and <code>=AVERAGEIF(E2:E4842,"Control",G2:G4842)</code> gives 0.4004. Group sizes: <code>=COUNTIF(E2:E4842,"Instructor Incentives")</code> gives 2,131 and <code>=COUNTIF(E2:E4842,"Control")</code> gives 2,710.</li>
+      <li>Standard deviations, in a current version of Excel: <code>=STDEV.S(FILTER(G2:G4842,E2:E4842="Instructor Incentives"))</code> gives 0.4993 and <code>=STDEV.S(FILTER(G2:G4842,E2:E4842="Control"))</code> gives 0.4901.</li>
+      <li>Put the six numbers through the steps of section A: a difference of 0.0703, a pooled standard error of 0.0143 and a distance of 4.91. The interval is 0.0417 to 0.0989.</li>
+      <li>Excel's own pooled test on the two sets of 1s and 0s: <code>=T.TEST(FILTER(G2:G4842,E2:E4842="Instructor Incentives"),FILTER(G2:G4842,E2:E4842="Control"),2,2)</code> returns the two-tailed p-value, below 0.0001.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 11 core: random numbers, the normal and t distributions, the two-sample and paired arithmetic, and the simulation (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+function normDraw(u){return (mu,sd)=>{const u1=1-u(),u2=u();return mu+sd*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);};}
+function grp(draw,mu,sd,n){let s=0,ss=0;for(let i=0;i<n;i++){const v=draw(mu,sd);s+=v;ss+=v*v;}const m=s/n;return[m,Math.max(0,(ss-n*m*m)/(n-1))];}
+/* T pairs of independent samples. Group 1 has mean 50 + delta and standard deviation s1; group 2 has mean 50 and standard deviation s2.
+   For each pair: the difference in means, and whether it is more than k standard errors from zero, with the pooled standard error and with the separate-variances one */
+function simDiff(o,T,seed){const u=mulberry32(seed),draw=normDraw(u);const d=new Float64Array(T);let rp=0,rs=0,sumP=0,sumS=0,sd=0,sdd=0;
+  for(let t=0;t<T;t++){const a=grp(draw,50+o.delta,o.s1,o.n1),b=grp(draw,50,o.s2,o.n2);const diff=a[0]-b[0];
+    const sp2=((o.n1-1)*a[1]+(o.n2-1)*b[1])/(o.n1+o.n2-2);const sep=Math.sqrt(sp2*(1/o.n1+1/o.n2)),ses=Math.sqrt(a[1]/o.n1+b[1]/o.n2);
+    d[t]=diff;if(Math.abs(diff)>o.k*sep)rp++;if(Math.abs(diff)>o.k*ses)rs++;sumP+=sep;sumS+=ses;sd+=diff;sdd+=diff*diff;}
+  const m=sd/T;return{d,rejPooled:rp/T,rejSep:rs/T,avgPooled:sumP/T,avgSep:sumS/T,mean:m,sd:Math.sqrt((sdd-T*m*m)/(T-1))};}
+function trueSE(o){return Math.sqrt(o.s1*o.s1/o.n1+o.s2*o.s2/o.n2);}
+/* two independent groups from their summary statistics */
+function twoCalc(o){const d=o.m1-o.m2;const sp2=((o.n1-1)*o.s1*o.s1+(o.n2-1)*o.s2*o.s2)/(o.n1+o.n2-2);const se=Math.sqrt(sp2*(1/o.n1+1/o.n2)),ses=Math.sqrt(o.s1*o.s1/o.n1+o.s2*o.s2/o.n2);const z=d/se;
+  return{d,sp:Math.sqrt(sp2),se,ses,z,zs:d/ses,p:2*(1-Phi(Math.abs(z))),lo:d-o.k*se,hi:d+o.k*se,reject:Math.abs(z)>o.k,df:o.n1+o.n2-2};}
+/* paired samples from the two standard deviations and the correlation between before and after */
+function pairCalc(o){const d=o.m2-o.m1;const sd=Math.sqrt(Math.max(0,o.s1*o.s1+o.s2*o.s2-2*o.r*o.s1*o.s2));const se=sd/Math.sqrt(o.n),sei=Math.sqrt((o.s1*o.s1+o.s2*o.s2)/o.n);const z=d/se;
+  return{d,sd,se,sei,z,zi:d/sei,p:2*(1-Phi(Math.abs(z))),lo:d-o.k*se,hi:d+o.k*se,loi:d-o.k*sei,hii:d+o.k*sei,reject:Math.abs(z)>o.k,df:o.n-1};}
+function rFromSd(s1,s2,sd){return (s1*s1+s2*s2-sd*sd)/(2*s1*s2);}
+/* a line y = b0 + b1 x through two groups, x = 0 and x = 1: its sum of squared errors, and the least squares fit */
+function sseDummy(y0,y1,b0,b1){let s=0;for(const v of y0)s+=(v-b0)*(v-b0);for(const v of y1)s+=(v-b0-b1)*(v-b0-b1);return s;}
+function olsDummy(y0,y1){const m=a=>a.reduce((p,c)=>p+c,0)/a.length;const b0=m(y0),b1=m(y1)-b0;const sse=sseDummy(y0,y1,b0,b1);const n=y0.length+y1.length;const se=Math.sqrt(sse/(n-2)*(1/y0.length+1/y1.length));return{b0,b1,sse,se,t:b1/se,n};}
+const SALES={"promo":[45594,55951,66536,57394,72162,54723,52665,70135,63451,53419,59757,49514,57519,64078,59601,61542,56247,61679,52486,62834,43697,55847,60790,60029,52336,57890,59608,55938,65923,54234,62751,49671,49648,64857,49297,60066],"other":[56199,58000,44754,50303,50835,48085,55418,49774,50692,57991,62964,43140,43776,53455,51558,56520,46137,48995,52163,60140,43982,44255,42349,51890,46204,40913,59333,46307,39193,37955,45807,46916,42475,55474,49457,58915,45969,43592,45913,55495,49798,52641,47164,51691,46994,56839,49173,53583,54514,59516,47356,44091,48958,37199,53505,49019,56130,52165,44097,39953,47201,53658,59622,36843,58638,60137,42993,38865,48236,40763,52358,52533,64193,58449,44388,44448,55941,47755,44692,44887,50003,58263,53925,47054,45888,51992,50100,48257,67715,52555,54057,55264,48192,39045,35397,62126,57235,51545,47998,48377,49854,54696,50500,54860,58175,54910,53290,49919,48503,47428,50807,45886,59344,57276,51620,56088,44718,50598,53978,42114,59270,51084,37303,45815,44705,60325,55857,53521,45282,53263,53692,50057,41696,36559,45193,56842,46377,45141,46869,52434,60222,56815,48308,36654,41954,47718,42443,51876,46378,55397,51062,56712,53163,44917,45741,56841,58044,47923,50320,52352,46033,54458,44723,44715,64129,56000,39921,36722,55509,59090,36552,60557,51691,46937,46354,49978,52475,44307,40405,52958,43372,44875,63370,50581,42342,40688,59559,44776,47435,51397,50510,35677,36127,49079,57048,72038,56890,49255,47812,64413,56190,43824,42308,54149,58587,60968,62766,43704,44318,44186,50045,42775,39558,55503,51608,41659,32841,50985,43304,48106,53029,56901,54758,44415,60061,53563,39379,43756,47163,47315,46671,47039,48897,35508,49094,44839,47128,44733,44443,54186,50032,50250,55730,59728,55519,53511,52241,50401,55620,41926,49304,62389,42488,50004,49844,34795,57954,54266,57938,54475,44625,59974,42308,57933,58030,48048,55296,38937,42746,50100,39922,47501,36052,45367,39784,44479,55267,48856,61148,51720,54189,50318,39984,47956,48553,51818,50969,52128,45101,64237,53501,37412,43241,50255,58056,60404,55209,45463,43188,55666,48975,38903,50371,57350,51159,45978,53519,52470,64974,46183,43435,40010,44842,41757,54451,56417,47727,61395,57935,51216,48128,48816,54680,58255,62418,56214,52623,67318,60657]};
+if(typeof module!=='undefined')module.exports={mulberry32,Phi,invPhi,tcdf,tcrit,simDiff,trueSE,twoCalc,pairCalc,rFromSd,sseDummy,olsDummy,SALES};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const sgn=(x,d)=>Number.isFinite(x)?(x<0?'−':'+')+num(Math.abs(x),d):'–';
+const neg=(x,d)=>Number.isFinite(x)?(x<0?'−':'')+num(Math.abs(x),d):'–';
+const val=id=>{const s=$(id).value.trim();if(s==='')return NaN;return parseFloat(s);};
+/* decimals that suit the size of a number: 57,774 or 4.42 or 0.019 */
+const dec=x=>{const a=Math.abs(x);return a>=1000?0:a>=10?2:a>=0.1?3:4;};
+function normalCurve(F,mu,se,color,width,dash){F.curve(v=>Math.exp(-0.5*((v-mu)/se)**2)/(se*Math.sqrt(2*Math.PI)),color,width||2.5,dash||null,600);}
+function shadeNormal(F,mu,se,a,b,fill){const ctx=F.ctx;const pdf=v=>Math.exp(-0.5*((v-mu)/se)**2)/(se*Math.sqrt(2*Math.PI));if(!(b>a))return;ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(F.X(a),F.Y(0));const N=160;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;ctx.lineTo(F.X(x),F.Y(pdf(x)));}ctx.lineTo(F.X(b),F.Y(0));ctx.closePath();ctx.fill();}
+function label(F,txt,x,y,color,align){const ctx=F.ctx;ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;let tx=x;if(align==='center')tx=Math.max(F.L+tw/2+6,Math.min(F.L+F.pw-tw/2-6,x));
+  const x0=align==='center'?tx-tw/2:align==='right'?tx-tw:tx;ctx.fillStyle=F.th.panel;ctx.fillRect(x0-4,y-2,tw+8,16);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,tx,y);}
+
+/* ============================================================ Parts 1 and 5: pairs of samples drawn many times */
+const D={s1:10,s2:10,n1:25,n2:25,delta:0,k:2,seed:123,lock:false,sim:null};
+const D_DEFAULTS={s1:10,s2:10,n1:25,n2:25,delta:0,seed:123,lock:false};
+function dOpts(){return{s1:D.s1,s2:D.s2,n1:D.n1,n2:D.n2,delta:D.delta,k:D.k};}
+function dValid(){return D.s1>0&&D.s2>0&&D.n1>=2&&D.n2>=2&&D.n1<=1000&&D.n2<=1000&&Number.isFinite(D.delta);}
+function dDraw(){if(!dValid()){$('d-status').textContent='Check the inputs: standard deviations have to be positive, and each sample size between 2 and 1,000.';return;}
+  const se=trueSE(dOpts());const lo=D.delta-4.5*se,hi=D.delta+4.5*se;const nb=45,bw=(hi-lo)/nb;const peak=1/(se*Math.sqrt(2*Math.PI));let ymax=1.25*peak;const dens=new Float64Array(nb);
+  if(D.sim){const T=D.sim.d.length;for(let i=0;i<T;i++){const j=Math.floor((D.sim.d[i]-lo)/bw);if(j>=0&&j<nb)dens[j]+=1/(T*bw);}ymax=Math.max(ymax,1.08*Math.max(...dens));}
+  const F=frame($('d-plot'),{xmin:lo,xmax:hi,ymin:0,ymax,xlabel:'difference between the two sample means',ylabel:'',yticks:[],left:20});const ctx=F.ctx;F.clip();
+  if(D.sim){const cut=D.k*D.sim.avgPooled;for(let j=0;j<nb;j++){if(!dens[j])continue;const x0=lo+j*bw,mid=x0+bw/2;ctx.fillStyle=Math.abs(mid)>cut?alpha(F.th.truth,.55):F.th.bar;ctx.fillRect(F.X(x0)+0.5,F.Y(dens[j]),F.X(x0+bw)-F.X(x0)-1,F.Y(0)-F.Y(dens[j]));}}
+  normalCurve(F,D.delta,se,F.th.fit);F.unclip();
+  F.vline(0,F.th.constc,'no difference','left',1.6);if(D.delta!==0)F.vline(D.delta,F.th.mean,'true difference','right',1.6);
+  if(D.sim){const cut=D.k*D.sim.avgPooled;F.vline(-cut,F.th.truth,'','left',1);F.vline(cut,F.th.truth,'','right',1);}else F.note('Press Draw 10,000 pairs of samples');
+  $('ds-true').textContent=num(se,3);$('ds-sd').textContent=D.sim?num(D.sim.sd,3):'–';$('ds-pooled').textContent=D.sim?num(D.sim.avgPooled,3):'–';$('ds-rej').textContent=D.sim?fix(100*D.sim.rejPooled,1)+'%':'–';
+  $('ds-sep').textContent=D.sim?num(D.sim.avgSep,3):'–';$('ds-rejsep').textContent=D.sim?fix(100*D.sim.rejSep,1)+'%':'–';$('ds-each').textContent=`${num(D.s1/Math.sqrt(D.n1),3)} and ${num(D.s2/Math.sqrt(D.n2),3)}`;
+  $('d-title').textContent=D.sim?`10,000 differences in means: samples of ${fmtN(D.n1)} and ${fmtN(D.n2)}`+(D.delta===0?' from populations with the same mean':`, true difference ${num(D.delta)}`):'Differences between two sample means';}
+function dRun(fresh){if(!dValid()){dDraw();return;}if(fresh&&!D.lock){D.seed=newSeed();$('d-seed').value=D.seed;}D.sim=simDiff(dOpts(),10000,D.seed);dDraw();
+  $('d-status').textContent=`Seed ${fmtN(D.seed)} (${D.lock?'locked':'unlocked'}). The 10,000 differences have a standard deviation of ${num(D.sim.sd,3)}; the formula gives ${num(trueSE(dOpts()),3)}. ${fix(100*D.sim.rejPooled,1)}% of them are more than two pooled standard errors from zero (red).`;}
+function dRead(){D.s1=val('d-s1');D.s2=val('d-s2');D.n1=Math.round(val('d-n1'));D.n2=Math.round(val('d-n2'));D.delta=val('d-delta');D.sim=null;dDraw();}
+function dApply(s){['s1','s2','n1','n2','delta'].forEach(k=>{if(s[k]!=null)$('d-'+k).value=s[k];});if(s.seed!=null){D.seed=s.seed;$('d-seed').value=s.seed;}if(s.lock!=null){D.lock=!!s.lock;$('d-lock').checked=D.lock;}dRead();
+  $('d-status').textContent='Settings loaded. Press Draw 10,000 pairs of samples.';}
+['d-s1','d-s2','d-n1','d-n2','d-delta'].forEach(id=>$(id).addEventListener('input',dRead));
+$('d-seed').addEventListener('change',()=>{const v=parseInt($('d-seed').value,10);if(Number.isFinite(v)){D.seed=Math.max(0,v);$('d-seed').value=D.seed;D.sim=null;dDraw();}});
+$('d-lock').addEventListener('change',()=>{D.lock=$('d-lock').checked;});
+$('d-run').addEventListener('click',()=>dRun(true));
+$('d-reset').addEventListener('click',()=>{dApply(D_DEFAULTS);$('d-status').textContent='Defaults restored.';});
+dDraw();onResize([$('d-plot')],dDraw);redrawAll.push(dDraw);
+
+/* ============================================================ Parts 2 to 4 and 7: two independent groups from their summary statistics */
+const G_PRE={
+  rct:{name1:'Instructor incentives',name2:'Control',unit:'exam score',n1:2131,m1:56.547,s1:33.442,n2:2710,m2:52.128,s2:33.444},
+  sections:{name1:'Incentive sections',name2:'Control sections',unit:'section mean score',n1:133,m1:56.494,s1:14.687,n2:169,m2:51.340,s2:13.263},
+  sales:{name1:'Promotion days',name2:'Other days',unit:'daily sales',n1:36,m1:57774.14,s1:6526.24,n2:329,m2:50070.84,s2:6938.40},
+  changes:{name1:'New Jersey',name2:'Pennsylvania',unit:'change in employment',n1:309,m1:0.4667,s1:8.4522,n2:75,m2:-2.2833,s2:10.8536},
+  pass:{name1:'Instructor incentives',name2:'Control',unit:'passed the exam: 1 for yes, 0 for no',md:4,n1:2131,m1:0.4707,s1:0.4993,n2:2710,m2:0.4004,s2:0.4901},
+  passsec:{name1:'Incentive sections',name2:'Control sections',unit:'share of the section that passed',md:4,n1:133,m1:0.4715,s1:0.2413,n2:169,m2:0.3988,s2:0.2173}};
+const G=Object.assign({k:2,pre:'rct'},G_PRE.rct);
+function gValid(){return G.n1>=2&&G.n2>=2&&G.s1>0&&G.s2>0&&Number.isFinite(G.m1)&&Number.isFinite(G.m2);}
+function gDraw(){if(!gValid()){$('g-status').textContent='Check the inputs: each group needs a size of at least 2, a mean and a positive standard deviation.';return;}
+  const R=twoCalc(G),se=R.se,dd=dec(R.d),ds=dec(se)+ (Math.abs(se)<10?0:0);
+  /* the two groups: mean plus and minus one standard deviation (pale) and the mean plus and minus two of its own standard errors (dark) */
+  {const lo=Math.min(G.m1-1.25*G.s1,G.m2-1.25*G.s2),hi=Math.max(G.m1+1.25*G.s1,G.m2+1.25*G.s2);const F=frame($('g-groups'),{xmin:lo,xmax:hi,ymin:0,ymax:3,xlabel:G.unit,ylabel:'',yticks:[],left:20});const ctx=F.ctx;F.clip();
+    [[G.m1,G.s1,G.n1,G.name1,2,F.th.fit],[G.m2,G.s2,G.n2,G.name2,1,F.th.dots]].forEach(a=>{const y=F.Y(a[4]);ctx.strokeStyle=alpha(a[5],.28);ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(F.X(a[0]-a[1]),y);ctx.lineTo(F.X(a[0]+a[1]),y);ctx.stroke();
+      const e=2*a[1]/Math.sqrt(a[2]);ctx.strokeStyle=a[5];ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(F.X(a[0]-e)-1,y);ctx.lineTo(F.X(a[0]+e)+1,y);ctx.stroke();
+      ctx.fillStyle=F.th.ink;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';{const t=`${a[3]}: mean ${G.md?fix(a[0],G.md):num(a[0],dec(a[0]))}, n = ${fmtN(a[2])}`;ctx.fillText(t,Math.max(F.L+2,Math.min(F.X(a[0]-a[1]),F.L+F.pw-ctx.measureText(t).width-2)),y-11);}});F.unclip();}
+  /* where the difference would fall if the two populations had the same mean */
+  const span=Math.max(4.5,Math.abs(R.z)+G.k+1.2)*se;const peak=1/(se*Math.sqrt(2*Math.PI));
+  const F=frame($('g-plot'),{xmin:-span,xmax:span,ymin:-0.34*peak,ymax:1.18*peak,xlabel:`difference in means: ${G.name1} minus ${G.name2}`,ylabel:'',yticks:[],left:20});const ctx=F.ctx;F.clip();
+  shadeNormal(F,0,se,-span,-G.k*se,alpha(F.th.truth,.14));shadeNormal(F,0,se,G.k*se,span,alpha(F.th.truth,.14));
+  const ad=Math.abs(R.d);shadeNormal(F,0,se,-span,-ad,alpha(F.th.mean,.5));shadeNormal(F,0,se,ad,span,alpha(F.th.mean,.5));normalCurve(F,0,se,F.th.fit);
+  ctx.strokeStyle=F.th.rule;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(F.X(-span),F.Y(0));ctx.lineTo(F.X(span),F.Y(0));ctx.stroke();
+  const yb=F.Y(-0.2*peak);ctx.strokeStyle=F.th.constc;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(F.X(R.lo),yb);ctx.lineTo(F.X(R.hi),yb);ctx.stroke();ctx.fillStyle=F.th.constc;ctx.beginPath();ctx.arc(F.X(R.d),yb,5,0,2*Math.PI);ctx.fill();F.unclip();
+  F.vline(0,F.th.fit,'no difference','left',1.5);F.vline(-G.k*se,F.th.truth,'','left',1);F.vline(G.k*se,F.th.truth,'','right',1);F.vline(R.d,F.th.mean,'observed',R.d>=0?'right':'left',2.2);
+  label(F,`difference ± ${num(G.k,3)} s.e.: ${neg(R.lo,dd)} to ${neg(R.hi,dd)}`,F.X(R.d),yb+9,F.th.constc,'center');
+  const inside=R.lo<=0&&0<=R.hi;
+  $('gs-d').textContent=neg(R.d,dd);$('gs-sp').textContent=num(R.sp,dec(R.sp));$('gs-se').textContent=num(se,dec(se));$('gs-z').textContent=(R.z>=0?'+':'−')+fix(Math.abs(R.z),2);
+  $('gs-dec').textContent=R.reject?'Significant':'Not significant';$('gs-dec').className='v '+(R.reject?'truth':'const');$('gs-p').textContent=R.p<0.0001?'< 0.0001':fix(R.p,4);
+  $('gs-ci').textContent=`${neg(R.lo,dd)} to ${neg(R.hi,dd)}`;$('gs-zero').textContent=inside?'inside the interval':'outside the interval';$('gs-zero').className='v '+(inside?'const':'truth');
+  $('gs-ses').textContent=num(R.ses,dec(R.ses));$('gs-zs').textContent=(R.zs>=0?'+':'−')+fix(Math.abs(R.zs),2);
+  $('g-title').textContent=`If the two groups had the same mean: differences would be normal around 0 with standard error ${num(se,dec(se))}`;$('g-gtitle').textContent=`${G.name1} and ${G.name2}: each group's spread, and how well its mean is pinned down`;
+  $('g-status').textContent=`${G.name1} minus ${G.name2}: ${neg(R.d,dd)}, which is ${fix(Math.abs(R.z),2)} pooled standard errors ${R.z>=0?'above':'below'} zero. With a threshold of ${num(G.k,3)}: ${R.reject?'the difference is significant':'the difference is not significant'}. Two-tailed p-value ${R.p<0.0001?'below 0.0001':fix(R.p,4)}.`;}
+function gRead(){['n1','m1','s1','n2','m2','s2'].forEach(k=>{G[k]=val('g-'+k);});G.n1=Math.round(G.n1);G.n2=Math.round(G.n2);gDraw();}
+function gApply(s){const p=s.pre&&G_PRE[s.pre]?G_PRE[s.pre]:null;if(p){Object.assign(G,{md:null},p);G.pre=s.pre;$('g-pre').value=s.pre;['n1','m1','s1','n2','m2','s2'].forEach(k=>{$('g-'+k).value=p[k];});}
+  ['n1','m1','s1','n2','m2','s2'].forEach(k=>{if(s[k]!=null)$('g-'+k).value=s[k];});if(s.k!=null){G.k=s.k;segSet($('g-kseg'),'k',s.k);}
+  $('g-l1').textContent=G.name1;$('g-l2').textContent=G.name2;gRead();}
+['g-n1','g-m1','g-s1','g-n2','g-m2','g-s2'].forEach(id=>$(id).addEventListener('input',gRead));
+$('g-pre').addEventListener('change',()=>gApply({pre:$('g-pre').value}));
+$('g-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;G.k=+b.dataset.k;segSet($('g-kseg'),'k',G.k);gDraw();});
+$('g-reset').addEventListener('click',()=>{gApply({pre:'rct',k:2});$('g-status').textContent+=' Defaults restored.';});
+gApply({pre:'rct',k:2});onResize([$('g-plot'),$('g-groups')],gDraw);redrawAll.push(gDraw);
+
+/* ============================================================ Part 4: paired samples */
+const P_PRE={
+  njemp:{title:'New Jersey, employment per restaurant',n:309,m1:20.4306,m2:20.8972,s1:9.2128,s2:9.3815,sd:8.4522},
+  njwage:{title:'New Jersey, starting wage (dollars an hour)',n:302,m1:4.6155,m2:5.0818,s1:0.3452,s2:0.1066,sd:0.3374},
+  paemp:{title:'Pennsylvania, employment per restaurant',n:75,m1:23.38,m2:21.0967,s1:12.0104,s2:8.3759,sd:10.8536}};
+const P={k:2,pre:'njemp',n:309,m1:20.4306,m2:20.8972,s1:9.2128,s2:9.3815,r:rFromSd(9.2128,9.3815,8.4522)};
+function pValid(){return P.n>=2&&P.s1>0&&P.s2>0&&Number.isFinite(P.m1)&&Number.isFinite(P.m2)&&P.r>=0&&P.r<1;}
+function pDraw(){if(!pValid()){$('p-status').textContent='Check the inputs.';return;}
+  const R=pairCalc(P),dd=dec(R.sei)+0;
+  /* the standard error of the mean difference as the correlation between before and after moves from 0 to 1 */
+  {const f=r=>pairCalc(Object.assign({},P,{r})).se;const F=frame($('p-curve'),{xmin:0,xmax:1,ymin:0,ymax:R.sei*1.18,xlabel:'correlation between before and after',ylabel:'standard error',left:56});F.clip();F.curve(f,F.th.fit,2.5,null,400);F.unclip();
+    const ctx=F.ctx;ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=F.th.truth;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(F.X(0),F.Y(R.sei));ctx.lineTo(F.X(1),F.Y(R.sei));ctx.stroke();ctx.restore();
+    label(F,`as independent samples: ${num(R.sei,dec(R.sei))}`,F.X(1)-6,F.Y(R.sei)-17,F.th.truth,'right');F.dot(P.r,R.se,F.th.mean,6);label(F,`paired: ${num(R.se,dec(R.se))}`,F.X(P.r)+10,F.Y(R.se)-6,F.th.mean,P.r>0.7?'right':'left');}
+  /* the two intervals around the mean difference */
+  {const w=Math.max(Math.abs(R.d)+P.k*R.sei,P.k*R.sei)*1.25;const F=frame($('p-int'),{xmin:Math.min(-0.15*w,R.d-1.25*P.k*R.sei),xmax:Math.max(0.15*w,R.d+1.25*P.k*R.sei),ymin:0,ymax:3,xlabel:'mean change, after minus before',ylabel:'',yticks:[],left:20});const ctx=F.ctx;F.clip();
+    [[R.lo,R.hi,2,F.th.constc,`paired: ${neg(R.lo,dd)} to ${neg(R.hi,dd)}`],[R.loi,R.hii,1,F.th.truth,`as independent samples: ${neg(R.loi,dd)} to ${neg(R.hii,dd)}`]].forEach(a=>{const y=F.Y(a[2]);ctx.strokeStyle=a[3];ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(F.X(a[0]),y);ctx.lineTo(F.X(a[1]),y);ctx.stroke();ctx.fillStyle=a[3];ctx.beginPath();ctx.arc(F.X(R.d),y,5,0,2*Math.PI);ctx.fill();});F.unclip();
+    F.vline(0,F.th.fit,'no change','left',1.5);label(F,`paired: ${neg(R.lo,dd)} to ${neg(R.hi,dd)}`,F.X(R.d),F.Y(2)-22,F.th.constc,'center');label(F,`as independent samples: ${neg(R.loi,dd)} to ${neg(R.hii,dd)}`,F.X(R.d),F.Y(1)-22,F.th.truth,'center');}
+  const inside=R.lo<=0&&0<=R.hi;
+  $('p-r-v').textContent=fix(P.r,3);$('ps-d').textContent=sgn(R.d,dec(R.se));$('ps-sd').textContent=num(R.sd,dec(R.sd));$('ps-se').textContent=num(R.se,dec(R.se));$('ps-z').textContent=(R.z>=0?'+':'−')+fix(Math.abs(R.z),2);
+  $('ps-dec').textContent=R.reject?'Significant':'Not significant';$('ps-dec').className='v '+(R.reject?'truth':'const');$('ps-p').textContent=R.p<0.0001?'< 0.0001':fix(R.p,4);
+  $('ps-ci').textContent=`${neg(R.lo,dd)} to ${neg(R.hi,dd)}`;$('ps-sei').textContent=num(R.sei,dec(R.sei));$('ps-zi').textContent=(R.zi>=0?'+':'−')+fix(Math.abs(R.zi),2);$('ps-ratio').textContent=fix(100*(1-R.se/R.sei),0)+'% smaller';
+  $('p-title').textContent=(P_PRE[P.pre]?P_PRE[P.pre].title:'Paired samples')+`: ${fmtN(P.n)} pairs`;
+  $('p-status').textContent=`Mean change ${sgn(R.d,dec(R.se))}. The differences have a standard deviation of ${num(R.sd,dec(R.sd))}, so the standard error is ${num(R.sd,dec(R.sd))}/√${fmtN(P.n)} = ${num(R.se,dec(R.se))}: the change is ${fix(Math.abs(R.z),2)} standard errors from zero and ${R.reject?'is significant':'is not significant'} at a threshold of ${num(P.k,3)}. ${inside?'Zero is inside the interval.':'Zero is outside the interval.'}`;}
+function pRead(){['n','m1','m2','s1','s2'].forEach(k=>{P[k]=val('p-'+k);});P.n=Math.round(P.n);P.r=+$('p-r').value;pDraw();}
+function pApply(s){const p=s.pre&&P_PRE[s.pre]?P_PRE[s.pre]:null;if(p){P.pre=s.pre;$('p-pre').value=s.pre;['n','m1','m2','s1','s2'].forEach(k=>{$('p-'+k).value=p[k];});$('p-r').value=rFromSd(p.s1,p.s2,p.sd).toFixed(4);}
+  if(s.r!=null)$('p-r').value=s.r;if(s.k!=null){P.k=s.k;segSet($('p-kseg'),'k',s.k);}pRead();}
+['p-n','p-m1','p-m2','p-s1','p-s2','p-r'].forEach(id=>$(id).addEventListener('input',pRead));
+$('p-pre').addEventListener('change',()=>pApply({pre:$('p-pre').value}));
+$('p-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;P.k=+b.dataset.k;segSet($('p-kseg'),'k',P.k);pDraw();});
+$('p-reset').addEventListener('click',()=>{pApply({pre:'njemp',k:2});$('p-status').textContent+=' Defaults restored.';});
+pApply({pre:'njemp',k:2});onResize([$('p-curve'),$('p-int')],pDraw);redrawAll.push(pDraw);
+
+/* the changes restaurant by restaurant, as counts in bins of four jobs (the two end bins are open) */
+const H={nj:[5,7,8,14,30,72,85,40,27,11,5,5],pa:[3,7,3,4,6,17,17,10,1,3,3,1],which:'nj',mean:{nj:0.4667,pa:-2.2833},n:{nj:309,pa:75}};
+function hDraw(){const c=H[H.which],n=H.n[H.which];const F=frame($('h-plot'),{xmin:-24,xmax:24,ymin:0,ymax:Math.max(...c)*1.12,xlabel:'change in full-time-equivalent employment, after minus before',ylabel:'restaurants',xticks:[-20,-16,-12,-8,-4,0,4,8,12,16,20],left:48});const ctx=F.ctx;F.clip();
+  c.forEach((v,j)=>{const x0=-24+4*j;ctx.fillStyle=x0<0?alpha(F.th.truth,.45):alpha(F.th.fit,.5);ctx.fillRect(F.X(x0)+1,F.Y(v),F.X(x0+4)-F.X(x0)-2,F.Y(0)-F.Y(v));});F.unclip();
+  F.vline(0,F.th.muted,'','left',1);F.vline(H.mean[H.which],F.th.mean,`mean change ${sgn(H.mean[H.which],2)}`,'right',2);
+  ctx.fillStyle=F.th.muted;ctx.font='10px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('below −20',F.X(-22),F.Y(c[0])-2);ctx.fillText('20 or more',F.X(22),F.Y(c[11])-2);
+  $('h-title').textContent=`${H.which==='nj'?'New Jersey':'Pennsylvania'}: the change at each of ${n} restaurants`;}
+$('h-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-which]');if(!b)return;H.which=b.dataset.which;segSet($('h-seg'),'which',H.which);hDraw();});
+hDraw();onResize([$('h-plot')],hDraw);redrawAll.push(hDraw);
+
+/* ============================================================ Part 6: the same comparison as a regression on a dummy variable */
+const OLS=olsDummy(SALES.other,SALES.promo);
+const JIT=(function(){const u=mulberry32(11);return{o:SALES.other.map(()=>u()-0.5),p:SALES.promo.map(()=>u()-0.5)};})();
+const Rg={b0:52000,b1:0,ols:false};const R_DEFAULTS={b0:52000,b1:0};
+function rDraw(){const F=frame($('r-plot'),{xmin:-0.5,xmax:1.5,ymin:30000,ymax:75000,xlabel:'Promo: 0 on other days, 1 on promotion days',ylabel:'daily sales',xticks:[0,1],left:62});const ctx=F.ctx;F.clip();
+  ctx.fillStyle=alpha(F.th.dots,.55);SALES.other.forEach((v,i)=>{ctx.beginPath();ctx.arc(F.X(0+0.42*JIT.o[i]),F.Y(v),2.4,0,2*Math.PI);ctx.fill();});
+  ctx.fillStyle=alpha(F.th.fit,.75);SALES.promo.forEach((v,i)=>{ctx.beginPath();ctx.arc(F.X(1+0.42*JIT.p[i]),F.Y(v),2.8,0,2*Math.PI);ctx.fill();});
+  if($('r-means').checked){[[0,OLS.b0],[1,OLS.b0+OLS.b1]].forEach(a=>{ctx.strokeStyle=F.th.mean;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(F.X(a[0]-0.27),F.Y(a[1]));ctx.lineTo(F.X(a[0]+0.27),F.Y(a[1]));ctx.stroke();});}
+  ctx.strokeStyle=F.th.truth;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(F.X(-0.5),F.Y(Rg.b0-0.5*Rg.b1));ctx.lineTo(F.X(1.5),F.Y(Rg.b0+1.5*Rg.b1));ctx.stroke();
+  ctx.fillStyle=F.th.truth;[[0,Rg.b0],[1,Rg.b0+Rg.b1]].forEach(a=>{ctx.beginPath();ctx.arc(F.X(a[0]),F.Y(a[1]),5,0,2*Math.PI);ctx.fill();});F.unclip();
+  const sse=sseDummy(SALES.other,SALES.promo,Rg.b0,Rg.b1);
+  $('r-b0-v').textContent=num(Rg.b0,0);$('r-b1-v').textContent=neg(Rg.b1,0);$('rs-line').textContent=`${num(Rg.b0,0)} ${Rg.b1<0?'−':'+'} ${num(Math.abs(Rg.b1),0)} × Promo`;
+  $('rs-at0').textContent=num(Rg.b0,0);$('rs-at1').textContent=num(Rg.b0+Rg.b1,0);$('rs-sse').textContent=num(sse/1e9,3)+' billion';$('rs-ratio').textContent=fix(sse/OLS.sse,3)+' ×';
+  $('rs-se').textContent=Rg.ols?num(OLS.se,0):'–';$('rs-t').textContent=Rg.ols?fix(OLS.t,2):'–';
+  $('r-status').textContent=Rg.ols?`Least squares: intercept ${num(OLS.b0,0)}, the mean of the other days; slope ${num(OLS.b1,0)}, the difference in means. The slope's standard error is ${num(OLS.se,0)}, the pooled standard error, so the slope is ${fix(OLS.t,2)} standard errors from zero.`:`The line predicts ${num(Rg.b0,0)} on other days and ${num(Rg.b0+Rg.b1,0)} on promotion days. Its sum of squared errors is ${fix(sse/OLS.sse,3)} times the smallest possible.`;}
+function rSet(b0,b1,ols){Rg.b0=b0;Rg.b1=b1;Rg.ols=!!ols;$('r-b0').value=Math.round(b0);$('r-b1').value=Math.round(b1);rDraw();}
+function rApply(s){rSet(s.b0!=null?s.b0:Rg.b0,s.b1!=null?s.b1:Rg.b1,false);if(s.ols)rSet(OLS.b0,OLS.b1,true);}
+$('r-b0').addEventListener('input',()=>{Rg.b0=+$('r-b0').value;Rg.ols=false;rDraw();});$('r-b1').addEventListener('input',()=>{Rg.b1=+$('r-b1').value;Rg.ols=false;rDraw();});
+$('r-means').addEventListener('change',rDraw);$('r-ols').addEventListener('click',()=>rSet(OLS.b0,OLS.b1,true));
+$('r-reset').addEventListener('click',()=>{rSet(R_DEFAULTS.b0,R_DEFAULTS.b1,false);});
+rDraw();onResize([$('r-plot')],rDraw);redrawAll.push(rDraw);
+
+/* ============================================================ the Tables material: a t-table that highlights a lookup */
+(function(){const t=$('t-table');if(!t)return;const tails=[0.10,0.05,0.025,0.01,0.005];const conf=['80%','90%','95%','98%','99%'];const dfs=[];for(let d=1;d<=30;d++)dfs.push(d);[40,60,90,120,Infinity].forEach(d=>dfs.push(d));
+  let h='<thead><tr><th>Confidence level</th>'+conf.map((c,j)=>`<th data-j="${j}">${c}</th>`).join('')+'</tr><tr><th>Area in one tail</th>'+tails.map((a,j)=>`<th data-j="${j}">${a.toFixed(3).slice(1)}</th>`).join('')+'</tr><tr><th>Area in two tails</th>'+tails.map((a,j)=>`<th data-j="${j}">${(2*a).toFixed(3).slice(1)}</th>`).join('')+'</tr></thead><tbody>';
+  dfs.forEach(d=>{h+=`<tr data-d="${d}"><th scope="row">${Number.isFinite(d)?d:'∞'}</th>`+tails.map((a,j)=>`<td data-d="${d}" data-j="${j}">${tcrit(a,d).toFixed(3)}</td>`).join('')+'</tr>';});
+  t.innerHTML=h+'</tbody>';
+  function look(){t.querySelectorAll('.hi,.hirow,.hicol').forEach(e=>e.classList.remove('hi','hirow','hicol'));let d=parseInt($('t-df').value,10);const j=+$('t-col').value;if(!(d>=1)){$('t-out').textContent='Type the degrees of freedom.';return;}
+    const use=dfs.filter(x=>x<=d).pop();const cell=t.querySelector(`td[data-d="${use}"][data-j="${j}"]`);t.querySelectorAll(`tr[data-d="${use}"] > *`).forEach(e=>e.classList.add('hirow'));t.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('hicol'));cell.classList.add('hi');
+    $('t-out').textContent=`With ${d} degrees of freedom and ${tails[j].toFixed(3).slice(1)} in one tail, t = ${tcrit(tails[j],d).toFixed(3)}`+(use!==d?` (the table's nearest row below is ${Number.isFinite(use)?use:'∞'}: ${cell.textContent}).`:'.')+` The normal value for the same tail is ${invPhi(1-tails[j]).toFixed(3)}.`;}
+  $('t-df').addEventListener('input',look);$('t-col').addEventListener('change',look);t.addEventListener('click',e=>{const c=e.target.closest('td[data-d]');if(!c)return;if(c.dataset.d!=='Infinity')$('t-df').value=c.dataset.d;$('t-col').value=c.dataset.j;look();});look();})();
+
+/* ============================================================ settings loaders, code toggle, copy, the Tables switch, the short-course setting, links */
+const LABS={null:[dApply,'lab-null'],two:[gApply,'lab-two'],pair:[pApply,'lab-pair'],dummy:[rApply,'lab-dummy']};
+function openFor(id){const d=$(id).closest('details');if(d)d.open=true;}
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;openFor(go[1]);go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const tabs=[...document.querySelectorAll('details.tables')];const sw=$('show-tables');
+  if(sw){sw.addEventListener('change',()=>tabs.forEach(d=>{d.open=sw.checked;}));tabs.forEach(d=>d.addEventListener('toggle',()=>{sw.checked=tabs.length>0&&tabs.every(x=>x.open);}));}
+  const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  go[0](s);if(q.get('ols')==='1'&&btn.dataset.lab==='dummy')rSet(OLS.b0,OLS.b1,true);
+  if(q.get('run')==='1'&&btn.dataset.lab==='null')dRun(false);
+  requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 9: Sampling Distributions and the Central Limit Theorem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U09%20-%20Sampling%20Distributions%20and%20the%20Central%20Limit%20Theorem.pptx" download>Download the Unit 9 slides</a></p>
+<h1>Sampling distributions and the central limit theorem</h1>
+<p class="lede">A sample mean is one draw from a distribution of its own: the distribution of the means of all the samples you could have taken. This lab builds that sampling distribution three ways. It lists every possible sample from a population of four, it simulates thousands of samples from populations that look nothing like a bell curve, and it uses the result to say how likely a given sample mean is.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: every possible sample</a></li>
+  <li><a href="#part2">Part 2: the simulation</a></li>
+  <li><a href="#part3">Part 3: standard deviation and standard error</a></li>
+  <li><a href="#part4">Part 4: two standard errors</a></li>
+  <li><a href="#part5">Part 5: how likely is this sample mean?</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. The solutions quote the numbers for the seeds the settings buttons load; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which ones are assigned.</p>
+<div class="coursebar">
+  <label class="check"><input type="checkbox" id="show-tables"> Show table-based material</label>
+  <span class="hint">This page opens without it. The table-based material works the probabilities of Part 5 from a printed z-table, as the slides marked Tables do. Nothing else on the page depends on it.<span class="short-only" hidden> In this course it is not assigned.</span></span>
+</div>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Every possible sample</h2>
+<p>A statistic such as the sample mean is a random variable: its value depends on which members of the population happen to land in the sample. The probability distribution of a statistic is called its sampling distribution. When the population is small enough, the sampling distribution can be built by hand: list every sample that could be drawn, compute the mean of each, and count.</p>
+<p>The panel does this for the example in the slides: a population of four people aged 18, 20, 22 and 24, sampled two at a time with replacement. Because these four values are the whole population, its mean and standard deviation divide by <span class="math">N</span>:</p>
+<div class="formula"><p><span class="math">μ = Σx <span class="r">/</span> N</span> <span class="r">and</span> <span class="math">σ = √( Σ(x − μ)² <span class="r">/</span> N )</span></p></div>
+
+<section class="lab" id="lab-all" aria-label="Interactive: every possible sample from a population of four values">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The population: four values</span>
+      <div class="params">
+        <div class="g"><span>A</span><input type="number" id="a-v0" value="18" step="1" aria-label="Value A"></div>
+        <div class="g"><span>B</span><input type="number" id="a-v1" value="20" step="1" aria-label="Value B"></div>
+        <div class="g"><span>C</span><input type="number" id="a-v2" value="22" step="1" aria-label="Value C"></div>
+        <div class="g"><span>D</span><input type="number" id="a-v3" value="24" step="1" aria-label="Value D"></div>
+      </div>
+      <div class="hint">The slides' example: the ages of four people. Change any value to see what stays true.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Sample size <span class="math">n</span></span>
+      <div class="seg" role="group" aria-label="Sample size" id="a-n">
+        <button type="button" data-n="1">1</button>
+        <button type="button" data-n="2" aria-pressed="true">2</button>
+        <button type="button" data-n="3">3</button>
+      </div>
+      <div class="hint">Samples are drawn with replacement, so there are 4<sup>n</sup> equally likely samples.</div>
+    </div>
+    <div class="statusline" id="a-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="a-grid-title">All 16 samples of size 2 and their means</h3>
+      <div class="cmp-wrap" id="a-grid"></div>
+      <p class="cap">Click a mean, in the grid or in the frequency table, to highlight every sample that produces it and its bar in the plot.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>The population</h3>
+        <canvas id="a-pop" role="img" aria-label="Bar chart of the probability of each population value"></canvas>
+        <div class="legend"><span><i class="bar popbar"></i>probability of each value</span><span><i class="truth dash"></i>population mean μ</span></div>
+      </div>
+      <div class="panel">
+        <h3 id="a-samp-title">The sampling distribution of the mean, n = 2</h3>
+        <canvas id="a-samp" role="img" aria-label="Bar chart of the probability of each possible sample mean"></canvas>
+        <div class="legend"><span><i class="bar"></i>probability of each sample mean</span><span><i class="truth dash"></i>μ</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The population against its sample means</h3>
+      <div class="cmp-wrap"><table class="cmp">
+        <thead><tr><th></th><th>Population</th><th>All possible sample means</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td class="truth" id="at-mu">–</td><td id="at-mm">–</td><td class="fit">μ</td></tr>
+          <tr><td>Standard deviation</td><td class="truth" id="at-sig">–</td><td id="at-sdm">–</td><td class="fit" id="at-se">–</td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap">Both plots use the same axes, so the narrowing from the population to its sample means can be read directly.</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Sixteen samples, seven means <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>values 18, 20, 22, 24</span><span>n = 2</span><button class="b link" data-lab="all" data-load='{"vals":[18,20,22,24],"n":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the grid. Each cell is one sample: the first draw down the side, the second across the top, and the sample's mean in bold. Click the mean 21 to highlight every sample that produces it. Then read the frequency table and compare the two bar charts.</p><details class="sol"><summary>Solution</summary><p>There are 4 × 4 = 16 equally likely samples. The means run from 18 (only the sample 18, 18) to 24 (only 24, 24), and the means 18, 19, 20, 21, 22, 23, 24 occur 1, 2, 3, 4, 3, 2, 1 times. Four samples have the mean 21: (18, 24), (20, 22), (22, 20) and (24, 18), so P(x̄ = 21) = 4/16 = 0.25. The population chart is flat at 0.25 for each age; the sampling distribution is a triangle peaked at 21.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The mean of the sixteen sample means is 21, the same as the population mean. Their standard deviation is 1.581, smaller than the population's 2.236, and equal to 2.236/√2. Switch <span class="math">n</span> to 1 and to 3 and check both facts again.</p><details class="sol"><summary>Solution</summary><p>The mean of the sample means equals μ at every n: sample means are right on average, which is what it means for x̄ to be an unbiased estimator of μ. Their standard deviation is σ/√n: 2.236 at n = 1 (the sampling distribution is the population itself), 2.236/√2 = 1.581 at n = 2 and 2.236/√3 = 1.291 at n = 3, where the 64 samples give ten different means. Neither fact is an approximation. Both hold exactly for every population and every sample size.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The population is flat: each of the four ages has probability 0.25. The sampling distribution at <span class="math">n</span> = 2 is peaked. Why are sample means near 21 more likely than sample means near 18 or 24?</p><details class="sol"><summary>Solution</summary><p>A mean of 18 needs both draws to be the smallest value, and only one sample in sixteen does that. A mean in the middle can be made many ways: a low draw with a high one, or two middling ones. Averaging favors the middle because there are more routes to it. This is the central limit theorem at its smallest scale, and Part 2 lets n grow.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. A population with an outlier <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>values 18, 20, 22, 40</span><span>n = 2, then 3</span><button class="b link" data-lab="all" data-load='{"vals":[18,20,22,40],"n":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings replace the oldest person with a 40-year-old. Read μ and σ, then the mean and standard deviation of the sample means, and look at the shape of the sampling distribution. Then set <span class="math">n</span> to 3.</p><details class="sol"><summary>Solution</summary><p>μ = 25 and σ = 8.775. At n = 2 the sample means still average 25, and their standard deviation is 6.205 = 8.775/√2. The sampling distribution is no longer a symmetric triangle: nine of the sixteen means sit between 18 and 22 (no 40 in the sample), six sit between 29 and 31 (one 40) and one is 40 (both draws). At n = 3 the mean of the 64 sample means is still 25 and their standard deviation is 5.066 = 8.775/√3.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The two exact facts survive the outlier: the mean of the sample means equals μ, and their standard deviation equals σ/√n. The shape does not survive: the sampling distribution is lumpy and lopsided.</p><details class="sol"><summary>Solution</summary><p>Center and spread follow from arithmetic that holds for any population. Shape is a separate matter: it depends on the population and on n. One outlier among four values gives a distribution of means with separate clumps, one for each number of times the outlier was drawn. At n = 3 there are four clumps instead of three and they sit closer together. Part 2 shows what happens when n keeps growing.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Listing every sample works for four people and samples of two or three. A population of 1,000 has a million samples of size two and 10<sup>30</sup> of size ten. For real problems the sampling distribution is never listed. It is described by its mean μ, its standard deviation σ/√n and, when <span class="math">n</span> is large enough, the normal shape that Part 2 demonstrates.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Two histograms: the draws, and the means of the draws</h2>
+<p>Part 1 listed every sample. A population that can take any value in a range has infinitely many, so the panel below draws samples at random instead and builds the sampling distribution one mean at a time.</p>
+<p>The top panel is the population: its pdf is drawn in red, and under it the blocky histogram of the sample you just drew. The dotted amber line is that sample's mean <span class="math">x̄</span>; the dotted red line is the population mean <span class="math">μ</span>. Every time a sample is drawn, its mean is added to the histogram in the bottom panel. The blue curve in the bottom panel is the normal distribution the central limit theorem promises for the mean: centered at <span class="math">μ</span>, with standard deviation <span class="math">σ/√n</span>. Press Run samples and watch the bottom histogram fill in.</p>
+
+<section class="lab" id="lab-clt" aria-label="Interactive: sampling distribution of the mean">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Population</span>
+      <div class="seg wrap" role="group" aria-label="Choose a population shape" id="m-dist">
+        <button type="button" data-dist="uniform" aria-pressed="true">Uniform</button>
+        <button type="button" data-dist="triangular">Triangular</button>
+        <button type="button" data-dist="exponential">Exponential</button>
+      </div>
+      <div class="hint" id="m-formula"></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Parameters</span>
+      <div class="params" id="m-params"></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-n">Sample size <span class="math">n</span> (draws per sample): <span id="m-n-v">100</span></label>
+      <input type="range" id="m-n" min="0" max="900" step="1" value="600">
+      <div class="hint">From 1 to 1,000 on a log scale: the left half runs from 1 to about 30, so the small sizes are easy to pick; every size the experiments use is reachable exactly.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Number of samples</span>
+      <div class="seg" role="group" aria-label="Number of samples" id="m-trials">
+        <button type="button" data-t="100">100</button>
+        <button type="button" data-t="1000">1,000</button>
+        <button type="button" data-t="10000" aria-pressed="true">10,000</button>
+        <button type="button" data-t="100000">100,000</button>
+      </div>
+      <div class="hint">Each sample is <span class="math">n</span> fresh draws from the population; its mean is one observation in the bottom histogram.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-speed">Sampling speed: <span id="m-speed-v">3 samples per second</span></label>
+      <input type="range" id="m-speed" min="0" max="6" step="1" value="1">
+      <div class="hint">Slow enough to watch the draws land in the top histogram and the mean drop into the bottom one. Drag to the right end to finish the run instantly; you can change it while a run is going.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-bins">Bins for the sample means: <span id="m-bins-v">40</span></label>
+      <input type="range" id="m-bins" min="5" max="100" step="1" value="40">
+    </div>
+    <div class="ctl">
+      <span class="t">Axis of the bottom panel</span>
+      <div class="seg" role="group" aria-label="Axis of the bottom panel" id="m-axis">
+        <button type="button" data-axis="fit" aria-pressed="true">Fit the means</button>
+        <button type="button" data-axis="pop">Population scale</button>
+      </div>
+      <div class="hint">Fit the means zooms to <span class="math">μ ± 4.5 σ/√n</span> so the shape is readable at any <span class="math">n</span>. Population scale keeps the top panel's axis so you can see the spread shrink.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="m-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="m-lock"> Lock seed</label>
+      </div>
+      <div class="hint">Locked: Draw one sample and Run samples reuse this seed and the results repeat exactly. Unlocked: each press draws a new seed and shows it here. The first sample of a run is the sample Draw one sample shows.</div>
+    </div>
+    <div class="btns one">
+      <button class="b" type="button" id="m-one">Draw one sample</button>
+      <button class="b primary" type="button" id="m-run">Run samples</button>
+    </div>
+    <div class="statusline" id="m-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="m-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="m-top-title">One sample of 100 draws from the population</h3>
+      <canvas id="m-top" class="mid" role="img" aria-label="The population density with the histogram of the current sample underneath it, the sample mean and the population mean marked"></canvas>
+      <div class="panelbar">
+        <div class="legend"><span><i class="bar"></i>this sample's draws</span><span><i class="truth"></i>population pdf</span><span><i class="mean"></i>sample mean x̄</span><span><i class="truth dash"></i>population mean μ</span></div>
+        <div class="panelctl" aria-label="Quick controls for the top panel">
+          <div class="sp"><input type="range" class="speed" id="m-speed-t" min="0" max="6" step="1" value="1" aria-label="Sampling speed"><span id="m-speed-t-v">3 samples / s</span></div>
+          <button class="b sm one" type="button" id="m-one-t">Draw one sample</button>
+          <button class="b sm primary run" type="button" id="m-run-t">Run samples</button>
+        </div>
+      </div>
+      <div class="draws" id="m-draws"></div>
+    </div>
+    <div class="panel">
+      <h3 id="m-bot-title">Histogram of the sample means</h3>
+      <canvas id="m-bot" class="hero" role="img" aria-label="Histogram of the sample means with the normal distribution predicted by the central limit theorem overlaid"></canvas>
+      <div class="panelbar">
+        <div class="legend"><span><i class="bar"></i>sample means (one per sample)</span><label class="lgck"><input type="checkbox" id="m-show-normal" checked><i class="fit"></i>normal with mean μ and sd σ/√n</label><label class="lgck"><input type="checkbox" id="m-show-pop" checked><i class="truth dash"></i>population pdf</label><label class="lgck"><input type="checkbox" id="m-band"><i class="band"></i>μ ± 2 standard errors</label><span><i class="mean"></i>latest mean dropped in</span></div>
+        <div class="panelctl" aria-label="Quick controls for the bottom panel">
+          <div class="sp"><input type="range" class="speed" id="m-speed-b" min="0" max="6" step="1" value="1" aria-label="Sampling speed"><span id="m-speed-b-v">3 samples / s</span></div>
+          <button class="b sm one" type="button" id="m-one-b">Draw one sample</button>
+          <button class="b sm primary run" type="button" id="m-run-b">Run samples</button>
+        </div>
+      </div>
+      <p class="cap fixed" id="m-note">Press Run samples to fill this panel.</p>
+    </div>
+    <div class="panel">
+      <h3 id="m-table-title">The sample means against the normal</h3>
+      <div class="cmp-wrap"><table class="cmp" id="m-table">
+        <thead><tr><th></th><th>Observed (sample means)</th><th>Normal limit (CLT)</th><th>Exact for n draws</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td id="mt-mean">–</td><td class="fit" id="mt-mean-n">–</td><td class="truth" id="mt-mean-x">–</td></tr>
+          <tr><td>Standard deviation</td><td id="mt-sd">–</td><td class="fit" id="mt-sd-n">–</td><td class="truth" id="mt-sd-x">–</td></tr>
+          <tr><td>Skewness</td><td id="mt-skew">–</td><td class="fit" id="mt-skew-n">–</td><td class="truth" id="mt-skew-x">–</td></tr>
+          <tr><td>Excess kurtosis</td><td id="mt-kurt">–</td><td class="fit" id="mt-kurt-n">–</td><td class="truth" id="mt-kurt-x">–</td></tr>
+          <tr><td>Share within μ ± 1.96 σ/√n</td><td id="mt-in">–</td><td class="fit" id="mt-in-n">–</td><td class="truth" id="mt-in-x">–</td></tr>
+          <tr><td>Share within μ ± 2 σ/√n</td><td id="mt-in2">–</td><td class="fit" id="mt-in2-n">–</td><td class="truth" id="mt-in2-x">–</td></tr>
+          <tr><td>Share below / above μ ± 2 σ/√n</td><td id="mt-tails">–</td><td class="fit" id="mt-tails-n">–</td><td class="truth" id="mt-tails-x">–</td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap" id="m-table-cap">The Observed column is computed from the sample means collected so far. The Normal column is what the central limit theorem says they approach. The Exact column is what the mean of n draws from this particular population actually has: its skewness is the population's skewness divided by √n, and its excess kurtosis is the population's divided by n. The last two rows count the sample means inside the band of two standard errors and on each side of it; Part 4 uses them.</p>
+    </div>
+  </div>
+</section>
+
+<h3 id="controls">What the controls are doing</h3>
+<p>Two histograms, two different things being counted. The top histogram counts draws: each bar is how many of the <span class="math">n</span> values in the current sample fell in that bin. The bottom histogram counts samples: each bar is how many of the samples so far had a mean in that bin. One sample contributes <span class="math">n</span> draws to the top and exactly one number to the bottom. The top histogram is thrown away and rebuilt with every sample; the bottom one accumulates.</p>
+<div class="elements">
+  <div><b>Population and parameters</b><span>The rule the draws come from. Its pdf is the red curve in the top panel. Uniform is flat; triangular is a tent whose peak you can push to one side; exponential piles up at zero with a long right tail.</span></div>
+  <div><b>Sample size n</b><span>How many draws are averaged to make one sample mean, from 1 to 1,000 on a log-scaled slider. This is the quantity the central limit theorem is about. At <span class="math">n</span> = 1 nothing is averaged and the bottom histogram is just the population again. Changing <span class="math">n</span> clears the collected means, since they belonged to a different sampling distribution.</span></div>
+  <div><b>Number of samples</b><span>How many sample means the bottom histogram collects. This controls how smooth the bottom histogram is, not its shape; its shape is set by the population and <span class="math">n</span>.</span></div>
+  <div><b>Sampling speed</b><span>At the slow settings each sample is played in two steps: the draws land in the top histogram one after another, then the mean appears and drops into the bottom panel. The right end of the slider finishes the run at once. Run samples becomes Stop while a run is going; stopping keeps the means collected so far.</span></div>
+  <div><b>Axis of the bottom panel</b><span>Fit the means zooms the bottom axis to the range the means actually occupy, so the shape can be judged at any <span class="math">n</span>. Population scale keeps the top panel's axis, so the shrinking of the spread is what you see.</span></div>
+  <div><b>Quick controls in each panel</b><span>The small Draw one sample and Run samples buttons and the speed slider at the lower right of each plot are the same controls as in the sidebar, placed where you are looking; moving any one of the three speed sliders moves the others.</span></div>
+  <div><b>Lock seed</b><span>Locked, every run reproduces the same samples in the same order. Unlocked, each press starts from a fresh seed and writes it into the box, so you can lock it later and get the run back.</span></div>
+  <div><b>Legend checkboxes</b><span>The entries under the bottom plot with a checkbox switch that element on and off: the normal curve, the population pdf, and the shaded band of two standard errors either side of <span class="math">μ</span>.</span></div>
+</div>
+<p>Both histograms are drawn on the density scale, so a pdf can be laid directly on top of them. A bar's height is its count divided by the number of things counted and the bin width, which makes the areas of the bars sum to one:</p>
+<div class="formula"><p><span class="math"><span class="r">top panel:</span> count<sub>j</sub> <span class="r">/</span> (n · w) &nbsp;&nbsp; <span class="r">bottom panel:</span> count<sub>j</sub> <span class="r">/</span> (T · w)</span>, <span class="r">where</span> <span class="math">T</span> <span class="r">is the number of samples collected so far and</span> <span class="math">w</span> <span class="r">is the bin width.</span></p></div>
+<p>The central limit theorem says what the bottom histogram converges to. Take <span class="math">n</span> independent draws from any population with a finite mean <span class="math">μ</span> and standard deviation <span class="math">σ</span>, and average them. Then the sample mean has:</p>
+<div class="formula">
+  <p><span class="math"><span class="r">E</span>[x̄] = μ</span>, <span class="r">exactly, for every</span> <span class="math">n</span></p>
+  <p><span class="math"><span class="r">sd</span>[x̄] = σ/√n</span>, <span class="r">exactly, for every</span> <span class="math">n</span> <span class="r">(the standard error of the mean)</span></p>
+  <p><span class="math">(x̄ − μ)/(σ/√n) → <span class="r">Normal</span>(0, 1)</span> <span class="r">as</span> <span class="math">n</span> <span class="r">grows, whatever the population's shape</span></p>
+</div>
+<p>The first two lines are not approximations and the bottom table checks them: the observed mean and standard deviation of the sample means sit next to <span class="math">μ</span> and <span class="math">σ/√n</span> at every <span class="math">n</span>. The third line is the limit. The table gives you two ways to see how far from the limit you are. Skewness measures lopsidedness (zero for a normal) and excess kurtosis measures how heavy the tails are relative to a normal (zero for a normal). For a mean of <span class="math">n</span> draws they are exactly the population's skewness divided by <span class="math">√n</span> and the population's excess kurtosis divided by <span class="math">n</span>, which is why a lopsided population needs a larger <span class="math">n</span> than a symmetric one, and why the "<span class="math">n</span> ≥ 30" rule you may have seen is a rule of thumb rather than a theorem. The next row reports the share of sample means within 1.96 standard errors of <span class="math">μ</span>; for a normal that share is 95%. The rows after it do the same count with two standard errors, the working value this course uses, and Part 4 returns to them: they are the fact behind every confidence interval and hypothesis test for a mean in Unit 10.</p>
+<div class="block gotcha"><p class="tag">Gotcha</p><p>The theorem is about the mean of the draws, not the draws. Taking a bigger sample does not make the population normal, and it does not make the top histogram normal: at <span class="math">n</span> = 100 the top histogram of an exponential population is a clean picture of an exponential. What becomes normal is the thing in the bottom panel, the distribution of <span class="math">x̄</span> across repeated samples, and it does so while its spread shrinks like <span class="math">1/√n</span>.</p></div>
+
+<h3 id="experiments">Guided experiments</h3>
+<p>Each experiment loads settings into the lab above. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp3">
+  <h3>3. One draw per sample <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Exponential(λ = 1)</span><span>n = 1</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"exponential","params":{"lambda":1},"n":1,"trials":10000,"bins":40,"axis":"fit","seed":123,"lock":true,"speed":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Run samples and watch about ten samples at 3 per second: a single draw lands in the top histogram, its "mean" is the draw itself, and it drops into the bottom panel. Then drag the speed to instant and let the 10,000 finish. Compare the bottom histogram with the red population pdf drawn faintly behind it, and read the table.</p><details class="sol"><summary>Solution</summary><p>With seed 123 the first sample is the single draw 1.548, so the first mean dropped into the bottom panel is 1.548. After 10,000 samples the bottom histogram traces the exponential pdf itself, not the blue normal: observed mean 1.012 against μ = 1, standard deviation 1.027 against σ/√1 = 1, skewness 2.085 against the exact 2.000 (and 0 for a normal), excess kurtosis 6.300 against the exact 6.000 (and 0 for a normal), and 94.8% of the means within μ ± 1.96σ.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With <span class="math">n</span> = 1 the bottom histogram is the population again: it hugs the faint red curve, not the blue one, and the Observed column matches the Exact column, with a skewness near 2 and an excess kurtosis near 6.</p><details class="sol"><summary>Solution</summary><p>Averaging one draw changes nothing, so the "sample mean" has exactly the population's distribution, and the Exact column reduces to the population's own moments (skewness 2/√1 = 2, excess kurtosis 6/1 = 6). The blue curve is what the theorem promises in the limit, and n = 1 is as far from the limit as you can be. The 94.8% share within ±1.96σ is a coincidence of this distribution: for an exponential, μ − 1.96σ is negative, so the interval runs from 0 to 2.96 and contains 1 − e<sup>−2.96</sup> = 94.8% of the population. The normal's 95% comes from a symmetric interval; this one is all right tail.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The first two lines of the theorem, <span class="math">E[x̄] = μ</span> and <span class="math">sd[x̄] = σ/√n</span>, hold exactly at <span class="math">n</span> = 1. Check them in the table. Which of the five rows are about where the means are centered and how spread out they are, and which are about the shape? Which rows should change as <span class="math">n</span> grows, and which should not?</p><details class="sol"><summary>Solution</summary><p>Mean and standard deviation describe center and spread; skewness, excess kurtosis and the share within ±1.96 standard errors describe shape. At n = 1 the observed mean (1.012) and standard deviation (1.027) already match their theoretical values (1 and 1) up to Monte Carlo error. As n grows the center should not move (E[x̄] = μ at every n), the standard deviation should fall as σ/√n, and the shape rows should move toward the normal's values: skewness and excess kurtosis toward 0, the share toward 95%. The center row is the only one that never changes.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. Averaging a lopsided population <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Exponential(λ = 1)</span><span>n = 2, then 5, 10, 30, 100</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"exponential","params":{"lambda":1},"n":2,"trials":10000,"bins":40,"axis":"fit","seed":123,"lock":true,"speed":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>At <span class="math">n</span> = 2, watch a few samples at 3 per second: two draws land in the top histogram, the amber mean line appears between them, and the mean drops into the bottom panel. Finish the run at instant speed and record the skewness and excess kurtosis. Repeat at <span class="math">n</span> = 5, 10, 30 and 100. At each size, compare the Observed column with the Exact column and with the Normal column.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples, observed skewness / excess kurtosis (exact in parentheses): n = 2 gives 1.492 / 3.463 (1.414 / 3.000); n = 5 gives 0.934 / 1.300 (0.894 / 1.200); n = 10 gives 0.638 / 0.644 (0.632 / 0.600); n = 30 gives 0.375 / 0.210 (0.365 / 0.200); n = 100 gives 0.210 / 0.090 (0.200 / 0.060). The standard deviation of the means falls 0.711, 0.451, 0.320, 0.185, 0.101 against σ/√n = 0.707, 0.447, 0.316, 0.183, 0.100, while the mean of the means stays at 1.00 throughout. The first sample at n = 2 is the draws 1.548 and 0.197 with mean 0.872.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The skewness falls by about √5 ≈ 2.2 from <span class="math">n</span> = 2 to <span class="math">n</span> = 10 and by about √10 ≈ 3.2 from 10 to 100; the excess kurtosis falls by about 5 and then by about 10. At <span class="math">n</span> = 30 the bottom histogram still leans visibly right and the skewness is still near 0.37, not 0. At <span class="math">n</span> = 100 the histogram sits on the blue curve almost everywhere.</p><details class="sol"><summary>Solution</summary><p>The Exact column is the rule: skewness 2/√n and excess kurtosis 6/n for this population. From n = 2 to n = 10 the exact skewness goes 1.414 → 0.632, a factor of √5, and the exact kurtosis 3.0 → 0.6, a factor of 5; from 10 to 100 the factors are √10 and 10. The observed values track the exact ones to within Monte Carlo error (the kurtosis at n = 2, 3.46 against 3.00, is the noisiest because kurtosis is a fourth moment and the exponential's tail feeds it). At n = 30 the exact skewness 0.365 is a third of the population's: the n ≥ 30 rule of thumb leaves a clearly skewed sampling distribution for a population this lopsided. At n = 100 it is 0.2, which the eye can no longer separate from the normal at this histogram resolution.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The population never changed between these runs; only the number of draws being averaged did. What is it about averaging that pulls a lopsided distribution toward a symmetric one? Think about what has to happen to get a sample mean far out in the right tail when <span class="math">n</span> = 2, and when <span class="math">n</span> = 100.</p><details class="sol"><summary>Solution</summary><p>A sample mean far into the right tail needs the whole sample to be large on average. At n = 2 that takes one or two big draws, which the exponential supplies often, so the means inherit the population's long tail. At n = 100 it takes a hundred draws that are large on average; a few big ones are diluted by the other ninety-odd, which cluster near the center, so extreme means become rare on both sides at the same rate. Averaging cancels the independent accidents of individual draws, and what survives is the common center plus small, symmetric wobble. The skewness formula says exactly how fast: the lopsidedness dies like 1/√n because it is a third-moment effect that averages out faster than the spread does.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. A flat population <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Uniform(0, 1)</span><span>n = 1, then 2, 5, 30</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"uniform","params":{"a":0,"b":1},"n":1,"trials":10000,"bins":40,"axis":"fit","seed":123,"lock":true,"speed":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Run 10,000 samples at <span class="math">n</span> = 1 and describe the bottom histogram. Then <span class="math">n</span> = 2: watch a few samples slowly, then finish. Then <span class="math">n</span> = 5 and <span class="math">n</span> = 30. At each size, note the shape of the bottom histogram and the last row of the table.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples: n = 1 gives a flat histogram (the population), skewness 0.004, excess kurtosis −1.200, and 100% of the means inside μ ± 1.96σ. n = 2 gives a triangle peaked at 0.5, kurtosis −0.534 (exact −0.600), share 96.0%. n = 5 gives a bell that already sits on the blue curve, kurtosis −0.290 (exact −0.240), share 95.5%. n = 30 gives kurtosis −0.075 (exact −0.040), share 94.9%. The standard deviations are 0.288, 0.202, 0.129, 0.053 against σ/√n = 0.289, 0.204, 0.129, 0.053. The first sample at n = 2 is 0.787 and 0.179, mean 0.483.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At <span class="math">n</span> = 2 the bottom histogram is a triangle, not a bell and not flat. At <span class="math">n</span> = 5 it is already hard to tell from the blue curve. The share within ±1.96 standard errors is 100% at <span class="math">n</span> = 1 and falls toward 95% as <span class="math">n</span> grows.</p><details class="sol"><summary>Solution</summary><p>The mean of two uniform draws has a triangular distribution: a mean near 0.5 can come from many pairs (0.1 with 0.9, 0.4 with 0.6, …) while a mean near 1 needs both draws near 1, so the density rises linearly to the center and falls linearly away from it. The uniform's skewness is 0 at every n, so the only shape quantity that has to converge is the excess kurtosis, −1.2/n, and it is already −0.24 at n = 5. That is why a flat population needs far fewer draws than a lopsided one. The 100% at n = 1 is because 1.96 × 0.289 = 0.566 exceeds half the width of the population, so the interval 0.5 ± 0.566 covers every possible draw; the share can only be 95% once the means have normal-shaped tails to fall outside it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Compare the <span class="math">n</span> you needed for a flat population to look normal with the <span class="math">n</span> you needed for the exponential in experiment 4. Which population feature decides how large <span class="math">n</span> has to be? Use the Exact column to answer.</p><details class="sol"><summary>Solution</summary><p>Skewness is the feature that decides. The Exact column gives skewness γ<sub>1</sub>/√n and excess kurtosis γ<sub>2</sub>/n, and the slowly dying term is the skewness, since 1/√n shrinks much more slowly than 1/n. The uniform has γ<sub>1</sub> = 0, so its only departure from normal is the kurtosis −1.2/n, gone by n = 5 or 10. The exponential has γ<sub>1</sub> = 2, so it takes n = 100 to bring the skewness down to 0.2 and n = 400 to bring it to 0.1. Heavy tails (large γ<sub>2</sub>) matter too, but at the 1/n rate; a symmetric population with fat tails converges faster than a thin-tailed but lopsided one.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Skewed the other way <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>Triangular(0, 10, peak 9)</span><span>n = 1, then 2, 10, 30</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"triangular","params":{"a":0,"b":10,"c":9},"n":1,"trials":10000,"bins":40,"axis":"fit","seed":123,"lock":true,"speed":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The peak sits near the top of the range, so the tail runs to the left. Run 10,000 samples at <span class="math">n</span> = 1, 2, 10 and 30 and record the skewness each time. Then move the peak <span class="math">c</span> to 5 and run <span class="math">n</span> = 2 again.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples, peak at 9: n = 1 gives skewness −0.533 (exact −0.545), excess kurtosis −0.609; n = 2 gives −0.431 (exact −0.385); n = 10 gives −0.169 (exact −0.172); n = 30 gives −0.083 (exact −0.099). The mean of the means stays near μ = 6.333 (6.351, 6.350, 6.343, 6.333) while the standard deviation falls 2.237, 1.576, 0.713, 0.415 against σ/√n = 2.248, 1.590, 0.711, 0.411. With the peak moved to 5 the population is symmetric, the exact skewness is 0 at every n, and the bottom histogram is symmetric even at n = 2.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The skewness is negative and shrinks in magnitude as <span class="math">n</span> grows, at the same 1/√n rate as the exponential's positive skewness. With the peak at the center the skewness is zero at every <span class="math">n</span>.</p><details class="sol"><summary>Solution</summary><p>The direction of the lopsidedness does not matter to the theorem; its size does. A left tail gives negative skewness, and the mean of n draws has skewness γ<sub>1</sub>/√n whatever the sign of γ<sub>1</sub>: −0.545 → −0.385 → −0.172 → −0.099 for n = 1, 2, 10, 30. The population's γ<sub>1</sub> of −0.545 is about a quarter of the exponential's 2, which is why the triangular looks normal at n = 10 while the exponential does not until n = 100. Moving the peak to the center makes a = 0, b = 10, c = 5 symmetric, γ<sub>1</sub> = 0, and the mean of even two draws is symmetric; only the excess kurtosis (−0.6/n) remains to converge.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. How many samples does the picture need? <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>Uniform(0, 1)</span><span>n = 5</span><span>100 samples, then 1,000, 10,000, 100,000</span><span>unlocked</span><button class="b link" data-lab="clt" data-load='{"dist":"uniform","params":{"a":0,"b":1},"n":5,"trials":100,"bins":40,"axis":"fit","seed":123,"lock":false,"speed":6}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the seed unlocked, run 100 samples three times and look at the bottom histogram each time. Then run 1,000, 10,000 and 100,000 samples. Finally lock the seed and run 100,000 twice.</p><details class="sol"><summary>Solution</summary><p>At 100 samples the bottom histogram is ragged and differs on every run: with seeds 123, 7, 42 and 2026 the observed skewness came out 0.090, 0.239, −0.127 and −0.192 and the share within ±1.96 standard errors 96%, 94%, 97% and 94%, even though the exact skewness is 0 and the exact kurtosis −0.24 at every run. Seed 123 locked: 1,000 samples give skewness 0.016 and kurtosis −0.259; 10,000 give 0.017 and −0.290; 100,000 give 0.004 and −0.232 (exact −0.240), with 95.2% within ±1.96 standard errors. Two locked runs of 100,000 agree to every digit.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The number of samples changes how smooth the bottom histogram is and how far the Observed column wanders from the Exact column; it does not change the shape the histogram is converging to. The shape is set by the population and by <span class="math">n</span>, and only <span class="math">n</span> moves it toward normal.</p><details class="sol"><summary>Solution</summary><p>Two different limits are at work. The number of samples T is a Monte Carlo sample size: it governs how well the histogram estimates the true sampling distribution of x̄ for this n, with an error that falls like 1/√T, which is why 100 samples give a ragged, run-dependent histogram and 100,000 give a smooth one that two seeds would agree on. The sample size n governs what that true sampling distribution is, and only n moves it toward the normal. More samples at n = 5 make an ever cleaner picture of the n = 5 distribution, whose exact kurtosis is −0.24 no matter how many samples you take.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The two sizes are easy to confuse because both are "more data". <span class="math">n</span> is the size of one sample, the number being averaged, and it appears in the theorem. The number of samples is how many times this page repeats the experiment, and it appears nowhere in the theorem; it is a property of the simulation, not of the sampling distribution. In practice you get one sample of size <span class="math">n</span>, never ten thousand of them; the theorem tells you what the histogram of the other 9,999 would have looked like, which is what lets you put a standard error on the one mean you have.</p></div>
+</div>
+
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Standard deviation and standard error</h2>
+<p>Two different spreads are in play, and they are easy to mix up. The standard deviation <span class="math">σ</span> says how far individual members of the population sit from <span class="math">μ</span>. The standard error says how far sample means sit from <span class="math">μ</span>. The first is a fact about the population and does not change with the size of your sample. The second shrinks as the sample grows, and it is never larger than <span class="math">σ</span>.</p>
+<div class="formula"><p><span class="r">standard error of the mean</span> <span class="math">= σ <span class="r">/</span> √n</span></p></div>
+<p>The panel plots the standard error against <span class="math">n</span>. The curve falls steeply at first and then flattens: the standard error declines as <span class="math">n</span> increases, but at a decreasing rate.</p>
+
+<section class="lab" id="lab-se" aria-label="Interactive: the standard error against the sample size">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="s-sigma">Population standard deviation <span class="math">σ</span></label>
+      <input type="number" id="s-sigma" value="1" min="0" step="0.5">
+    </div>
+    <div class="ctl">
+      <label class="t" for="s-n">Sample size <span class="math">n</span>: <span id="s-n-v">25</span></label>
+      <input type="range" id="s-n" min="1" max="400" step="1" value="25">
+      <div class="hint">The amber point is your <span class="math">n</span>. The gray point, when it fits on the axis, is four times that sample size.</div>
+    </div>
+    <div class="statusline" id="s-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="s-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The standard error of the mean against the sample size</h3>
+      <canvas id="s-plot" class="mid" role="img" aria-label="Curve of the standard error, sigma over root n, against the sample size n, with the chosen sample size marked"></canvas>
+      <div class="legend"><span><i class="fit"></i>σ/√n</span><span><i class="dot ambdot"></i>your n</span><span><i class="dot"></i>four times your n</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard deviation σ</div><div class="v truth" id="ss-sigma">–</div></div>
+        <div class="stat"><div class="k">Sample size n</div><div class="v" id="ss-n">–</div></div>
+        <div class="stat"><div class="k">Standard error σ/√n</div><div class="v fit" id="ss-se">–</div></div>
+        <div class="stat"><div class="k">Standard error as a share of σ</div><div class="v" id="ss-ratio">–</div></div>
+      </div>
+      <p class="cap">To halve this standard error the sample has to grow to n = <span id="ss-half">–</span>.</p>
+    </div>
+  </div>
+</section>
+
+<p>Experiment 8 uses the simulation in Part 2, and its settings button takes you there. Experiment 9 uses the panel above.</p>
+
+<div class="exp" id="exp8">
+  <h3>8. The spread shrinks like 1/√n <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Exponential(λ = 1)</span><span>n = 1, then 4, 16, 64</span><span>population scale</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"exponential","params":{"lambda":1},"n":1,"trials":10000,"bins":40,"axis":"pop","seed":123,"lock":true,"speed":6}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The bottom axis is now the same as the top axis and the speed is instant. Run 10,000 samples at <span class="math">n</span> = 1, 4, 16 and 64 (drag the slider until its label reads 4, 16 and 64; each is four times the last). At each size, read the standard deviation of the means and watch what happens to the bottom histogram.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples, standard deviation of the means: n = 1 gives 1.027, n = 4 gives 0.505, n = 16 gives 0.251, n = 64 gives 0.126, against σ/√n = 1, 0.5, 0.25, 0.125. Each fourfold increase in n halves the spread. On the population scale the bottom histogram collapses from the full exponential at n = 1 into a narrow spike at μ = 1 by n = 64, and the blue curve becomes a spike with it; switch the axis to Fit the means to see that the spike is a bell.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Multiplying <span class="math">n</span> by 4 divides the standard deviation of the means by 2, and the means pile up ever more tightly around <span class="math">μ</span> = 1. The mean of the means does not move.</p><details class="sol"><summary>Solution</summary><p>sd[x̄] = σ/√n is exact, so quadrupling n halves the standard error: 1 → 0.5 → 0.25 → 0.125 for σ = 1. The observed values are within 1–3% of these, which is the Monte Carlo error of estimating a standard deviation from 10,000 values. The center never moves because E[x̄] = μ at every n. This is the law of large numbers seen from the central limit theorem's side: the mean of a large sample is close to μ because its sampling distribution is a normal whose spread goes to zero.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>To cut the standard error of a sample mean in half you need four times the data; to cut it to a tenth you need a hundred times the data. Suppose a survey of 400 people gives a sample mean with a standard error of $500. How many people would it take to get the standard error down to $100? What does this say about the cost of precision?</p><details class="sol"><summary>Solution</summary><p>Standard error scales as 1/√n, so going from $500 to $100 is a factor of 5 in precision and needs 5² = 25 times the data: 10,000 people. Precision is bought at a quadratic price: each additional digit of accuracy costs a hundredfold more observations than the last, which is why survey designers settle for a tolerable standard error rather than a tiny one, and why a modest increase in sample size buys much less than it seems it should.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. One population, many standard errors <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>σ = 15</span><span>n = 1, then 9, 36, 100, 225</span><button class="b link" data-lab="se" data-load='{"sigma":15,"n":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A test score has a population standard deviation of 15 points. Drag <span class="math">n</span> to 1, 9, 36, 100 and 225 and record the standard error of the mean score at each sample size.</p><details class="sol"><summary>Solution</summary><p>15/√1 = 15, 15/√9 = 5, 15/√36 = 2.5, 15/√100 = 1.5 and 15/√225 = 1. The standard deviation of the population is 15 in every row; only the standard error changes. At n = 1 the two are the same number, because the "mean" of one score is the score.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The standard error is never larger than σ, and the first few observations buy the most: going from 1 score to 9 cuts the standard error by 10 points, while going from 100 to 225 cuts it by half a point.</p><details class="sol"><summary>Solution</summary><p>σ/√n equals σ at n = 1 and falls from there, so it cannot exceed σ. The curve is steep where n is small and nearly flat where n is large: from 1 to 9 the standard error falls from 15 to 5, and from 100 to 225, which is 125 more scores, it falls only from 1.5 to 1. That is the decreasing rate the plot shows.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A classmate says: "A bigger sample makes the data less spread out." What is right about this, and what is wrong?</p><details class="sol"><summary>Solution</summary><p>What is wrong: the data are as spread out as ever. Individual scores vary around μ with standard deviation σ = 15 whether you collect 9 of them or 225, and the top histogram in Part 2 stays as wide as the population at every n. What is right: the mean of the data is less spread out. A sample mean from 225 scores varies from sample to sample with a standard error of 1 point, against 5 points for a sample of 9. Standard deviation describes observations; standard error describes sample means.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Two standard errors</h2>
+<p>Once the sampling distribution is close to normal, the empirical rule from Unit 8 applies to sample means: about 95% of them fall within two standard errors of <span class="math">μ</span>. The exact multiplier for 95% is 1.96. Two is the working value this course uses, and it covers 95.4%.</p>
+<div class="formula"><p><span class="math"><span class="r">P</span>( μ − 2σ/√n ≤ x̄ ≤ μ + 2σ/√n ) ≈ 0.95</span></p></div>
+<p>These experiments use the simulation in Part 2. Ticking "μ ± 2 standard errors" in the legend under its bottom plot shades that band, and the last three rows of its table count the simulated means inside the band and on each side of it. Each settings button below takes you there with the band switched on.</p>
+
+<div class="exp" id="exp10">
+  <h3>10. Count the means inside the band <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Exponential(λ = 1)</span><span>n = 30, then 100</span><span>band shown</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"exponential","params":{"lambda":1},"n":30,"trials":10000,"bins":40,"axis":"fit","seed":123,"lock":true,"speed":6,"band":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Run the 10,000 samples at <span class="math">n</span> = 30. Read the limits of the shaded band from the note under the plot and the share of the means inside it from the table. Repeat at <span class="math">n</span> = 100. Then switch the population to Uniform and run <span class="math">n</span> = 30 once more.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples. Exponential, n = 30: the standard error is 1/√30 = 0.183, the band runs from 0.635 to 1.365, and 95.1% of the sample means are inside it (94.7% within 1.96 standard errors). Exponential, n = 100: standard error 0.100, band 0.800 to 1.200, 95.3% inside. Uniform(0, 1), n = 30: standard error 0.289/√30 = 0.053, band 0.395 to 0.605, 95.3% inside.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In all three runs about 95 of every 100 sample means land within two standard errors of μ, although the three bands have very different widths. The share stays put; the width of the band is what changes with the population and with <span class="math">n</span>.</p><details class="sol"><summary>Solution</summary><p>The band is defined in standard errors, so it rescales itself: it is 0.73 wide for the exponential at n = 30, 0.40 wide at n = 100 and 0.21 wide for the uniform at n = 30. Once the sampling distribution is close to normal, about 95% of it lies within two of its own standard deviations of its center, whatever those are in the units of the problem. That is why one rule serves every problem in which a sample mean appears.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In practice you draw one sample, not ten thousand. If 95% of all the sample means you could get are within two standard errors of <span class="math">μ</span>, what can you say about how far <span class="math">μ</span> is from the one sample mean you have?</p><details class="sol"><summary>Solution</summary><p>"x̄ is within two standard errors of μ" and "μ is within two standard errors of x̄" describe the same distance, so they are true for exactly the same samples. For 95% of the samples you could have drawn, then, the range from x̄ − 2σ/√n to x̄ + 2σ/√n contains μ. That range is the confidence interval of Unit 10. The same distance, measured from a value of μ that someone claims, is the hypothesis test of Unit 10: a sample mean more than two standard errors from the claimed value is one that would turn up less than 5% of the time if the claim were true.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. Which side do the misses fall on? <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>Exponential(λ = 1)</span><span>n = 5, then 30, 100, 400</span><span>band shown</span><span>10,000 samples</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="clt" data-load='{"dist":"exponential","params":{"lambda":1},"n":5,"trials":10000,"bins":40,"axis":"fit","seed":123,"lock":true,"speed":6,"band":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Run 10,000 samples at <span class="math">n</span> = 5 and read the last row of the table: the share of sample means below the band and the share above it. A normal distribution puts 2.3% on each side. Repeat at <span class="math">n</span> = 30, 100 and 400.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples, share below the band / share above it: n = 5 gives 0.0% / 4.1%; n = 30 gives 1.4% / 3.5%; n = 100 gives 1.8% / 2.9%; n = 400 gives 2.4% / 2.8%. The share inside the band is 95.8%, 95.1%, 95.3% and 94.8%, close to 95% throughout.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The total outside the band is close to 5% at every <span class="math">n</span>, but for this right-skewed population the misses are lopsided. At <span class="math">n</span> = 5 every miss is a sample mean that is too high. Only by <span class="math">n</span> = 400 are the two sides close to even.</p><details class="sol"><summary>Solution</summary><p>At n = 5 the lower limit of the band is 1 − 2(0.447) = 0.106, and a mean of five exponential draws almost never falls that low, while the long right tail of the population supplies high means freely. The skewness of the sample mean, 2/√n, is 0.89 at n = 5 and still 0.37 at n = 30, and the tails are where skewness shows. The two-sided share is forgiving because the shortfall on one side is offset by the excess on the other.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>"About 95% within two standard errors" is a statement about both tails together. With a skewed population and a modest <span class="math">n</span> it can be nearly right while the chance of a miss on one particular side is well off 2.5%. Questions about one tail need a larger sample than questions about both.</p></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>How likely is a sample mean like this one?</h2>
+<p>Knowing the sampling distribution lets you put a probability on a sample mean. If <span class="math">x̄</span> is normal with mean <span class="math">μ</span> and standard error <span class="math">σ/√n</span>, the probability that <span class="math">x̄</span> lands in a range is the area under that normal curve over the range. The first step is always the same: measure how far each limit is from <span class="math">μ</span>, in standard errors.</p>
+<div class="formula"><p><span class="math">z = (x̄ − μ) <span class="r">/</span> (σ/√n)</span>, <span class="r">the distance of a sample mean from</span> <span class="math">μ</span> <span class="r">in standard errors</span></p></div>
+<p>The panel does both steps. It converts each limit into standard errors from <span class="math">μ</span> and reports the area under the curve between them. The Simulate button then checks the answer the slow way: it draws 10,000 samples from a population with that mean and standard deviation, lays their means under the curve, and counts the share that fall in the range. Leave a limit empty for a range that is open on that side.</p>
+
+<section class="lab" id="lab-prob" aria-label="Interactive: the probability that a sample mean falls in a range">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Population and sample</span>
+      <div class="params">
+        <div class="g"><span>mean μ</span><input type="number" id="p-mu" value="4.18" step="any" aria-label="Population mean"></div>
+        <div class="g"><span>standard deviation σ</span><input type="number" id="p-sigma" value="0.84" min="0" step="any" aria-label="Population standard deviation"></div>
+        <div class="g"><span>sample size n</span><input type="number" id="p-n" value="50" min="1" max="2000" step="1" aria-label="Sample size"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">The sample mean is between</span>
+      <div class="params">
+        <div class="g"><span>lower limit</span><input type="number" id="p-lo" value="4.26" step="any" placeholder="none" aria-label="Lower limit, empty for none"></div>
+        <div class="g"><span>upper limit</span><input type="number" id="p-hi" value="" step="any" placeholder="none" aria-label="Upper limit, empty for none"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Population shape for the simulation</span>
+      <div class="seg" role="group" aria-label="Population shape for the simulation" id="p-shape">
+        <button type="button" data-shape="normal">Normal</button>
+        <button type="button" data-shape="flat" aria-pressed="true">Flat</button>
+        <button type="button" data-shape="skewed">Skewed</button>
+      </div>
+      <div class="hint">All three have the mean and standard deviation entered above. The shape changes only the simulation, not the normal curve.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="p-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="p-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="p-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="p-sim">Simulate 10,000 sample means</button></div>
+    <div class="statusline" id="p-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="p-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="p-title">The sampling distribution of the sample mean</h3>
+      <canvas id="p-plot" class="hero" role="img" aria-label="Normal curve for the sample mean with the chosen range shaded, and the simulated sample means as a histogram underneath"></canvas>
+      <div class="legend"><span><i class="fit"></i>normal with mean μ and standard error σ/√n</span><span><i class="band"></i>the range asked about</span><span><i class="mean"></i>limits</span><span><i class="bar"></i>simulated sample means</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Standard error σ/√n</div><div class="v fit" id="ps-se">–</div></div>
+        <div class="stat"><div class="k">Lower limit, in standard errors from μ</div><div class="v" id="ps-za">–</div></div>
+        <div class="stat"><div class="k">Upper limit, in standard errors from μ</div><div class="v" id="ps-zb">–</div></div>
+        <div class="stat"><div class="k">Probability from the normal curve</div><div class="v fit" id="ps-p">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Share of the simulated sample means in the range</div><div class="v" id="ps-sim">–</div></div>
+      </div>
+      <p class="cap fixed" id="p-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. Iced coffee: did the promotion work? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>μ = 4.18</span><span>σ = 0.84</span><span>n = 50</span><span>x̄ ≥ 4.26</span><span>flat population</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="prob" data-load='{"mu":4.18,"sigma":0.84,"n":50,"lo":4.26,"hi":null,"shape":"flat","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <p>Before a promotion, a coffee shop's customers spent an average of $4.18 on iced coffee, with a standard deviation of $0.84. A month after the promotion the manager surveys 50 customers, who spent an average of $4.26. If spending had not changed at all, how likely is a sample mean of $4.26 or more?</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the standard error, the distance of $4.26 from μ in standard errors, and the probability from the normal curve. Then press Simulate.</p><details class="sol"><summary>Solution</summary><p>The standard error is 0.84/√50 = 0.1188. The sample mean is (4.26 − 4.18)/0.1188 = 0.67 standard errors above μ, and the area under the curve to the right of it is 0.2503. With seed 123 and a flat population, 0.2518 of the 10,000 simulated sample means are $4.26 or more.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A sample mean of $4.26 or more would turn up in about one sample of 50 customers in four even if average spending were still $4.18. It is less than one standard error above μ, well inside the band of two.</p><details class="sol"><summary>Solution</summary><p>An 8-cent rise looks like evidence until it is set against the standard error of 12 cents: sample means of 50 customers wander that far from μ routinely. The survey result is what you would expect to see fairly often with no change at all, so it does not show that the promotion raised spending. It does not show that the promotion failed either; a sample of 50 is too small to tell an 8-cent change from no change.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>How large would the sample mean have had to be before you would doubt that average spending was still $4.18? Use the two-standard-error band, then check the probability by typing your answer in as the lower limit.</p><details class="sol"><summary>Solution</summary><p>Two standard errors above μ is 4.18 + 2(0.1188) = 4.42. With 4.42 as the lower limit the probability is 0.0217: a sample mean that high or higher would occur in about 2 samples in 100 if nothing had changed. A result that rare under "no change" is a reason to doubt "no change". Unit 10 turns this reasoning into the hypothesis test.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. Airport waiting times: a skewed population <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>μ = 2.983</span><span>σ = 2.451</span><span>n = 36</span><span>2.5 ≤ x̄ ≤ 3.5</span><span>skewed population</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="prob" data-load='{"mu":2.983,"sigma":2.451,"n":36,"lo":2.5,"hi":3.5,"shape":"skewed","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <p>Waiting times at airport security are strongly right-skewed, with a mean of 2.983 minutes and a standard deviation of 2.451 minutes. For a random sample of 36 travelers, what is the probability that the mean wait is between 2.5 and 3.5 minutes?</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the standard error, the two limits in standard errors from μ, and the probability. Press Simulate and compare. Then change <span class="math">n</span> to 5 and do both again.</p><details class="sol"><summary>Solution</summary><p>n = 36: the standard error is 2.451/√36 = 0.4085; the limits are 1.18 standard errors below μ and 1.27 above; the area between them is 0.7786. With seed 123 and the skewed population, 0.7716 of the simulated sample means are in the range. n = 5: the standard error is 1.0961, the limits are −0.44 and +0.47 standard errors, the normal curve gives 0.3517 and the simulation 0.3479.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Individual waiting times are far from normal, yet the normal curve for the sample mean agrees with the simulation to within about one percentage point at <span class="math">n</span> = 36. The same range is much less likely to contain the mean of 5 travelers than the mean of 36.</p><details class="sol"><summary>Solution</summary><p>The central limit theorem is what licenses the normal curve here: the population is skewed, but n = 36 is past the usual threshold of 30, and the sampling distribution of x̄ is close to normal. The histogram of simulated means leans a little to the right of the curve, which is the skewness that has not yet averaged out. The range 2.5 to 3.5 is the same width at both sample sizes, but it spans about ±1.2 standard errors at n = 36 and only about ±0.45 at n = 5, because the standard error is 2.7 times as large.</p></details></div>
+</div>
+
+<div class="exp" id="exp14">
+  <h3>14. Rent: an unusual sample mean, and where the curve is least reliable <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>μ = 2,200</span><span>σ = 250</span><span>n = 50</span><span>x̄ ≥ 2,300</span><span>skewed population</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="prob" data-load='{"mu":2200,"sigma":250,"n":50,"lo":2300,"hi":null,"shape":"skewed","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <p>The rent of a one-bedroom apartment is right-skewed with a mean of $2,200 a month and a standard deviation of $250. What is the probability that a sample of 50 apartments has a mean rent of at least $2,300?</p>
+  <div class="block try"><p class="tag">Do this</p><p>Read the distance of $2,300 from μ in standard errors and the probability. Simulate with the skewed population, then with the flat one, then with the normal one, keeping seed 123 locked.</p><details class="sol"><summary>Solution</summary><p>The standard error is 250/√50 = 35.36, so $2,300 is 2.83 standard errors above μ and the normal curve gives 0.0023. Seed 123: 0.0063 of the simulated sample means reach $2,300 with the skewed population, 0.0033 with the flat one and 0.0026 with the normal one.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>All four numbers say the same thing in plain terms: a sample mean this high is rare, well under 1 sample in 100. In relative terms they disagree: with the skewed population the simulated share is nearly three times the normal curve's figure.</p><details class="sol"><summary>Solution</summary><p>The normal approximation is at its best near the center of the sampling distribution and at its worst far out in a tail, and a skewed population is exactly what makes one tail heavier than the normal's. At n = 50 the skewness of the sample mean is 2/√50 = 0.28, small enough to leave probabilities near the center almost untouched (experiment 13) and large enough to nearly triple a probability of two in a thousand. The simulated shares also carry noise of their own: 0.0063 is 63 sample means out of 10,000.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A probability read from the normal curve is exact only when the population is normal. Otherwise it is an approximation that the central limit theorem makes good for large <span class="math">n</span>. Treat it as reliable for ranges near μ and as a rough size for small tail probabilities: "about 2 in 1,000" may really be 6 in 1,000, but it will not be 1 in 10.</p></div>
+</div>
+
+<details class="tables" id="tables">
+  <summary><span>Tables: the same probabilities from a printed z-table</span><span class="tag-tables">Tables</span><span class="tag-long short-only" hidden>Long course</span></summary>
+  <div class="tbody">
+    <p>The slides and the videos for this unit find these probabilities from a one-sided standard normal table, which gives <span class="math"><span class="r">P</span>(0 ≤ Z ≤ z)</span> for <span class="math">z</span> from 0.00 to 3.09. Round <span class="math">z</span> to two decimals, find its first decimal in the left column and its second across the top, and read the area. Three moves cover every question in this unit:</p>
+    <ul>
+      <li>Between μ and a limit: the table value itself.</li>
+      <li>Beyond a limit, in one tail: .5 minus the table value.</li>
+      <li>Between a limit below μ and a limit above it: the two table values added. The curve is symmetric, so a negative <span class="math">z</span> uses the same row and column as the positive one.</li>
+    </ul>
+    <div class="zlook">
+      <label for="z-in">Look up <span class="math">z</span> =</label>
+      <input type="number" id="z-in" value="0.67" step="0.01" min="-3.09" max="3.09">
+      <span id="z-out"></span>
+    </div>
+    <div class="cmp-wrap"><table class="ztable" id="z-table" aria-label="One-sided standard normal table: the probability that Z is between 0 and z"></table></div>
+    <p class="cap">Type a value, or click a cell. The table rounds <span class="math">z</span> to two decimals, so its answers can differ from the panel's in the third or fourth decimal.</p>
+    <h3 class="tq">Worked examples by table</h3>
+    <ol class="q">
+      <li>Iced coffee (experiment 12): μ = 4.18, σ = 0.84, n = 50. Find <span class="math"><span class="r">P</span>(x̄ ≥ 4.26)</span>.<details class="sol"><summary>Solution</summary><p>z = (4.26 − 4.18)/(0.84/√50) = 0.08/0.1188 = 0.67. The table gives P(0 ≤ Z ≤ 0.67) = .2486, so P(x̄ ≥ 4.26) = .5 − .2486 = .2514. The panel's 0.2503 uses z = 0.6734 without rounding.</p></details></li>
+      <li>Sports shoes: the average American buys 6.5 pairs a year with a standard deviation of 2.1. For a sample of 81 people, give the mean and standard error of the sample mean, then find <span class="math"><span class="r">P</span>(6 ≤ x̄ ≤ 7)</span>.<details class="sol"><summary>Solution</summary><p>The sample mean has mean 6.5 and standard error 2.1/√81 = 0.2333. The limits are z = (6 − 6.5)/0.2333 = −2.14 and z = (7 − 6.5)/0.2333 = 2.14. The table gives .4838 for 2.14, and by symmetry the same on the other side, so P(6 ≤ x̄ ≤ 7) = .4838 + .4838 = .9676.</p></details></li>
+      <li>Airport waiting times (experiment 13): μ = 2.983, σ = 2.451, n = 36. Find <span class="math"><span class="r">P</span>(2.5 ≤ x̄ ≤ 3.5)</span>. Why may the table be used although waiting times are skewed?<details class="sol"><summary>Solution</summary><p>The standard error is 2.451/√36 = 0.4085. z<sub>1</sub> = (2.5 − 2.983)/0.4085 = −1.18 and z<sub>2</sub> = (3.5 − 2.983)/0.4085 = 1.27. The table gives .3810 and .3980, so the probability is .3810 + .3980 = .7790. The table may be used because n = 36 is at least 30, so by the central limit theorem the sample mean is approximately normal whatever the shape of the population.</p></details></li>
+      <li>Rent (experiment 14): μ = 2,200, σ = 250, n = 50. Find <span class="math"><span class="r">P</span>(x̄ ≥ 2,300)</span>.<details class="sol"><summary>Solution</summary><p>z = (2,300 − 2,200)/(250/√50) = 100/35.36 = 2.83. The table gives .4977, so P(x̄ ≥ 2,300) = .5 − .4977 = .0023.</p></details></li>
+      <li>Assume the population is normal, so that the sample mean is too. (a) μ = 120, σ = 45, n = 100: find <span class="math"><span class="r">P</span>(100 ≤ x̄ ≤ 200)</span>. (b) μ = 3.5, σ = 2, n = 36: find <span class="math"><span class="r">P</span>(x̄ ≤ 2)</span>. (c) μ = −15, σ = 100, n = 40: find <span class="math"><span class="r">P</span>(x̄ ≥ 0)</span>.<details class="sol"><summary>Solution</summary><p>(a) The standard error is 45/√100 = 4.5, so the limits are z = −4.44 and z = 17.78. Both are beyond the end of the table, which stops at 3.09, so nearly the whole curve lies between them and the probability is very close to 1. (b) The standard error is 2/√36 = 0.333 and z = (2 − 3.5)/0.333 = −4.5. A sample mean more than four standard errors below μ is beyond the table, and the probability is very close to 0. (c) The standard error is 100/√40 = 15.81 and z = 15/15.81 = 0.95. The table gives .3289, so P(x̄ ≥ 0) = .5 − .3289 = .1711. Parts (a) and (b) need no lookup: a distance of more than three standard errors settles them.</p></details></li>
+    </ol>
+  </div>
+</details>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, make a small table for the two populations (18, 20, 22, 24) and (18, 20, 22, 40) at <span class="math">n</span> = 2, with four columns: μ, σ, the mean of the sample means, and the standard deviation of the sample means. State the two facts that held for both populations and the feature that did not carry over.<details class="sol"><summary>Solution</summary><p>First population: μ = 21, σ = 2.236, mean of the sample means 21, standard deviation of the sample means 1.581. Second population: μ = 25, σ = 8.775, mean of the sample means 25, standard deviation 6.205. In both, the mean of the sample means equals μ and their standard deviation equals σ/√2. The shape did not carry over: a symmetric triangle for the first population, three separate clumps for the second.</p></details></li>
+  <li>In three or four sentences, explain to a classmate what the two histograms on this page count, and why one sample adds <span class="math">n</span> things to the top panel but only one thing to the bottom panel.<details class="sol"><summary>Solution</summary><p>The top histogram counts draws: it is rebuilt for every sample and each of its bars is the number of the n values in that sample that fell in the bin. The bottom histogram counts samples: each sample is reduced to a single number, its mean, and that number is one observation in the bottom histogram, which accumulates across samples. The top panel therefore shows what one data set from the population looks like, while the bottom panel shows how the average of such a data set varies from one data set to the next. The theorem is a statement about the second thing.</p></details></li>
+  <li>From experiment 4, report the observed and exact skewness of the sample means for the exponential population at <span class="math">n</span> = 2, 10 and 100. Say what rule the exact values follow and roughly how many draws it would take to bring the skewness below 0.1.<details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples: n = 2, observed 1.492, exact 1.414; n = 10, observed 0.638, exact 0.632; n = 100, observed 0.210, exact 0.200. The exact values follow γ<sub>1</sub>/√n with γ<sub>1</sub> = 2 for the exponential. Skewness below 0.1 needs 2/√n &lt; 0.1, so √n &gt; 20 and n &gt; 400.</p></details></li>
+  <li>From experiments 4 and 5, compare the smallest <span class="math">n</span> at which the bottom histogram looked normal to you for the exponential and for the uniform. Using the Exact column, explain why the two populations need such different sample sizes.<details class="sol"><summary>Solution</summary><p>The uniform looks normal by n = 5 (observed excess kurtosis −0.29, exact −0.24, skewness 0); the exponential does not look normal until about n = 100 (observed skewness 0.21, excess kurtosis 0.09). The difference is the population's skewness: 0 for the uniform and 2 for the exponential. The skewness of the sample mean falls as γ<sub>1</sub>/√n, the slowest of the shape quantities to vanish, so a population with any skewness at all needs n large enough to divide it down, while a symmetric population only has to lose its excess kurtosis, which falls at the faster 1/n rate.</p></details></li>
+  <li>From experiment 8, report the standard deviation of the sample means at <span class="math">n</span> = 1, 4, 16 and 64 next to <span class="math">σ/√n</span>. Then explain, in one or two sentences, the difference between what the central limit theorem says about the center and spread of the sample means and what it says about their shape.<details class="sol"><summary>Solution</summary><p>Seed 123: 1.027, 0.505, 0.251, 0.126 against 1, 0.5, 0.25, 0.125. The statements about center and spread, E[x̄] = μ and sd[x̄] = σ/√n, are exact identities that hold at every n, including n = 1, and need no theorem beyond the rules for means and variances of sums. The statement about shape, that the standardized mean approaches a standard normal, is a limit: it is approximately true for finite n, with the approximation improving as n grows and faster for symmetric populations.</p></details></li>
+  <li>Experiment 7 asked you to vary the number of samples at a fixed <span class="math">n</span>. State in your own words what the number of samples controls, what <span class="math">n</span> controls, and which of the two a real analyst with one data set actually gets to choose.<details class="sol"><summary>Solution</summary><p>The number of samples controls how precisely the simulation estimates the sampling distribution of the mean for the chosen n: more samples give a smoother histogram and an Observed column closer to the Exact column, but do not change what that distribution is. The sample size n controls the sampling distribution itself: its spread σ/√n and how close its shape is to normal. A real analyst has one data set and so chooses n (by deciding how much data to collect) and never gets to choose the number of samples, which is why the theorem matters: it describes the histogram of means the analyst will never see, and that description is what justifies putting a standard error of σ/√n on the one mean the analyst does have.</p></details></li>
+  <li>From experiment 10, report the band of two standard errors and the share of sample means inside it for the exponential population at <span class="math">n</span> = 30 and <span class="math">n</span> = 100. Then say, in one or two sentences, what the 95% is a percentage of, and why the statement is useful to someone who has only one sample.<details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 samples: at n = 30 the band is 0.635 to 1.365 and holds 95.1% of the sample means; at n = 100 it is 0.800 to 1.200 and holds 95.3%. The 95% is a percentage of all the samples of that size that could be drawn: about 95 in 100 of them produce a mean within two standard errors of μ. Someone with one sample does not know whether theirs is one of the 95, but can say that the method of going two standard errors either side of the sample mean captures μ for about 95% of samples.</p></details></li>
+  <li>From experiment 12, report the standard error, how many standard errors $4.26 is above $4.18, and the probability of a sample mean that high or higher. Write two sentences for the manager on what the survey does and does not show.<details class="sol"><summary>Solution</summary><p>The standard error is 0.84/√50 = 0.1188; $4.26 is 0.67 standard errors above $4.18; the probability is 0.2503 from the normal curve (0.2518 by simulation with seed 123). For the manager: a survey average of $4.26 is the kind of result that comes up in about one survey in four when average spending is still $4.18, so it is not evidence that the promotion raised spending. It is not evidence that the promotion did nothing either: 50 customers are too few to tell an 8-cent rise from no rise, and a larger survey would have a smaller standard error.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>For every number read from a simulation: the population, <span class="math">n</span>, the number of samples and the seed.</li>
+  <li>One screenshot of the Part 2 panel after a run, with the band of two standard errors switched on.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints for the seeds the buttons load, or reports its own seed. Standard deviation and standard error are never swapped.</td></tr>
+    <tr><td>Reasoning</td><td>Separates what is exact at every <span class="math">n</span> (the center and the spread of the sample means) from what is approximate (their shape). Says what each probability or share is a share of.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: band limits, table rows, distances in standard errors. Does not only recompute by formula.</td></tr>
+    <tr><td>Communication</td><td>Plain sentences a classmate could follow, units on every number, and no pasted output without a sentence saying what it shows.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does. They draw repeated samples of size <span class="math">n</span> from a chosen population, collect the sample means, plot the histogram of the means on the density scale with the normal curve of the central limit theorem overlaid, and print the observed mean, standard deviation, skewness and excess kurtosis next to the exact values. Their last three steps list every possible sample from the population of four (Part 1), count the sample means within two standard errors of <span class="math">μ</span> (Part 4) and compute the probability of a sample mean (Part 5). The Excel steps cover Parts 1, 4 and 5 with worksheet formulas. Pick one, and run it section by section. The random generators differ between the three and from this page, so your numbers will match in behavior, not digit for digit.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U09_sampling_distributions.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  CENTRAL LIMIT THEOREM LAB: THE SAMPLING DISTRIBUTION OF THE MEAN  ####
+####  Base R only: no packages are needed. Run it section by section.    ####
+###########################################################################
+
+###########################################################################
+##STEP 1: THE POPULATIONS. EACH ONE IS A SAMPLER PLUS ITS MEAN, SD,      ##
+##SKEWNESS AND EXCESS KURTOSIS (THE EXACT VALUES THE PAGE REPORTS).      ##
+###########################################################################
+
+#BASE R HAS NO TRIANGULAR DISTRIBUTION, SO WE WRITE ITS pdf AND SAMPLER
+#(INVERSE-CDF METHOD: PUSH A UNIFORM DRAW THROUGH THE INVERSE CDF).
+dtri &lt;- function(x, a = 0, b = 10, c = 9) {
+  ifelse(x &lt; a | x &gt; b, 0,
+         ifelse(x &lt; c, 2 * (x - a) / ((b - a) * (c - a)),
+                       2 * (b - x) / ((b - a) * (b - c))))
+}
+rtri &lt;- function(n, a = 0, b = 10, c = 9) {
+  u &lt;- runif(n)
+  Fc &lt;- (c - a) / (b - a)
+  ifelse(u &lt; Fc, a + sqrt(u * (b - a) * (c - a)),
+                 b - sqrt((1 - u) * (b - a) * (b - c)))
+}
+
+#A LIST OF POPULATIONS: draw(n) RETURNS n DRAWS; pdf(x) IS THE DENSITY;
+#mu, sigma, skew, kurt ARE THE POPULATION MOMENTS (kurt = EXCESS KURTOSIS)
+pops &lt;- list(
+  uniform = list(name = "Uniform(0, 1)",
+                 draw = function(n) runif(n, 0, 1),
+                 pdf  = function(x) dunif(x, 0, 1),
+                 mu = 0.5, sigma = 1 / sqrt(12), skew = 0, kurt = -1.2),
+  triangular = list(name = "Triangular(0, 10, peak 9)",
+                 draw = function(n) rtri(n, 0, 10, 9),
+                 pdf  = function(x) dtri(x, 0, 10, 9),
+                 mu = (0 + 10 + 9) / 3,
+                 sigma = sqrt((0^2 + 10^2 + 9^2 - 0*10 - 0*9 - 10*9) / 18),
+                 skew = sqrt(2) * (0 + 10 - 2*9) * (2*0 - 10 - 9) * (0 - 2*10 + 9) /
+                        (5 * (0^2 + 10^2 + 9^2 - 0*10 - 0*9 - 10*9)^1.5),
+                 kurt = -0.6),
+  exponential = list(name = "Exponential(rate 1)",
+                 draw = function(n) rexp(n, rate = 1),
+                 pdf  = function(x) dexp(x, rate = 1),
+                 mu = 1, sigma = 1, skew = 2, kurt = 6)
+)
+
+###########################################################################
+##STEP 2: ONE SAMPLE. DRAW n VALUES, PLOT THEIR HISTOGRAM UNDER THE pdf, ##
+##MARK THE SAMPLE MEAN. THIS IS THE TOP PANEL OF THE PAGE.               ##
+###########################################################################
+
+pop &lt;- pops$exponential
+n &lt;- 30
+set.seed(123)
+x &lt;- pop$draw(n)                      #ONE SAMPLE OF n DRAWS
+hist(x, breaks = 30, prob = TRUE, col = "grey85", border = "white",
+     main = paste("One sample of", n, "draws from", pop$name),
+     xlab = "x", xlim = c(0, 8))
+curve(pop$pdf(x), col = "red", lwd = 2, add = TRUE)           #POPULATION pdf
+abline(v = mean(x), col = "darkorange", lwd = 2, lty = 3)     #SAMPLE MEAN
+abline(v = pop$mu, col = "red", lwd = 2, lty = 3)             #POPULATION MEAN
+mean(x)                                 #THIS ONE NUMBER GOES TO THE BOTTOM PANEL
+
+###########################################################################
+##STEP 3: REPEAT. DRAW T SAMPLES OF SIZE n, KEEP ONLY THE MEAN OF EACH.  ##
+##THE VECTOR OF MEANS IS THE BOTTOM PANEL OF THE PAGE.                   ##
+###########################################################################
+
+sample_means &lt;- function(pop, n, T = 10000) {
+  means &lt;- numeric(T)                  #PRE-ALLOCATE THE VECTOR OF MEANS
+  for (t in 1:T) {                     #ONE TRIP THROUGH THE LOOP = ONE SAMPLE
+    x &lt;- pop$draw(n)                   #n DRAWS FROM THE POPULATION
+    means[t] &lt;- mean(x)                #KEEP THE MEAN, DISCARD THE DRAWS
+  }
+  means
+}
+#THE SAME THING WITHOUT A LOOP: A T-BY-n MATRIX OF DRAWS, THEN ROW MEANS
+sample_means_fast &lt;- function(pop, n, T = 10000) rowMeans(matrix(pop$draw(n * T), T, n))
+
+#SUMMARY OF THE MEANS NEXT TO THE EXACT VALUES AND THE NORMAL LIMIT
+skewness &lt;- function(v) { d &lt;- v - mean(v); mean(d^3) / mean(d^2)^1.5 }
+exkurt   &lt;- function(v) { d &lt;- v - mean(v); mean(d^4) / mean(d^2)^2 - 3 }
+summarize_means &lt;- function(pop, n, means) {
+  se &lt;- pop$sigma / sqrt(n)
+  tab &lt;- rbind(
+    "mean"              = c(mean(means), pop$mu, pop$mu),
+    "sd"                = c(sd(means), se, se),
+    "skewness"          = c(skewness(means), 0, pop$skew / sqrt(n)),
+    "excess kurtosis"   = c(exkurt(means), 0, pop$kurt / n),
+    "share within 1.96" = c(mean(abs(means - pop$mu) &lt;= 1.96 * se), 0.95, NA))
+  colnames(tab) &lt;- c("observed", "normal limit", "exact for n draws")
+  round(tab, 3)
+}
+
+set.seed(123)
+m &lt;- sample_means(pop, n = 30)
+summarize_means(pop, 30, m)
+
+###########################################################################
+##STEP 4: THE PICTURE. HISTOGRAM OF THE MEANS (DENSITY SCALE) WITH THE   ##
+##NORMAL(mu, sigma/sqrt(n)) CURVE THE CLT PROMISES, FOR SEVERAL n.       ##
+###########################################################################
+
+plot_means &lt;- function(pop, n, T = 10000, bins = 40, pop_scale = FALSE) {
+  m &lt;- sample_means_fast(pop, n, T)
+  se &lt;- pop$sigma / sqrt(n)
+  xl &lt;- if (pop_scale) range(pop$draw(10000))          #THE POPULATION'S OWN AXIS
+        else pop$mu + c(-4.5, 4.5) * se                #ZOOM TO THE MEANS
+  hist(m, breaks = bins, prob = TRUE, col = "grey85", border = "white",
+       xlim = xl, main = paste(pop$name, " n =", n), xlab = "sample mean")
+  curve(dnorm(x, pop$mu, se), col = "blue", lwd = 2, add = TRUE)   #CLT NORMAL
+  curve(pop$pdf(x), col = "red", lwd = 1, lty = 2, add = TRUE)     #POPULATION
+  abline(v = pop$mu, col = "red", lty = 3)
+  invisible(m)
+}
+
+#EXPERIMENTS 3 AND 4: THE EXPONENTIAL AT n = 1, 2, 5, 10, 30, 100
+set.seed(123)
+par(mfrow = c(2, 3))
+for (n in c(1, 2, 5, 10, 30, 100)) {
+  m &lt;- plot_means(pops$exponential, n)
+  print(summarize_means(pops$exponential, n, m))
+}
+par(mfrow = c(1, 1))
+
+#EXPERIMENT 5: THE UNIFORM AT n = 1, 2, 5, 30 (A FLAT POPULATION)
+set.seed(123)
+par(mfrow = c(2, 2))
+for (n in c(1, 2, 5, 30)) {
+  m &lt;- plot_means(pops$uniform, n)
+  print(summarize_means(pops$uniform, n, m))
+}
+par(mfrow = c(1, 1))
+
+#EXPERIMENT 6: THE TRIANGULAR WITH ITS PEAK NEAR THE TOP (LEFT SKEW)
+set.seed(123)
+par(mfrow = c(2, 2))
+for (n in c(1, 2, 10, 30)) {
+  m &lt;- plot_means(pops$triangular, n)
+  print(summarize_means(pops$triangular, n, m))
+}
+par(mfrow = c(1, 1))
+
+#EXPERIMENT 8: THE SPREAD SHRINKS LIKE 1/sqrt(n) (POPULATION-SCALE AXIS)
+set.seed(123)
+par(mfrow = c(2, 2))
+for (n in c(1, 4, 16, 64)) {
+  m &lt;- plot_means(pops$exponential, n, pop_scale = TRUE)
+  cat("n =", n, " sd of the means =", round(sd(m), 3),
+      " sigma/sqrt(n) =", round(1 / sqrt(n), 3), "\n")
+}
+par(mfrow = c(1, 1))
+
+#EXPERIMENT 7: THE NUMBER OF SAMPLES T CHANGES THE SMOOTHNESS, NOT THE SHAPE
+par(mfrow = c(2, 2))
+for (T in c(100, 1000, 10000, 100000)) {
+  m &lt;- plot_means(pops$uniform, n = 5, T = T)
+  cat("T =", T, " skewness =", round(skewness(m), 3),
+      " excess kurtosis =", round(exkurt(m), 3), " (exact 0 and -0.24)\n")
+}
+par(mfrow = c(1, 1))
+
+#THE SKEWNESS OF THE SAMPLE MEAN FALLS LIKE 1/sqrt(n): PLOT OBSERVED VS. EXACT
+ns &lt;- c(1, 2, 5, 10, 20, 50, 100, 200, 500)
+set.seed(123)
+obs &lt;- sapply(ns, function(n) skewness(sample_means_fast(pops$exponential, n)))
+plot(ns, obs, log = "x", pch = 16, xlab = "n (log scale)", ylab = "skewness of the sample mean",
+     main = "Exponential population: skewness of the mean")
+lines(ns, 2 / sqrt(ns), col = "red", lwd = 2)       #EXACT: gamma_1 / sqrt(n)
+abline(h = 0, lty = 3)
+legend("topright", c("observed (10,000 samples)", "exact 2/sqrt(n)"),
+       pch = c(16, NA), lty = c(NA, 1), col = c("black", "red"), bty = "n")
+
+###########################################################################
+##STEP 5: EVERY POSSIBLE SAMPLE (PART 1 OF THE PAGE). A POPULATION OF    ##
+##FOUR VALUES, ALL SAMPLES OF SIZE n WITH REPLACEMENT, AND THEIR MEANS.  ##
+###########################################################################
+
+pop4 &lt;- c(18, 20, 22, 24)
+n &lt;- 2
+samples &lt;- expand.grid(rep(list(pop4), n))       #ONE ROW PER SAMPLE: 4^n ROWS
+xbar &lt;- rowMeans(samples)                        #THE MEAN OF EACH SAMPLE
+mu &lt;- mean(pop4)
+sigma &lt;- sqrt(mean((pop4 - mu)^2))               #DIVIDE BY N: THESE FOUR VALUES ARE THE WHOLE POPULATION
+table(xbar)                                      #1 2 3 4 3 2 1 FOR THE MEANS 18 TO 24
+c(mu = mu, mean_of_means = mean(xbar))           #21 AND 21
+c(sigma = sigma, sd_of_means = sqrt(mean((xbar - mean(xbar))^2)),
+  sigma_over_root_n = sigma / sqrt(n))           #2.236, 1.581, 1.581
+barplot(table(xbar) / length(xbar), xlab = "sample mean", ylab = "probability",
+        main = "Sampling distribution of the mean, n = 2")
+#EXPERIMENT 2: CHANGE pop4 TO c(18, 20, 22, 40) AND RUN THE STEP AGAIN
+
+###########################################################################
+##STEP 6: TWO STANDARD ERRORS (PART 4). THE SHARE OF SAMPLE MEANS WITHIN ##
+##2 STANDARD ERRORS OF mu, AND THE SHARE THAT MISS ON EACH SIDE.         ##
+###########################################################################
+
+#EXPERIMENTS 10 AND 11: THE EXPONENTIAL AT n = 5, 30, 100, 400
+set.seed(123)
+pop &lt;- pops$exponential
+for (n in c(5, 30, 100, 400)) {
+  m &lt;- sample_means_fast(pop, n)
+  se &lt;- pop$sigma / sqrt(n)
+  cat("n =", n, " band:", round(pop$mu - 2 * se, 3), "to", round(pop$mu + 2 * se, 3),
+      " inside:", round(mean(abs(m - pop$mu) &lt;= 2 * se), 3),
+      " below:", round(mean(m &lt; pop$mu - 2 * se), 3),
+      " above:", round(mean(m &gt; pop$mu + 2 * se), 3), "\n")
+}
+
+###########################################################################
+##STEP 7: THE PROBABILITY OF A SAMPLE MEAN (PART 5). pnorm IS THE AREA   ##
+##UNDER A NORMAL CURVE TO THE LEFT OF A VALUE.                           ##
+###########################################################################
+
+#EXPERIMENT 12, ICED COFFEE: P(xbar &gt;= 4.26) WHEN mu = 4.18, sigma = 0.84, n = 50
+se &lt;- 0.84 / sqrt(50)
+(4.26 - 4.18) / se                               #0.67 STANDARD ERRORS ABOVE mu
+1 - pnorm(4.26, mean = 4.18, sd = se)            #0.2503
+
+#EXPERIMENT 13, AIRPORT WAITING TIMES: P(2.5 &lt;= xbar &lt;= 3.5) WHEN mu = 2.983, sigma = 2.451, n = 36
+se &lt;- 2.451 / sqrt(36)
+pnorm(3.5, 2.983, se) - pnorm(2.5, 2.983, se)    #0.7786
+
+#CHECK BY SIMULATION WITH A RIGHT-SKEWED POPULATION THAT HAS THIS MEAN AND SD:
+#A SHIFTED EXPONENTIAL, mu - sigma + sigma * (AN EXPONENTIAL WITH MEAN 1)
+set.seed(123)
+m &lt;- replicate(10000, mean(2.983 - 2.451 + 2.451 * rexp(36)))
+mean(m &gt;= 2.5 &amp; m &lt;= 3.5)                        #CLOSE TO 0.78
+
+#EXPERIMENT 14, RENT: P(xbar &gt;= 2300) WHEN mu = 2200, sigma = 250, n = 50
+1 - pnorm(2300, 2200, 250 / sqrt(50))            #0.0023
+set.seed(123)
+m &lt;- replicate(10000, mean(2200 - 250 + 250 * rexp(50)))
+mean(m &gt;= 2300)                                  #WELL ABOVE 0.0023: THE TAIL OF A SKEWED POPULATION
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U09_sampling_distributions.py <em>numpy, scipy, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  CENTRAL LIMIT THEOREM LAB: THE SAMPLING DISTRIBUTION OF THE MEAN  ####
+####  Needs numpy, scipy and matplotlib. Run it section by section.      ####
+###########################################################################
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+###########################################################################
+##STEP 1: THE POPULATIONS. EACH IS A scipy DISTRIBUTION OBJECT, WHICH   ##
+##GIVES US THE pdf, THE SAMPLER AND THE EXACT MOMENTS IN ONE PLACE.     ##
+###########################################################################
+
+pops = {
+    "Uniform(0, 1)":             stats.uniform(loc=0, scale=1),
+    "Triangular(0, 10, peak 9)": stats.triang(c=0.9, loc=0, scale=10),  #c = (peak - a)/(b - a)
+    "Exponential(rate 1)":       stats.expon(scale=1),
+}
+def moments(pop):
+    #MEAN, SD, SKEWNESS AND EXCESS KURTOSIS OF THE POPULATION
+    mu, var, skew, kurt = pop.stats(moments="mvsk")
+    return float(mu), float(np.sqrt(var)), float(skew), float(kurt)
+
+###########################################################################
+##STEP 2: ONE SAMPLE. DRAW n VALUES, PLOT THEIR HISTOGRAM UNDER THE pdf, ##
+##MARK THE SAMPLE MEAN. THIS IS THE TOP PANEL OF THE PAGE.               ##
+###########################################################################
+
+rng = np.random.default_rng(123)       #THE SEED, "LOCKED"
+name = "Exponential(rate 1)"; pop = pops[name]
+mu, sigma, g1, g2 = moments(pop)
+n = 30
+x = pop.rvs(size=n, random_state=rng)  #ONE SAMPLE OF n DRAWS
+grid = np.linspace(0, 8, 400)
+plt.hist(x, bins=30, density=True, color="0.85", edgecolor="white")
+plt.plot(grid, pop.pdf(grid), color="red", lw=2)                   #POPULATION pdf
+plt.axvline(x.mean(), color="darkorange", ls=":", lw=2)             #SAMPLE MEAN
+plt.axvline(mu, color="red", ls=":", lw=2)                          #POPULATION MEAN
+plt.title(f"One sample of {n} draws from {name}"); plt.xlabel("x"); plt.show()
+print(x.mean())                          #THIS ONE NUMBER GOES TO THE BOTTOM PANEL
+
+###########################################################################
+##STEP 3: REPEAT. DRAW T SAMPLES OF SIZE n, KEEP ONLY THE MEAN OF EACH.  ##
+##THE VECTOR OF MEANS IS THE BOTTOM PANEL OF THE PAGE.                   ##
+###########################################################################
+
+def sample_means(pop, n, T=10000, rng=None):
+    means = np.empty(T)                  #PRE-ALLOCATE THE VECTOR OF MEANS
+    for t in range(T):                   #ONE TRIP THROUGH THE LOOP = ONE SAMPLE
+        x = pop.rvs(size=n, random_state=rng)   #n DRAWS FROM THE POPULATION
+        means[t] = x.mean()              #KEEP THE MEAN, DISCARD THE DRAWS
+    return means
+
+def sample_means_fast(pop, n, T=10000, rng=None):
+    #THE SAME THING WITHOUT A LOOP: A T-BY-n ARRAY OF DRAWS, THEN ROW MEANS
+    return pop.rvs(size=(T, n), random_state=rng).mean(axis=1)
+
+def summarize_means(pop, n, means):
+    mu, sigma, g1, g2 = moments(pop)
+    se = sigma / np.sqrt(n)
+    rows = {
+        "mean":              (means.mean(), mu, mu),
+        "sd":                (means.std(ddof=1), se, se),
+        "skewness":          (stats.skew(means), 0.0, g1 / np.sqrt(n)),
+        "excess kurtosis":   (stats.kurtosis(means), 0.0, g2 / n),
+        "share within 1.96": (np.mean(np.abs(means - mu) &lt;= 1.96 * se), 0.95, np.nan),
+    }
+    print(f"{'':18s}{'observed':&gt;10s}{'normal':&gt;10s}{'exact':&gt;10s}")
+    for k, (o, nl, ex) in rows.items():
+        print(f"{k:18s}{o:10.3f}{nl:10.3f}{ex:10.3f}")
+
+rng = np.random.default_rng(123)
+m = sample_means(pop, 30, rng=rng)
+summarize_means(pop, 30, m)
+
+###########################################################################
+##STEP 4: THE PICTURE. HISTOGRAM OF THE MEANS (DENSITY SCALE) WITH THE   ##
+##NORMAL(mu, sigma/sqrt(n)) CURVE THE CLT PROMISES, FOR SEVERAL n.       ##
+###########################################################################
+
+def plot_means(ax, name, n, T=10000, bins=40, pop_scale=False, rng=None):
+    pop = pops[name]; mu, sigma, g1, g2 = moments(pop); se = sigma / np.sqrt(n)
+    m = sample_means_fast(pop, n, T, rng)
+    lo, hi = (pop.ppf(0.0001), pop.ppf(0.9999)) if pop_scale else (mu - 4.5 * se, mu + 4.5 * se)
+    grid = np.linspace(lo, hi, 400)
+    ax.hist(m, bins=bins, range=(lo, hi), density=True, color="0.85", edgecolor="white")
+    ax.plot(grid, stats.norm(mu, se).pdf(grid), color="blue", lw=2)   #CLT NORMAL
+    ax.plot(grid, pop.pdf(grid), color="red", lw=1, ls="--")          #POPULATION
+    ax.axvline(mu, color="red", ls=":")
+    ax.set_title(f"{name}  n = {n}"); ax.set_xlabel("sample mean")
+    return m
+
+#EXPERIMENTS 3 AND 4: THE EXPONENTIAL AT n = 1, 2, 5, 10, 30, 100
+rng = np.random.default_rng(123)
+fig, axes = plt.subplots(2, 3, figsize=(12, 7))
+for ax, n in zip(axes.flat, [1, 2, 5, 10, 30, 100]):
+    m = plot_means(ax, "Exponential(rate 1)", n, rng=rng)
+    print(f"\nn = {n}"); summarize_means(pops["Exponential(rate 1)"], n, m)
+plt.tight_layout(); plt.show()
+
+#EXPERIMENT 5: THE UNIFORM AT n = 1, 2, 5, 30 (A FLAT POPULATION)
+rng = np.random.default_rng(123)
+fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+for ax, n in zip(axes.flat, [1, 2, 5, 30]):
+    m = plot_means(ax, "Uniform(0, 1)", n, rng=rng)
+    print(f"\nn = {n}"); summarize_means(pops["Uniform(0, 1)"], n, m)
+plt.tight_layout(); plt.show()
+
+#EXPERIMENT 6: THE TRIANGULAR WITH ITS PEAK NEAR THE TOP (LEFT SKEW)
+rng = np.random.default_rng(123)
+fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+for ax, n in zip(axes.flat, [1, 2, 10, 30]):
+    m = plot_means(ax, "Triangular(0, 10, peak 9)", n, rng=rng)
+    print(f"\nn = {n}"); summarize_means(pops["Triangular(0, 10, peak 9)"], n, m)
+plt.tight_layout(); plt.show()
+
+#EXPERIMENT 8: THE SPREAD SHRINKS LIKE 1/sqrt(n) (POPULATION-SCALE AXIS)
+rng = np.random.default_rng(123)
+fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+for ax, n in zip(axes.flat, [1, 4, 16, 64]):
+    m = plot_means(ax, "Exponential(rate 1)", n, pop_scale=True, rng=rng)
+    print(f"n = {n:3d}  sd of the means = {m.std(ddof=1):.3f}  sigma/sqrt(n) = {1/np.sqrt(n):.3f}")
+plt.tight_layout(); plt.show()
+
+#EXPERIMENT 7: THE NUMBER OF SAMPLES T CHANGES THE SMOOTHNESS, NOT THE SHAPE
+fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+for ax, T in zip(axes.flat, [100, 1000, 10000, 100000]):
+    m = plot_means(ax, "Uniform(0, 1)", 5, T=T, rng=np.random.default_rng())  #UNLOCKED
+    print(f"T = {T:6d}  skewness = {stats.skew(m):6.3f}  excess kurtosis = {stats.kurtosis(m):6.3f}  (exact 0 and -0.24)")
+plt.tight_layout(); plt.show()
+
+#THE SKEWNESS OF THE SAMPLE MEAN FALLS LIKE 1/sqrt(n): PLOT OBSERVED VS. EXACT
+ns = np.array([1, 2, 5, 10, 20, 50, 100, 200, 500])
+rng = np.random.default_rng(123)
+obs = [stats.skew(sample_means_fast(pops["Exponential(rate 1)"], n, rng=rng)) for n in ns]
+plt.semilogx(ns, obs, "ko", label="observed (10,000 samples)")
+plt.semilogx(ns, 2 / np.sqrt(ns), "r-", lw=2, label="exact 2/sqrt(n)")   #gamma_1 / sqrt(n)
+plt.axhline(0, ls=":", color="k")
+plt.xlabel("n (log scale)"); plt.ylabel("skewness of the sample mean")
+plt.title("Exponential population: skewness of the mean"); plt.legend(); plt.show()
+
+###########################################################################
+##STEP 5: EVERY POSSIBLE SAMPLE (PART 1 OF THE PAGE). A POPULATION OF    ##
+##FOUR VALUES, ALL SAMPLES OF SIZE n WITH REPLACEMENT, AND THEIR MEANS.  ##
+###########################################################################
+
+from itertools import product
+
+pop4 = np.array([18, 20, 22, 24])
+n = 2
+samples = np.array(list(product(pop4, repeat=n)))    #ONE ROW PER SAMPLE: 4**n ROWS
+xbar = samples.mean(axis=1)                          #THE MEAN OF EACH SAMPLE
+mu, sigma = pop4.mean(), pop4.std()                  #np.std DIVIDES BY N: THESE FOUR VALUES ARE THE WHOLE POPULATION
+values, counts = np.unique(xbar, return_counts=True)
+print(dict(zip(values.tolist(), counts.tolist())))   #1 2 3 4 3 2 1 FOR THE MEANS 18 TO 24
+print("mu", mu, " mean of the sample means", xbar.mean())                      #21 AND 21
+print("sigma", round(sigma, 3), " sd of the sample means", round(xbar.std(), 3),
+      " sigma/sqrt(n)", round(sigma / np.sqrt(n), 3))                          #2.236, 1.581, 1.581
+plt.bar(values, counts / len(xbar), width=0.6)
+plt.xlabel("sample mean"); plt.ylabel("probability")
+plt.title("Sampling distribution of the mean, n = 2"); plt.show()
+#EXPERIMENT 2: CHANGE pop4 TO np.array([18, 20, 22, 40]) AND RUN THE STEP AGAIN
+
+###########################################################################
+##STEP 6: TWO STANDARD ERRORS (PART 4). THE SHARE OF SAMPLE MEANS WITHIN ##
+##2 STANDARD ERRORS OF mu, AND THE SHARE THAT MISS ON EACH SIDE.         ##
+###########################################################################
+
+#EXPERIMENTS 10 AND 11: THE EXPONENTIAL AT n = 5, 30, 100, 400
+rng = np.random.default_rng(123)
+pop = pops["Exponential(rate 1)"]
+mu, sigma, _, _ = moments(pop)
+for n in [5, 30, 100, 400]:
+    m = sample_means_fast(pop, n, rng=rng)
+    se = sigma / np.sqrt(n)
+    print("n =", n, " band:", round(mu - 2 * se, 3), "to", round(mu + 2 * se, 3),
+          " inside:", round(np.mean(np.abs(m - mu) &lt;= 2 * se), 3),
+          " below:", round(np.mean(m &lt; mu - 2 * se), 3),
+          " above:", round(np.mean(m &gt; mu + 2 * se), 3))
+
+###########################################################################
+##STEP 7: THE PROBABILITY OF A SAMPLE MEAN (PART 5). norm.cdf IS THE     ##
+##AREA UNDER A NORMAL CURVE TO THE LEFT OF A VALUE.                      ##
+###########################################################################
+
+#EXPERIMENT 12, ICED COFFEE: P(xbar &gt;= 4.26) WHEN mu = 4.18, sigma = 0.84, n = 50
+se = 0.84 / np.sqrt(50)
+print((4.26 - 4.18) / se)                                    #0.67 STANDARD ERRORS ABOVE mu
+print(1 - stats.norm.cdf(4.26, loc=4.18, scale=se))          #0.2503
+
+#EXPERIMENT 13, AIRPORT WAITING TIMES: P(2.5 &lt;= xbar &lt;= 3.5) WHEN mu = 2.983, sigma = 2.451, n = 36
+se = 2.451 / np.sqrt(36)
+print(stats.norm.cdf(3.5, 2.983, se) - stats.norm.cdf(2.5, 2.983, se))   #0.7786
+
+#CHECK BY SIMULATION WITH A RIGHT-SKEWED POPULATION THAT HAS THIS MEAN AND SD:
+#A SHIFTED EXPONENTIAL, mu - sigma + sigma * (AN EXPONENTIAL WITH MEAN 1)
+rng = np.random.default_rng(123)
+m = (2.983 - 2.451 + 2.451 * rng.exponential(1.0, size=(10000, 36))).mean(axis=1)
+print(np.mean((m &gt;= 2.5) &amp; (m &lt;= 3.5)))                      #CLOSE TO 0.78
+
+#EXPERIMENT 14, RENT: P(xbar &gt;= 2300) WHEN mu = 2200, sigma = 250, n = 50
+print(1 - stats.norm.cdf(2300, 2200, 250 / np.sqrt(50)))     #0.0023
+rng = np.random.default_rng(123)
+m = (2200 - 250 + 250 * rng.exponential(1.0, size=(10000, 50))).mean(axis=1)
+print(np.mean(m &gt;= 2300))                                    #WELL ABOVE 0.0023: THE TAIL OF A SKEWED POPULATION
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet formulas only, no add-ins</em></span></div>
+  <div class="xlbody">
+    <h4>A. Every possible sample (Part 1)</h4>
+    <ol>
+      <li>In cells B3 to B6 type the four ages 18, 20, 22, 24 (the first draw). In cells C2 to F2 type the same four ages (the second draw).</li>
+      <li>In C3 type <code>=AVERAGE($B3,C$2)</code> and fill it across to F3 and down to row 6. The sixteen cells C3:F6 are the sixteen sample means.</li>
+      <li>Population mean and standard deviation: <code>=AVERAGE(B3:B6)</code> and <code>=STDEV.P(B3:B6)</code>. They give 21 and 2.236. Use STDEV.P, not STDEV.S: the four values are the whole population.</li>
+      <li>Mean and standard deviation of the sample means: <code>=AVERAGE(C3:F6)</code> and <code>=STDEV.P(C3:F6)</code>. They give 21 and 1.581. Check the second against <code>=STDEV.P(B3:B6)/SQRT(2)</code>.</li>
+      <li>In H3 to H9 type 18, 19, …, 24. In I3 type <code>=COUNTIF($C$3:$F$6,H3)</code> and fill down to I9 to get 1, 2, 3, 4, 3, 2, 1. In J3 type <code>=I3/16</code> and fill down. Select H2:H9, hold Ctrl and select J2:J9, and insert a column chart: that is the sampling distribution. The empty cells H2 and J2 are part of the selection on purpose: with them Excel puts the ages along the axis, and without them it draws the ages as a second set of columns.</li>
+    </ol>
+    <h4>B. A simulated sampling distribution and the band of two standard errors (Parts 2 and 4)</h4>
+    <ol>
+      <li>On a new sheet, type <code>=-LN(1-RAND())</code> in A2. This is one draw from an exponential population with mean 1 and standard deviation 1. Fill it across to AD2 (30 draws: one sample of size 30), then fill the row down to row 1001 (1,000 samples).</li>
+      <li>In AF2 type <code>=AVERAGE(A2:AD2)</code> and fill down to AF1001. Column AF holds the 1,000 sample means.</li>
+      <li>Center and spread of the sample means: <code>=AVERAGE(AF2:AF1001)</code> should be close to 1, and <code>=STDEV.S(AF2:AF1001)</code> close to the standard error <code>=1/SQRT(30)</code>, which is 0.183.</li>
+      <li>Share within two standard errors of μ: <code>=COUNTIFS(AF2:AF1001,"&gt;="&amp;(1-2/SQRT(30)),AF2:AF1001,"&lt;="&amp;(1+2/SQRT(30)))/1000</code>. It should be close to 0.95.</li>
+      <li>Select AF2:AF1001 and choose Insert, Statistic Chart, Histogram to see the shape.</li>
+      <li>Press F9 to draw 1,000 new samples and watch which numbers move and which stay near their targets. Excel's RAND has no seed, so a run cannot be repeated exactly. For a flat population use <code>=RAND()</code> in step 1; its mean is 0.5 and its standard deviation is <code>=1/SQRT(12)</code>.</li>
+    </ol>
+    <h4>C. The probability of a sample mean (Part 5)</h4>
+    <ol>
+      <li>Iced coffee, standard error: <code>=0.84/SQRT(50)</code> gives 0.1188. Distance of $4.26 from μ in standard errors: <code>=STANDARDIZE(4.26,4.18,0.84/SQRT(50))</code> gives 0.67.</li>
+      <li>Probability of a sample mean of $4.26 or more: <code>=1-NORM.DIST(4.26,4.18,0.84/SQRT(50),TRUE)</code> gives 0.2503. NORM.DIST with TRUE is the area under the normal curve to the left of the first argument.</li>
+      <li>Airport waiting times, probability that the sample mean is between 2.5 and 3.5: <code>=NORM.DIST(3.5,2.983,2.451/SQRT(36),TRUE)-NORM.DIST(2.5,2.983,2.451/SQRT(36),TRUE)</code> gives 0.7786.</li>
+      <li>The printed table's entry for a given z is <code>=NORM.S.DIST(0.67,TRUE)-0.5</code>, which gives 0.2486.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* CLT lab core: shared between the page and the Node check that produces the solution numbers. */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+const POP={
+  uniform:{name:'Uniform',title:p=>`Uniform(a = ${p.a}, b = ${p.b})`,
+    params:[{k:'a',label:'a (minimum)',v:0,step:0.5},{k:'b',label:'b (maximum)',v:1,step:0.5}],
+    formula:'pdf: f(x) = 1/(b − a) for a ≤ x ≤ b. Flat: every value in the range is equally likely.',
+    valid:p=>p.b>p.a,support:p=>[p.a,p.b],range:p=>[p.a,p.b],
+    pdf:(x,p)=>(x>=p.a&&x<=p.b)?1/(p.b-p.a):0,draw:(u,p)=>p.a+(p.b-p.a)*u(),
+    mean:p=>(p.a+p.b)/2,sd:p=>(p.b-p.a)/Math.sqrt(12),skew:p=>0,kurt:p=>-1.2},
+  triangular:{name:'Triangular',title:p=>`Triangular(a = ${p.a}, b = ${p.b}, c = ${p.c})`,
+    params:[{k:'a',label:'a (minimum)',v:0,step:0.5},{k:'b',label:'b (maximum)',v:10,step:0.5},{k:'c',label:'c (peak)',v:9,step:0.5}],
+    formula:'pdf rises linearly from a to the peak c, then falls linearly to b. Skewed whenever the peak is off center.',
+    valid:p=>p.b>p.a&&p.c>=p.a&&p.c<=p.b,support:p=>[p.a,p.b],range:p=>[p.a,p.b],
+    pdf:(x,p)=>{if(x<p.a||x>p.b)return 0;if(x<p.c)return 2*(x-p.a)/((p.b-p.a)*(p.c-p.a));if(x>p.c)return 2*(p.b-x)/((p.b-p.a)*(p.b-p.c));return 2/(p.b-p.a);},
+    draw:(u,p)=>{const v=u();const F=(p.c-p.a)/(p.b-p.a);return v<F?p.a+Math.sqrt(v*(p.b-p.a)*(p.c-p.a)):p.b-Math.sqrt((1-v)*(p.b-p.a)*(p.b-p.c));},
+    mean:p=>(p.a+p.b+p.c)/3,
+    sd:p=>Math.sqrt((p.a*p.a+p.b*p.b+p.c*p.c-p.a*p.b-p.a*p.c-p.b*p.c)/18),
+    skew:p=>{const q=p.a*p.a+p.b*p.b+p.c*p.c-p.a*p.b-p.a*p.c-p.b*p.c;return Math.SQRT2*(p.a+p.b-2*p.c)*(2*p.a-p.b-p.c)*(p.a-2*p.b+p.c)/(5*Math.pow(q,1.5));},
+    kurt:p=>-0.6},
+  exponential:{name:'Exponential',title:p=>`Exponential(λ = ${p.lambda})`,
+    params:[{k:'lambda',label:'λ (rate)',v:1,step:0.25,min:0.01}],
+    formula:'pdf: f(x) = λ · exp(−λx) for x ≥ 0. Strongly right-skewed: mean 1/λ, sd 1/λ.',
+    valid:p=>p.lambda>0,support:p=>[0,Infinity],range:p=>[0,-Math.log(2e-4)/p.lambda],
+    pdf:(x,p)=>x<0?0:p.lambda*Math.exp(-p.lambda*x),draw:(u,p)=>-Math.log(1-u())/p.lambda,
+    mean:p=>1/p.lambda,sd:p=>1/p.lambda,skew:p=>2,kurt:p=>6},
+};
+/* one sample of size n: the draws and their mean */
+function drawSample(def,p,u,n){const x=new Float64Array(n);let s=0;for(let i=0;i<n;i++){x[i]=def.draw(u,p);s+=x[i];}return{x,mean:s/n};}
+/* summary of a set of sample means against the normal the CLT promises */
+function summarize(means,T,mu,se){
+  let s1=0;for(let i=0;i<T;i++)s1+=means[i];const m=s1/T;
+  let m2=0,m3=0,m4=0,inside=0,inside2=0,below2=0,above2=0;for(let i=0;i<T;i++){const d=means[i]-m;const d2=d*d;m2+=d2;m3+=d2*d;m4+=d2*d2;const dm=means[i]-mu;if(Math.abs(dm)<=1.959964*se)inside++;if(Math.abs(dm)<=2*se)inside2++;else if(dm<0)below2++;else above2++;}
+  const sd=T>1?Math.sqrt(m2/(T-1)):NaN;m2/=T;m3/=T;m4/=T;
+  return{T,mean:m,sd,skew:m2>0?m3/Math.pow(m2,1.5):NaN,kurt:m2>0?m4/(m2*m2)-3:NaN,inside:inside/T,inside2:inside2/T,below2:below2/T,above2:above2/T};}
+/* ============================================================ accurate normal cdf (used by Part 5 and the z-table) */
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up; /* P(Z > a) */
+  if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}
+  return z>=0?1-up:up;}
+/* populations with a chosen mean and standard deviation, for the Part 5 check by simulation */
+const SHAPES={
+  normal:{name:'normal',draw:(u,mu,sd)=>{const u1=1-u(),u2=u();return mu+sd*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);}},
+  flat:{name:'flat (uniform)',draw:(u,mu,sd)=>mu+sd*Math.sqrt(3)*(2*u()-1)},
+  skewed:{name:'right-skewed (shifted exponential)',draw:(u,mu,sd)=>mu-sd-sd*Math.log(1-u())},
+};
+function simMeans(shape,mu,sd,n,T,seed){const u=mulberry32(seed);const d=SHAPES[shape].draw;const m=new Float64Array(T);for(let t=0;t<T;t++){let s=0;for(let i=0;i<n;i++)s+=d(u,mu,sd);m[t]=s/n;}return m;}
+function shareBetween(means,lo,hi){let c=0;for(let i=0;i<means.length;i++){const v=means[i];if((lo==null||v>=lo)&&(hi==null||v<=hi))c++;}return c/means.length;}
+function allSamples(vals,n){const N=vals.length;const mu=vals.reduce((s,x)=>s+x,0)/N;const sig=Math.sqrt(vals.reduce((s,x)=>s+(x-mu)*(x-mu),0)/N);
+  const total=Math.pow(N,n);const map=new Map();
+  for(let k=0;k<total;k++){let s=0,t=k;for(let i=0;i<n;i++){s+=vals[t%N];t=Math.floor(t/N);}const m=Math.round(s/n*1e6)/1e6;map.set(m,(map.get(m)||0)+1);}
+  const means=[...map.entries()].sort((a,b)=>a[0]-b[0]);let mm=0;for(const [m,c] of means)mm+=m*c/total;let vv=0;for(const [m,c] of means)vv+=(m-mm)*(m-mm)*c/total;
+  const pop=new Map();vals.forEach(x=>pop.set(x,(pop.get(x)||0)+1));
+  return{mu,sig,total,means,mm,sdm:Math.sqrt(vv),se:sig/Math.sqrt(n),pop:[...pop.entries()].sort((a,b)=>a[0]-b[0]).map(([x,c])=>[x,c/N])};}
+if(typeof module!=='undefined')module.exports={mulberry32,POP,drawSample,summarize,Phi,SHAPES,simMeans,shareBetween,allSamples};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+
+/* ============================================================ the lab */
+const TOP_BINS=30;
+const SPEEDS=[1,3,10,30,100,300,Infinity];
+const M={dist:'uniform',params:{},n:100,T:10000,bins:40,axis:'fit',seed:123,lock:false,band:false,showNormal:true,showPop:true,
+  sample:null,shown:0,withMean:true,sampleTitle:null,
+  means:null,t:0,target:0,last:NaN,lastIdx:-1,run:null,lastRun:null};
+function def(){return POP[M.dist];}
+function mParamsRender(){const d=def();M.params={};const box=$('m-params');box.innerHTML='';
+  d.params.forEach(pr=>{M.params[pr.k]=pr.v;const g=document.createElement('div');g.className='g';const lab=document.createElement('span');lab.textContent=pr.label;const inp=document.createElement('input');inp.type='number';inp.step=pr.step;inp.value=pr.v;inp.id='m-p-'+pr.k;if(pr.min!=null)inp.min=pr.min;if(pr.max!=null)inp.max=pr.max;inp.setAttribute('aria-label',pr.label);
+    inp.addEventListener('input',()=>{let v=parseFloat(inp.value);if(!Number.isFinite(v))return;M.params[pr.k]=v;mPopulationChanged();});
+    g.appendChild(lab);g.appendChild(inp);box.appendChild(g);});
+  $('m-formula').textContent=d.formula;}
+function mSetParams(params){const d=def();d.params.forEach(pr=>{if(params&&params[pr.k]!=null){M.params[pr.k]=params[pr.k];const inp=$('m-p-'+pr.k);if(inp)inp.value=params[pr.k];}});}
+function mValid(){return def().valid(M.params);}
+/* the population changed (shape, parameters or n): the collected means no longer belong to it */
+function mPopulationChanged(){mStop(true);mClearMeans();mOne(false);}
+function mClearMeans(){M.means=null;M.t=0;M.target=0;M.last=NaN;M.lastIdx=-1;M.lastRun=null;}
+
+/* ---------- frames that depend only on the settings, never on the draws */
+function topFrame(){const d=def(),p=M.params;let [xmin,xmax]=d.range(p);const [a,b]=d.support(p);let B=TOP_BINS,w;
+  if(Number.isFinite(b)){ /* finite support: bins aligned with its ends, padded by a few bins each side */
+    const wb=(b-a)/TOP_BINS;const pad=Math.max(1,Math.round(0.15*TOP_BINS));xmin=a-pad*wb;xmax=b+pad*wb;B=TOP_BINS+2*pad;w=wb;}
+  else{w=(xmax-xmin)/B;}
+  /* expected peak bar height, then room above it for the sampling noise of a bar when only n draws are binned */
+  let peak=0;for(let j=0;j<B;j++){let mass=0;for(let s=0;s<20;s++){const v=xmin+(j+(s+0.5)/20)*w;const dv=d.pdf(v,p);if(Number.isFinite(dv))mass+=dv*w/20;}peak=Math.max(peak,mass/w);}
+  const n=M.n;const lam=n*peak*w;let yTop=Math.max(1.3*peak,peak+(3*Math.sqrt(lam)+2)/(n*w));yTop=Math.min(yTop,1.25/w);yTop=Math.max(yTop,1.3*peak)||1;
+  return{xmin,xmax,B,w,yTop,peak};}
+function botFrame(){const d=def(),p=M.params;const mu=d.mean(p),se=d.sd(p)/Math.sqrt(M.n);const tf=topFrame();
+  let xmin,xmax;const [a,b]=d.support(p);
+  if(M.axis==='pop'){xmin=tf.xmin;xmax=tf.xmax;}
+  else{xmin=Math.max(a,mu-4.5*se);xmax=Math.min(b,mu+4.5*se);}
+  const B=M.bins,w=(xmax-xmin)/B;
+  /* expected peak of a normal(mu, se) binned at width w: the mass of the central bin over w */
+  const z=w/(2*Math.SQRT2*se);const normPeak=erf(z)/w;
+  let peak=1.4*normPeak;
+  if(M.n<=2){ /* the mean of one or two draws can be peakier than the normal: use the population's binned peak as well */
+    let pp=0;for(let j=0;j<B;j++){let mass=0;for(let s=0;s<20;s++){const v=xmin+(j+(s+0.5)/20)*w;const dv=d.pdf(v,p);if(Number.isFinite(dv))mass+=dv*w/20;}pp=Math.max(pp,mass/w);}peak=Math.max(peak,1.15*pp);}
+  const Tn=Math.max(M.target||M.T,1);const lam=Tn*normPeak*w;const yTop=Math.max(peak,normPeak+(3*Math.sqrt(lam)+2)/(Tn*w))||1;
+  return{xmin,xmax,B,w,yTop,mu,se};}
+
+/* ---------- top panel: the population and one sample */
+function drawTop(){const d=def(),p=M.params;const F0=topFrame();const n=M.n;
+  const s=M.sample;const shown=s?Math.min(M.shown,n):0;
+  const F=frame($('m-top'),{xmin:F0.xmin,xmax:F0.xmax,ymin:0,ymax:F0.yTop,xlabel:'x',ylabel:'density'});
+  F.clip();
+  if(s&&shown>0){const counts=new Int32Array(F0.B);let outside=0;for(let i=0;i<shown;i++){const v=s.x[i];if(v<F0.xmin||v>F0.xmax){outside++;continue;}let j=Math.floor((v-F0.xmin)/F0.w);if(j>=F0.B)j=F0.B-1;counts[j]++;}
+    F.ctx.fillStyle=F.th.bar;for(let j=0;j<F0.B;j++){if(!counts[j])continue;const h=counts[j]/(n*F0.w);const x0=F.X(F0.xmin+j*F0.w),x1=F.X(F0.xmin+(j+1)*F0.w);F.ctx.fillRect(x0+0.5,F.Y(h),Math.max(1,x1-x0-1),F.Y(0)-F.Y(h));}}
+  F.curve(v=>d.pdf(v,p),F.th.truth,2.5,null,600);
+  F.unclip();
+  const mu=d.mean(p);F.vline(mu,F.th.truth,'μ','right',1.5);
+  if(s&&M.withMean&&shown>=n)F.vline(s.mean,F.th.mean,'x̄','left');
+  const title=M.sampleTitle||`One sample of ${fmtN(n)} draw${n>1?'s':''} from ${d.title(p)}`;
+  $('m-top-title').textContent=title;
+  if(s){const k=Math.min(6,shown);const first=[];for(let i=0;i<k;i++)first.push(s.x[i].toFixed(3));
+    $('m-draws').innerHTML=`<b>Draws:</b> ${first.join(', ')}${n>6?', …':''}${shown<n?` <span class="badge">${fmtN(shown)} of ${fmtN(n)} drawn</span>`:` &nbsp; <b>Mean of this sample:</b> ${s.mean.toFixed(3)}`}`;}
+  else $('m-draws').textContent='';}
+
+/* ---------- bottom panel: the histogram of the means */
+function drawBot(){const d=def(),p=M.params;const B0=botFrame();const T=M.t;
+  const F=frame($('m-bot'),{xmin:B0.xmin,xmax:B0.xmax,ymin:0,ymax:B0.yTop,xlabel:M.axis==='pop'?'sample mean x̄ (population scale)':'sample mean x̄',ylabel:'density'});
+  F.clip();
+  if(M.band){const bx0=F.X(B0.mu-2*B0.se),bx1=F.X(B0.mu+2*B0.se);F.ctx.fillStyle=alpha(F.th.fit,.13);F.ctx.fillRect(bx0,F.T,bx1-bx0,F.ph);}
+  let outside=0,hiBin=-1;
+  if(T>0){const counts=new Int32Array(B0.B);for(let i=0;i<T;i++){const v=M.means[i];if(v<B0.xmin||v>B0.xmax){outside++;continue;}let j=Math.floor((v-B0.xmin)/B0.w);if(j>=B0.B)j=B0.B-1;counts[j]++;}
+    if(Number.isFinite(M.last)&&M.last>=B0.xmin&&M.last<=B0.xmax){hiBin=Math.min(B0.B-1,Math.floor((M.last-B0.xmin)/B0.w));}
+    for(let j=0;j<B0.B;j++){if(!counts[j])continue;const h=counts[j]/(T*B0.w);const x0=F.X(B0.xmin+j*B0.w),x1=F.X(B0.xmin+(j+1)*B0.w);
+      F.ctx.fillStyle=j===hiBin?alpha(F.th.mean,.55):F.th.bar;F.ctx.fillRect(x0+0.5,F.Y(h),Math.max(1,x1-x0-1),F.Y(0)-F.Y(h));}}
+  if(M.showPop)F.curve(v=>d.pdf(v,p),alpha(F.th.truth,.45),1.5,[5,4],400);
+  if(M.showNormal)F.curve(v=>Math.exp(-0.5*((v-B0.mu)/B0.se)**2)/(B0.se*Math.sqrt(2*Math.PI)),F.th.fit,2.5,null,600);
+  F.unclip();
+  F.vline(B0.mu,F.th.truth,'μ','right',1.5);
+  if(M.band){F.vline(B0.mu-2*B0.se,F.th.fit,'μ − 2 s.e.','left',1);F.vline(B0.mu+2*B0.se,F.th.fit,'μ + 2 s.e.','right',1);}
+  if(T>0&&Number.isFinite(M.last)&&M.last>=B0.xmin&&M.last<=B0.xmax){F.vline(M.last,F.th.mean,'latest x̄','left');}
+  if(T===0)F.note('Run samples to fill this panel');
+  const n=M.n;
+  $('m-bot-title').textContent=T>0?`Histogram of ${fmtN(T)} sample mean${T>1?'s':''}${M.target&&T<M.target?` (of ${fmtN(M.target)})`:''}, each the mean of ${fmtN(n)} draw${n>1?'s':''}`:'Histogram of the sample means';
+  $('m-note').textContent=(M.band?`The shaded band is μ ± 2σ/√n: ${(B0.mu-2*B0.se).toFixed(3)} to ${(B0.mu+2*B0.se).toFixed(3)}. `:'')+(T>0?(outside?`${fmtN(outside)} of ${fmtN(T)} sample means fall beyond the axis range and are not drawn.`:(M.axis==='fit'?`Axis: μ ± 4.5 σ/√n = ${B0.mu.toFixed(3)} ± ${(4.5*B0.se).toFixed(3)}, clipped to the population's range.`:'Axis: the same range as the top panel.')):'Press Run samples to fill this panel.');
+  drawTable();}
+function drawTable(){const d=def(),p=M.params;const n=M.n;const mu=d.mean(p),sd=d.sd(p),se=sd/Math.sqrt(n);
+  $('mt-mean-n').textContent=fmt3(mu);$('mt-sd-n').textContent=fmt3(se);$('mt-skew-n').textContent='0.000';$('mt-kurt-n').textContent='0.000';$('mt-in-n').textContent='95.0%';$('mt-in2-n').textContent='95.4%';$('mt-tails-n').textContent='2.3% / 2.3%';
+  $('mt-mean-x').textContent=fmt3(mu);$('mt-sd-x').textContent=fmt3(se);$('mt-skew-x').textContent=fmt3(d.skew(p)/Math.sqrt(n));$('mt-kurt-x').textContent=fmt3(d.kurt(p)/n);$('mt-in-x').textContent='–';$('mt-in2-x').textContent='–';$('mt-tails-x').textContent='–';
+  if(M.t>0){const S=summarize(M.means,M.t,mu,se);$('mt-mean').textContent=fmt3(S.mean);$('mt-sd').textContent=fmt3(S.sd);$('mt-skew').textContent=fmt3(S.skew);$('mt-kurt').textContent=fmt3(S.kurt);$('mt-in').textContent=pct1(S.inside);$('mt-in2').textContent=pct1(S.inside2);$('mt-tails').textContent=pct1(S.below2)+' / '+pct1(S.above2);
+    $('m-table-title').textContent=`${fmtN(M.t)} sample mean${M.t>1?'s':''} (n = ${fmtN(n)}) against the normal`;}
+  else{['mean','sd','skew','kurt','in','in2','tails'].forEach(k=>{$('mt-'+k).textContent='–';});$('m-table-title').textContent='The sample means against the normal';}}
+function drawAll(){drawTop();drawBot();}
+
+/* ---------- one sample */
+function mOne(fresh){mStop(true);if(!mValid()){$('m-status').textContent='These parameters are not valid for the '+def().name+' population. Check the hint under the population list.';return;}
+  if(fresh&&!M.lock){M.seed=newSeed();$('m-seed').value=M.seed;}
+  const u=mulberry32(M.seed);M.sample=drawSample(def(),M.params,u,M.n);M.shown=M.n;M.withMean=true;M.sampleTitle=null;
+  drawAll();
+  $('m-status').textContent=`Seed ${fmtN(M.seed)} (${M.lock?'locked':'unlocked'}). One sample of ${fmtN(M.n)} draw${M.n>1?'s':''} from ${def().title(M.params)}; its mean is ${M.sample.mean.toFixed(3)}.`+(M.t>0?' This preview is not added to the histogram below.':'');}
+
+/* ---------- the run */
+function mSpeed(){return SPEEDS[+$('m-speed').value]||Infinity;}
+function mSpeedLabel(){const v=mSpeed();return v===Infinity?'instant':`${v} sample${v>1?'s':''} per second`;}
+function mRunButton(){document.querySelectorAll('#m-run,button.run').forEach(b=>{b.textContent=M.run?'Stop':'Run samples';});}
+const SPEED_IDS=['m-speed','m-speed-t','m-speed-b'];
+function mSpeedSync(from){const v=$(from).value;SPEED_IDS.forEach(id=>{if(id!==from)$(id).value=v;});
+  $('m-speed-v').textContent=mSpeedLabel();const short=mSpeed()===Infinity?'instant':`${mSpeed()} sample${mSpeed()>1?'s':''} / s`;$('m-speed-t-v').textContent=short;$('m-speed-b-v').textContent=short;}
+function mStatusRunning(){$('m-status').textContent=`Seed ${fmtN(M.seed)} (${M.lock?'locked':'unlocked'}). Running: sample ${fmtN(M.t)} of ${fmtN(M.target)} at ${mSpeedLabel()}.`;}
+function mAdd(s){M.means[M.t]=s.mean;M.t++;M.last=s.mean;M.lastIdx=M.t-1;}
+function mShowSample(s,shown,withMean){M.sample=s;M.shown=shown;M.withMean=withMean;M.sampleTitle=`Sample ${fmtN(M.run?Math.min(M.t+(withMean?0:1),M.target):M.t)} of ${fmtN(M.target)}: ${fmtN(M.n)} draw${M.n>1?'s':''} from ${def().title(M.params)}`;drawTop();}
+function mFinish(stopped){const run=M.run;if(!run)return;M.run=null;if(run.raf)cancelAnimationFrame(run.raf);M.lastRun={t:M.t,T:M.target};
+  if(run.cur){M.sample=run.cur;M.shown=M.n;M.withMean=true;M.sampleTitle=`Sample ${fmtN(M.t)} of ${fmtN(M.target)}: ${fmtN(M.n)} draw${M.n>1?'s':''} from ${def().title(M.params)}`;}
+  drawAll();mRunButton();
+  const ms=performance.now()-run.t0;
+  $('m-status').textContent=stopped?`Seed ${fmtN(M.seed)} (${M.lock?'locked':'unlocked'}). Stopped after ${fmtN(M.t)} of ${fmtN(M.target)} samples; the histogram and table use the means collected.`
+    :`Seed ${fmtN(M.seed)} (${M.lock?'locked':'unlocked'}). Collected ${fmtN(M.target)} sample means with n = ${fmtN(M.n)} in ${ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s'}.`;}
+function mStop(silent){if(!M.run)return;const run=M.run;if(silent){M.run=null;if(run.raf)cancelAnimationFrame(run.raf);M.lastRun={t:M.t,T:M.target};mRunButton();}else mFinish(true);}
+function mStep(now){const run=M.run;if(!run)return;const sp=mSpeed();const d=def(),p=M.params;
+  if(run.phase==='fill'&&(sp===Infinity||1000/sp<100)){mAdd(run.cur);run.phase='idle';} /* speed raised mid-sample: keep the sample being played */
+  if(sp===Infinity){while(M.t<M.target){const s=drawSample(d,p,run.u,M.n);mAdd(s);run.cur=s;}run.phase='done';mFinish(false);return;}
+  const interval=1000/sp;
+  if(interval>=100){ /* slow: play each sample in two steps, the draws landing and then the mean dropping */
+    if(run.phase==='idle'){if(M.t>=M.target){mFinish(false);return;}run.cur=drawSample(d,p,run.u,M.n);run.phase='fill';run.phaseStart=now;mShowSample(run.cur,0,false);}
+    if(run.phase==='fill'){const frac=Math.min(1,(now-run.phaseStart)/(0.55*interval));const shown=Math.max(1,Math.ceil(frac*M.n));
+      if(shown!==M.shown)mShowSample(run.cur,shown,false);
+      if(frac>=1){mAdd(run.cur);run.phase='drop';run.phaseStart=now;mShowSample(run.cur,M.n,true);drawBot();mStatusRunning();}}
+    else if(run.phase==='drop'){if(now-run.phaseStart>=0.45*interval){run.phase='idle';if(M.t>=M.target){mFinish(false);return;}}}
+  }else{ /* fast: several samples per frame, show the last one complete */
+    const dt=Math.min(100,now-run.lastNow);run.lastNow=now;run.carry+=dt*sp/1000;let k=Math.floor(run.carry);run.carry-=k;
+    for(let i=0;i<k&&M.t<M.target;i++){const s=drawSample(d,p,run.u,M.n);mAdd(s);run.cur=s;}
+    if(k>0&&run.cur){run.phase='idle';mShowSample(run.cur,M.n,true);drawBot();mStatusRunning();}
+    if(M.t>=M.target){mFinish(false);return;}}
+  run.raf=requestAnimationFrame(mStep);}
+function mRun(fresh){if(M.run){mStop(false);return;}
+  if(!mValid()){$('m-status').textContent='These parameters are not valid for the '+def().name+' population. Check the hint under the population list.';return;}
+  if(fresh&&!M.lock){M.seed=newSeed();$('m-seed').value=M.seed;}
+  M.means=new Float64Array(M.T);M.t=0;M.target=M.T;M.last=NaN;M.lastIdx=-1;
+  const run={u:mulberry32(M.seed),cur:null,phase:'idle',phaseStart:0,lastNow:performance.now(),carry:0,t0:performance.now(),raf:0};
+  M.run=run;mRunButton();drawBot();
+  if(mSpeed()===Infinity){mStep(performance.now());return;}
+  mStatusRunning();run.raf=requestAnimationFrame(mStep);}
+
+/* ---------- settings */
+function mSetN(n){n=Math.max(1,Math.min(1000,Math.round(n)));M.n=n;$('m-n').value=String(Math.round(300*Math.log10(n)));$('m-n-v').textContent=fmtN(n);}
+function mSliderN(){return Math.max(1,Math.min(1000,Math.round(Math.pow(10,(+$('m-n').value)/300))));}
+function mApply(s){mStop(true);
+  if(s.dist&&POP[s.dist]){M.dist=s.dist;segSet($('m-dist'),'dist',s.dist);mParamsRender();}
+  if(s.params)mSetParams(s.params);if(s.n)mSetN(s.n);
+  if(s.trials){M.T=s.trials;segSet($('m-trials'),'t',s.trials);}
+  if(s.bins){M.bins=s.bins;$('m-bins').value=s.bins;$('m-bins-v').textContent=s.bins;}
+  if(s.axis){M.axis=s.axis;segSet($('m-axis'),'axis',s.axis);}
+  if(s.speed!=null){$('m-speed').value=String(s.speed);mSpeedSync('m-speed');}
+  if(s.seed!=null){M.seed=s.seed;$('m-seed').value=s.seed;}if(s.lock!=null){M.lock=!!s.lock;$('m-lock').checked=M.lock;}
+  M.band=!!s.band;$('m-band').checked=M.band;M.showNormal=true;$('m-show-normal').checked=true;M.showPop=true;$('m-show-pop').checked=true;
+  mClearMeans();mOne(false);}
+$('m-dist').addEventListener('click',e=>{const b=e.target.closest('button[data-dist]');if(!b)return;mStop(true);M.dist=b.dataset.dist;segSet($('m-dist'),'dist',M.dist);mParamsRender();mPopulationChanged();});
+$('m-n').addEventListener('input',()=>{const v=mSliderN();$('m-n-v').textContent=fmtN(v);if(v!==M.n){M.n=v;mPopulationChanged();}});
+$('m-trials').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;mStop(true);M.T=+b.dataset.t;segSet($('m-trials'),'t',M.T);});
+SPEED_IDS.forEach(id=>$(id).addEventListener('input',()=>mSpeedSync(id)));
+$('m-bins').addEventListener('input',()=>{M.bins=+$('m-bins').value;$('m-bins-v').textContent=M.bins;drawBot();});
+$('m-axis').addEventListener('click',e=>{const b=e.target.closest('button[data-axis]');if(!b)return;M.axis=b.dataset.axis;segSet($('m-axis'),'axis',M.axis);drawBot();});
+$('m-seed').addEventListener('change',()=>{const v=parseInt($('m-seed').value,10);if(Number.isFinite(v)){M.seed=Math.max(0,v);$('m-seed').value=M.seed;mClearMeans();mOne(false);}});
+$('m-lock').addEventListener('change',()=>{M.lock=$('m-lock').checked;$('m-status').textContent=M.lock?`Seed ${fmtN(M.seed)} locked: Draw one sample and Run samples will reproduce their results.`:`Seed unlocked: Draw one sample and Run samples will draw a new seed.`;});
+document.querySelectorAll('#m-one,button.one').forEach(b=>b.addEventListener('click',()=>mOne(true)));
+document.querySelectorAll('#m-run,button.run').forEach(b=>b.addEventListener('click',()=>mRun(true)));
+const M_DEFAULTS={dist:'uniform',params:{a:0,b:1},n:100,trials:10000,bins:40,axis:'fit',speed:1,seed:123,lock:false,band:false};
+$('m-band').addEventListener('change',()=>{M.band=$('m-band').checked;drawBot();});
+$('m-show-normal').addEventListener('change',()=>{M.showNormal=$('m-show-normal').checked;drawBot();});
+$('m-show-pop').addEventListener('change',()=>{M.showPop=$('m-show-pop').checked;drawBot();});
+$('m-reset').addEventListener('click',()=>{mApply(M_DEFAULTS);$('m-status').textContent+=' Defaults restored.';});
+mParamsRender();mOne(false);
+onResize([$('m-top'),$('m-bot')],drawAll);redrawAll.push(drawAll);
+
+/* ============================================================ Part 1: every possible sample */
+const A={vals:[18,20,22,24],n:2,hi:null};
+const A_DEFAULTS={vals:[18,20,22,24],n:2};
+const num3=x=>(+x.toFixed(3)).toString();
+function aBars(canvas,pts,xmin,xmax,ymax,color,hi,xlabel){const F=frame(canvas,{xmin,xmax,ymin:0,ymax,xlabel,ylabel:'probability'});
+  let gap=Infinity;for(let i=1;i<pts.length;i++)gap=Math.min(gap,pts[i][0]-pts[i-1][0]);if(!Number.isFinite(gap)||gap<=0)gap=(xmax-xmin)/8;
+  const bw=Math.max(3,Math.min(46,0.6*Math.abs(F.X(gap)-F.X(0))));F.clip();
+  for(const [x,p] of pts){F.ctx.fillStyle=(hi!=null&&Math.abs(x-hi)<1e-9)?alpha(F.th.mean,.85):color;F.ctx.fillRect(F.X(x)-bw/2,F.Y(p),bw,F.Y(0)-F.Y(p));}
+  F.unclip();return F;}
+function aValid(){return A.vals.every(Number.isFinite);}
+function aDraw(){if(!aValid()){$('a-status').textContent='Enter a number for each of the four values.';return;}
+  const C=allSamples(A.vals,A.n);const v=A.vals,n=A.n;const lo=Math.min(...v),hi=Math.max(...v);const pad=Math.max(1,(hi-lo)*0.12);const xmin=lo-pad,xmax=hi+pad;
+  const pm=Math.max(...C.pop.map(p=>p[1]),...C.means.map(m=>m[1]/C.total));const ymax=Math.max(0.05,pm*1.2);const th=theme();
+  const F1=aBars($('a-pop'),C.pop,xmin,xmax,ymax,alpha(th.truth,.8),null,'value x');F1.vline(C.mu,th.truth,'μ','right',1.5);
+  const F2=aBars($('a-samp'),C.means.map(([m,c])=>[m,c/C.total]),xmin,xmax,ymax,th.bar,A.hi,'sample mean x̄');F2.vline(C.mm,th.truth,'μ','right',1.5);
+  $('a-samp-title').textContent=`The sampling distribution of the mean, n = ${n}`;
+  $('a-grid-title').textContent=n===2?`All ${C.total} samples of size 2 and their means`:n===1?'All 4 samples of size 1':`The ${C.total} samples of size 3, counted by their mean`;
+  /* the grid of samples (n = 2), or the list of draws (n = 1) */
+  let g='';
+  if(n===2){g='<table class="grid16"><thead><tr><th scope="col">1st draw ↓ &nbsp; 2nd draw →</th>'+v.map(x=>`<th scope="col">${num3(x)}</th>`).join('')+'</tr></thead><tbody>';
+    v.forEach(a=>{g+=`<tr><th scope="row">${num3(a)}</th>`+v.map(b=>{const m=Math.round((a+b)/2*1e6)/1e6;return `<td><button type="button" class="cellm${A.hi!=null&&Math.abs(m-A.hi)<1e-9?' hi':''}" data-m="${m}"><span>${num3(a)}, ${num3(b)}</span><b>${num3(m)}</b></button></td>`;}).join('')+'</tr>';});g+='</tbody></table>';}
+  else if(n===1){g='<p class="cap">With one draw per sample, each sample is one member of the population and its mean is that value. The sampling distribution is the population itself.</p>';}
+  else{g='<p class="cap">With three draws there are 4 × 4 × 4 = 64 equally likely samples, too many to lay out in a grid. The table below counts them by their mean.</p>';}
+  g+='<table class="cmp freq"><thead><tr><th>Sample mean x̄</th><th>Number of samples</th><th>Probability</th></tr></thead><tbody>'+C.means.map(([m,c])=>`<tr${A.hi!=null&&Math.abs(m-A.hi)<1e-9?' class="hi"':''}><td><button type="button" class="b link" data-m="${m}">${num3(m)}</button></td><td>${c}</td><td>${(c/C.total).toFixed(4)}</td></tr>`).join('')+`<tr class="sum"><td>Total</td><td>${C.total}</td><td>1.0000</td></tr></tbody></table>`;
+  $('a-grid').innerHTML=g;
+  $('at-mu').textContent=fmt3(C.mu);$('at-mm').textContent=fmt3(C.mm);$('at-sig').textContent=fmt3(C.sig);$('at-sdm').textContent=fmt3(C.sdm);$('at-se').textContent=`σ/√${n} = ${fmt3(C.se)}`;
+  $('a-status').textContent=`${C.total} equally likely samples of size ${n}, giving ${C.means.length} different values of the sample mean. Population mean ${fmt3(C.mu)}; mean of the sample means ${fmt3(C.mm)}.`;}
+function aApply(s){if(s.vals){A.vals=s.vals.slice(0,4);A.vals.forEach((x,i)=>{$('a-v'+i).value=x;});}if(s.n){A.n=s.n;segSet($('a-n'),'n',s.n);}A.hi=null;aDraw();}
+[0,1,2,3].forEach(i=>$('a-v'+i).addEventListener('input',()=>{A.vals[i]=parseFloat($('a-v'+i).value);A.hi=null;aDraw();}));
+$('a-n').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;A.n=+b.dataset.n;segSet($('a-n'),'n',A.n);A.hi=null;aDraw();});
+$('a-grid').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;A.hi=(A.hi!=null&&Math.abs(A.hi-m)<1e-9)?null:m;aDraw();});
+$('a-reset').addEventListener('click',()=>{aApply(A_DEFAULTS);$('a-status').textContent+=' Defaults restored.';});
+aDraw();onResize([$('a-pop'),$('a-samp')],aDraw);redrawAll.push(aDraw);
+
+/* ============================================================ Part 3: the standard error against n */
+const S={sigma:1,n:25};const S_DEFAULTS={sigma:1,n:25};
+function sDraw(){const sg=S.sigma,n=S.n;if(!(sg>0)){$('s-status').textContent='The standard deviation has to be a positive number.';return;}
+  const F=frame($('s-plot'),{xmin:0,xmax:400,ymin:0,ymax:sg*1.08,xlabel:'sample size n',ylabel:'standard error σ/√n'});
+  F.clip();F.curve(x=>x>=1?sg/Math.sqrt(x):NaN,F.th.fit,2.5,null,800);F.unclip();
+  const se=sg/Math.sqrt(n);const ctx=F.ctx;ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=F.th.mean;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(F.X(n),F.Y(0));ctx.lineTo(F.X(n),F.Y(se));ctx.lineTo(F.X(0),F.Y(se));ctx.stroke();ctx.restore();
+  F.dot(n,se,F.th.mean,5);
+  if(4*n<=400){const se4=se/2;ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=F.th.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(F.X(4*n),F.Y(0));ctx.lineTo(F.X(4*n),F.Y(se4));ctx.lineTo(F.X(0),F.Y(se4));ctx.stroke();ctx.restore();F.dot(4*n,se4,F.th.muted,4);}
+  $('s-n-v').textContent=fmtN(n);$('ss-sigma').textContent=fmt3(sg);$('ss-n').textContent=fmtN(n);$('ss-se').textContent=fmt3(se);$('ss-ratio').textContent=pct1(se/sg);$('ss-half').textContent=fmtN(4*n);
+  $('s-status').textContent=`With σ = ${num3(sg)} and n = ${fmtN(n)}, the standard error is ${num3(sg)}/√${fmtN(n)} = ${fmt3(se)}. Halving it to ${fmt3(se/2)} takes n = ${fmtN(4*n)}.`;}
+function sApply(s){if(s.sigma!=null){S.sigma=s.sigma;$('s-sigma').value=s.sigma;}if(s.n){S.n=s.n;$('s-n').value=s.n;}sDraw();}
+$('s-sigma').addEventListener('input',()=>{const v=parseFloat($('s-sigma').value);if(Number.isFinite(v)){S.sigma=v;sDraw();}});
+$('s-n').addEventListener('input',()=>{S.n=+$('s-n').value;sDraw();});
+$('s-reset').addEventListener('click',()=>{sApply(S_DEFAULTS);$('s-status').textContent+=' Defaults restored.';});
+sDraw();onResize([$('s-plot')],sDraw);redrawAll.push(sDraw);
+
+/* ============================================================ Part 5: the probability of a sample mean */
+const P={mu:4.18,sigma:0.84,n:50,lo:4.26,hi:null,shape:'flat',seed:123,lock:false,means:null,T:10000};
+const P_DEFAULTS={mu:4.18,sigma:0.84,n:50,lo:4.26,hi:null,shape:'flat',seed:123,lock:false};
+function pValid(){return Number.isFinite(P.mu)&&P.sigma>0&&P.n>=1&&(P.lo==null||P.hi==null||P.hi>P.lo);}
+function pCalc(){const se=P.sigma/Math.sqrt(P.n);const za=P.lo==null?null:(P.lo-P.mu)/se,zb=P.hi==null?null:(P.hi-P.mu)/se;
+  return{se,za,zb,p:Math.max(0,(zb==null?1:Phi(zb))-(za==null?0:Phi(za)))};}
+function pEvent(){const f=x=>num3(x);return P.lo!=null&&P.hi!=null?`${f(P.lo)} ≤ x̄ ≤ ${f(P.hi)}`:P.lo!=null?`x̄ ≥ ${f(P.lo)}`:P.hi!=null?`x̄ ≤ ${f(P.hi)}`:'any x̄';}
+function pDraw(){if(!pValid()){$('p-status').textContent='Check the inputs: σ and n have to be positive, and the upper limit has to be above the lower limit.';return;}
+  const C=pCalc(),mu=P.mu,se=C.se;const xmin=mu-4.5*se,xmax=mu+4.5*se;const peak=1/(se*Math.sqrt(2*Math.PI));const pdf=v=>Math.exp(-0.5*((v-mu)/se)**2)*peak;
+  const B=40,w=(xmax-xmin)/B;const F=frame($('p-plot'),{xmin,xmax,ymin:0,ymax:1.3*peak,xlabel:'sample mean x̄',ylabel:'density'});const ctx=F.ctx;F.clip();
+  if(P.means){const T=P.means.length;const counts=new Int32Array(B);for(let i=0;i<T;i++){const v=P.means[i];if(v<xmin||v>xmax)continue;let j=Math.floor((v-xmin)/w);if(j>=B)j=B-1;counts[j]++;}
+    ctx.fillStyle=F.th.bar;for(let j=0;j<B;j++){if(!counts[j])continue;const h=counts[j]/(T*w);const x0=F.X(xmin+j*w),x1=F.X(xmin+(j+1)*w);ctx.fillRect(x0+0.5,F.Y(h),Math.max(1,x1-x0-1),F.Y(0)-F.Y(h));}}
+  const a=Math.max(xmin,P.lo==null?xmin:P.lo),b=Math.min(xmax,P.hi==null?xmax:P.hi);
+  if(b>a){ctx.fillStyle=alpha(F.th.fit,.28);ctx.beginPath();ctx.moveTo(F.X(a),F.Y(0));const N=200;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;ctx.lineTo(F.X(x),F.Y(pdf(x)));}ctx.lineTo(F.X(b),F.Y(0));ctx.closePath();ctx.fill();}
+  F.curve(pdf,F.th.fit,2.5,null,600);F.unclip();
+  F.vline(mu,F.th.truth,'μ','right',1.5);
+  if(P.lo!=null&&P.lo>=xmin&&P.lo<=xmax)F.vline(P.lo,F.th.mean,num3(P.lo),'left');
+  if(P.hi!=null&&P.hi>=xmin&&P.hi<=xmax)F.vline(P.hi,F.th.mean,num3(P.hi),'right');
+  const zf=z=>z==null?'none':`${z>=0?'+':'−'}${Math.abs(z).toFixed(2)}`;
+  $('ps-se').textContent=se.toFixed(4);$('ps-za').textContent=zf(C.za);$('ps-zb').textContent=zf(C.zb);$('ps-p').textContent=C.p.toFixed(4);
+  $('ps-sim').textContent=P.means?shareBetween(P.means,P.lo,P.hi).toFixed(4):'–';
+  $('p-title').textContent=`The sampling distribution of x̄: normal with mean ${num3(mu)} and standard error ${num3(P.sigma)}/√${fmtN(P.n)} = ${se.toFixed(4)}`;
+  $('p-note').textContent=P.means?`Gray bars: ${fmtN(P.means.length)} simulated sample means, each from ${fmtN(P.n)} draws out of a ${SHAPES[P.shape].name} population with mean ${num3(mu)} and standard deviation ${num3(P.sigma)}.`:'Press Simulate to lay 10,000 simulated sample means under the curve and count the share that fall in the shaded range.';
+  if(!P.means)$('p-status').textContent=`P(${pEvent()}) from the normal curve is ${C.p.toFixed(4)}.`;}
+function pSim(fresh){if(!pValid()){pDraw();return;}if(fresh&&!P.lock){P.seed=newSeed();$('p-seed').value=P.seed;}
+  const n=Math.min(2000,Math.round(P.n));P.means=simMeans(P.shape,P.mu,P.sigma,n,P.T,P.seed);pDraw();
+  $('p-status').textContent=`Seed ${fmtN(P.seed)} (${P.lock?'locked':'unlocked'}). P(${pEvent()}): ${pCalc().p.toFixed(4)} from the normal curve, ${shareBetween(P.means,P.lo,P.hi).toFixed(4)} of the ${fmtN(P.T)} simulated sample means.`;}
+function pRead(){const g=id=>{const s=$(id).value.trim();if(s==='')return null;const v=parseFloat(s);return Number.isFinite(v)?v:null;};
+  P.mu=g('p-mu')??NaN;P.sigma=g('p-sigma')??NaN;P.n=Math.round(g('p-n')??NaN);P.lo=g('p-lo');P.hi=g('p-hi');P.means=null;pDraw();}
+function pApply(s){const set=(id,v)=>{$(id).value=v==null?'':v;};
+  if('mu' in s)set('p-mu',s.mu);if('sigma' in s)set('p-sigma',s.sigma);if('n' in s)set('p-n',s.n);if('lo' in s)set('p-lo',s.lo);if('hi' in s)set('p-hi',s.hi);
+  if(s.shape&&SHAPES[s.shape]){P.shape=s.shape;segSet($('p-shape'),'shape',s.shape);}
+  if(s.seed!=null){P.seed=s.seed;$('p-seed').value=s.seed;}if(s.lock!=null){P.lock=!!s.lock;$('p-lock').checked=P.lock;}
+  pRead();}
+['p-mu','p-sigma','p-n','p-lo','p-hi'].forEach(id=>$(id).addEventListener('input',pRead));
+$('p-shape').addEventListener('click',e=>{const b=e.target.closest('button[data-shape]');if(!b)return;P.shape=b.dataset.shape;segSet($('p-shape'),'shape',P.shape);P.means=null;pDraw();});
+$('p-seed').addEventListener('change',()=>{const v=parseInt($('p-seed').value,10);if(Number.isFinite(v)){P.seed=Math.max(0,v);$('p-seed').value=P.seed;P.means=null;pDraw();}});
+$('p-lock').addEventListener('change',()=>{P.lock=$('p-lock').checked;});
+$('p-sim').addEventListener('click',()=>pSim(true));
+$('p-reset').addEventListener('click',()=>{pApply(P_DEFAULTS);$('p-status').textContent+=' Defaults restored.';});
+pDraw();onResize([$('p-plot')],pDraw);redrawAll.push(pDraw);
+
+/* ============================================================ the Tables material: a one-sided z-table that highlights a lookup */
+(function(){const t=$('z-table');if(!t)return;let h='<thead><tr><th scope="col">z</th>';for(let j=0;j<10;j++)h+=`<th scope="col" data-j="${j}">.0${j}</th>`;h+='</tr></thead><tbody>';
+  for(let i=0;i<=30;i++){h+=`<tr data-i="${i}"><th scope="row">${(i/10).toFixed(1)}</th>`;for(let j=0;j<10;j++){h+=`<td data-i="${i}" data-j="${j}">${(Phi(i/10+j/100)-0.5).toFixed(4).slice(1)}</td>`;}h+='</tr>';}
+  t.innerHTML=h+'</tbody>';
+  function look(){t.querySelectorAll('.hi,.hirow,.hicol').forEach(e=>e.classList.remove('hi','hirow','hicol'));
+    const raw=parseFloat($('z-in').value);if(!Number.isFinite(raw)){$('z-out').textContent='Type a z value between −3.09 and 3.09.';return;}
+    const z=Math.round(Math.abs(raw)*100)/100;if(z>3.09){$('z-out').textContent=`The table stops at 3.09. Beyond that, P(0 ≤ Z ≤ z) is .4990 or more, so the tail area is under .001.`;return;}
+    const i=Math.floor(z*10+1e-9),j=Math.round(z*100)-i*10;const cell=t.querySelector(`td[data-i="${i}"][data-j="${j}"]`);
+    t.querySelectorAll(`tr[data-i="${i}"] > *`).forEach(e=>e.classList.add('hirow'));t.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('hicol'));cell.classList.add('hi');
+    const area=cell.textContent;$('z-out').textContent=`Row ${(i/10).toFixed(1)}, column .0${j}: P(0 ≤ Z ≤ ${z.toFixed(2)}) = ${area}.`+(raw<0?` By symmetry P(−${z.toFixed(2)} ≤ Z ≤ 0) is the same area.`:'')+` One tail beyond it: .5 − ${area} = ${(0.5-parseFloat(area)).toFixed(4).slice(1)}.`;}
+  $('z-in').addEventListener('input',look);t.addEventListener('click',e=>{const c=e.target.closest('td[data-i]');if(!c)return;$('z-in').value=(+c.dataset.i/10+ +c.dataset.j/100).toFixed(2);look();});look();})();
+
+/* ============================================================ the Tables switch and the short-course setting */
+(function(){const tabs=[...document.querySelectorAll('details.tables')];const sw=$('show-tables');
+  if(sw){sw.addEventListener('change',()=>tabs.forEach(d=>{d.open=sw.checked;}));tabs.forEach(d=>d.addEventListener('toggle',()=>{sw.checked=tabs.length>0&&tabs.every(x=>x.open);}));}
+  const short=new URLSearchParams(location.search).get('course')==='short';
+  if(short){document.documentElement.dataset.course='short';document.querySelectorAll('details.longpart').forEach(d=>{d.open=false;});
+    document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}})();
+
+/* ============================================================ settings loaders, code toggle, copy */
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const lab=b.dataset.lab||'clt';const go={clt:[mApply,'lab-clt'],all:[aApply,'lab-all'],se:[sApply,'lab-se'],prob:[pApply,'lab-prob']}[lab];if(!go)return;
+  go[0](s);const sec=$(go[1]);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+/* ============================================================ deep links: ?exp=12 loads that experiment's settings and jumps to its panel; &run=1 also runs it.
+   &shot=1 shows only that panel (used to take the screenshots in the slides). ?theme=light or ?theme=dark fixes the color scheme. */
+(function(){const q=new URLSearchParams(location.search);const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;
+  let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const lab=btn.dataset.lab||'clt';const go={clt:[mApply,'lab-clt'],all:[aApply,'lab-all'],se:[sApply,'lab-se'],prob:[pApply,'lab-prob']}[lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  go[0](s);
+  if(q.get('run')==='1'){if(lab==='clt'){$('m-speed').value='6';mSpeedSync('m-speed');mRun(false);}else if(lab==='prob')pSim(false);}
+  requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

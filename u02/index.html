@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2: Descriptive Statistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, and Units 1 and 2 ---------- */
+canvas.short{height:150px;}
+canvas.dragme{touch-action:none;cursor:grab;}
+.legend i.mean.solid{border-top:3px solid var(--mean);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.dot.ambdot{background:var(--mean);}
+.controls select,.controls input[type=text]{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;box-sizing:border-box;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);} .stat .v.mean{color:var(--mean);}
+.stat .v.small{font-size:1rem;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+table.cmp.levels{max-width:900px;margin:6px 0 14px;}
+table.cmp.levels td,table.cmp.levels th{text-align:left;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.freq td:first-child{white-space:nowrap;}
+table.cmp.freq tr.tot td{font-weight:600;border-top:2px solid var(--rule);}
+table.cmp.sorted{font-size:.84rem;margin-top:10px;}
+table.cmp.sorted th,table.cmp.sorted td{padding:4px 6px;text-align:center;}
+table.cmp.sorted .on{background:color-mix(in srgb,var(--mean) 22%,transparent);font-weight:600;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U02%20-%20Descriptive%20Statistics.pptx" download>Download the Unit 2 slides</a></p>
+<h1>Center, spread and position</h1>
+<p class="lede">Unit 1 turned a column of numbers into a picture. This lab turns it into a few numbers: where the data are centered, how spread out they are, what shape they have, and where one value stands among the rest. You will move points and watch the summaries respond, and then use them on a year of sales, on two sales teams, and on the test scores of the opening case study.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: the center</a></li>
+  <li><a href="#part2">Part 2: the spread</a></li>
+  <li><a href="#part3">Part 3: shape, and what a standard deviation means</a></li>
+  <li><a href="#part4">Part 4: position</a></li>
+  <li><a href="#part5">Part 5: groups and weights</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned.</p>
+<p>A word on notation. A <strong>parameter</strong> describes a population and is written in Greek: the population mean is <span class="math">μ</span> and the population standard deviation is <span class="math">σ</span>, with <span class="math">N</span> for the size of the population. A <strong>statistic</strong> describes a sample: the sample mean is <span class="math">x̄</span> and the sample standard deviation is <span class="math">s</span>, with <span class="math">n</span> for the sample size.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>The center</h2>
+<p>Three numbers compete to describe where a set of data is centered.</p>
+<div class="formula">
+  <p><span class="r">Mean:</span> <span class="math">x̄ = Σx<sub>i</sub> / n</span> &nbsp;&nbsp; <span class="r">the sum of the values divided by how many there are</span></p>
+  <p><span class="r">Median: the middle value of the sorted data. With an even number of values, the average of the two middle ones.</span></p>
+  <p><span class="r">Mode: the value that occurs most often. There may be none, or more than one.</span></p>
+</div>
+<p>The panel puts a few numbers on a line. The triangle under the line is at the mean: if the dots were equal weights on a ruler, that is where the ruler would balance. Drag any dot, or edit the list of values, and watch the three measures.</p>
+
+<section class="lab" id="lab-dot" aria-label="Interactive: a few values on a number line with their mean, median, deviations and squared deviations">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-preset">Start from</label>
+      <select id="a-preset">
+        <option value="five">1, 2, 3, 4, 5</option>
+        <option value="d1">Sample D₁: 2, 4, 5, 5</option>
+        <option value="d2">Sample D₂: 3, 3, 4, 6</option>
+        <option value="ex">Eight values: 10 to 24</option>
+        <option value="a">Data A</option>
+        <option value="b">Data B</option>
+        <option value="c">Data C</option>
+        <option value="strong">Ratings: an unusual pilot</option>
+        <option value="mild">Ratings: a conventional pilot</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-vals">The values</label>
+      <input type="text" id="a-vals" value="1, 2, 3, 4, 5" aria-label="The values, separated by commas">
+      <div class="hint">Drag a dot on the line, or type the values here, separated by commas, and press Enter.</div>
+    </div>
+    <div class="btns">
+      <button class="b" type="button" id="a-add">Add a value</button>
+      <button class="b" type="button" id="a-drop">Remove the last</button>
+    </div>
+    <div class="ctl">
+      <span class="t">Draw</span>
+      <div class="seg" role="group" aria-label="What to draw" id="a-show">
+        <button type="button" data-show="center" aria-pressed="true">Center</button>
+        <button type="button" data-show="dev">Deviations</button>
+        <button type="button" data-show="sq">Squares</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Divide the sum of squares by</span>
+      <div class="seg" role="group" aria-label="Divisor of the variance" id="a-div">
+        <button type="button" data-div="n1" aria-pressed="true">n − 1 (sample)</button>
+        <button type="button" data-div="N">N (population)</button>
+      </div>
+    </div>
+    <div class="statusline" id="a-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="a-title">The values on a number line</h3>
+      <canvas id="a-plot" class="mid dragme" role="img" aria-label="The values as dots on a number line, with the mean marked as a balance point and the median as a line. The list of values in the controls gives the same information as text."></canvas>
+      <div class="legend"><span><i class="dot"></i>one value: drag it</span><span><i class="mean"></i>the mean, the balance point</span><span><i class="const dash"></i>the median</span><span><i class="band"></i>a squared deviation</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Number of values, n</div><div class="v" id="as-n">–</div></div>
+        <div class="stat"><div class="k">Mean</div><div class="v mean" id="as-mean">–</div></div>
+        <div class="stat"><div class="k">Median</div><div class="v const" id="as-med">–</div></div>
+        <div class="stat"><div class="k">Mode</div><div class="v small" id="as-mode">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Range</div><div class="v" id="as-range">–</div></div>
+        <div class="stat"><div class="k">Sum of squared deviations</div><div class="v" id="as-ss">–</div></div>
+        <div class="stat"><div class="k" id="as-vark">Variance</div><div class="v" id="as-var">–</div></div>
+        <div class="stat"><div class="k">Standard deviation</div><div class="v fit" id="as-sd">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Coefficient of variation</div><div class="v" id="as-cv">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The arithmetic</h3>
+      <div class="cmp-wrap"><table class="cmp coef freq" id="a-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. The balance point <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>values 1, 2, 3, 4, 5</span><span>then move the 5</span><button class="b link" data-lab="dot" data-load='{"preset":"five","show":"center","div":"n1"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the mean and the median. Drag the dot at 5 as far right as it will go, watching both numbers. Then type the values 1, 2, 3, 4, 15 and after that 1, 2, 3, 4, 105.</p><details class="sol"><summary>Solution</summary><p>For 1, 2, 3, 4, 5 the mean and the median are both 3. With 15 in place of 5 the mean is 5 and the median is still 3. With 105 the mean is 23 and the median is still 3. There is no mode: no value occurs more than once.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The mean uses the size of every value, so one extreme value pulls it. The median uses only the order of the values, so it does not move.</p><details class="sol"><summary>Solution</summary><p>Moving the largest value from 5 to 105 adds 100 to the sum and so 100/5 = 20 to the mean. The middle value of the sorted list is 3 in every case. A mean of 23 describes none of the five numbers: four are below 5 and one is at 105. When data contain outliers or are strongly skewed, the median says what is typical. Incomes, house prices and waiting times are the usual examples.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Switch the drawing to Deviations. Why is the mean called the balance point?</p><details class="sol"><summary>Solution</summary><p>A deviation is a value minus the mean. The deviations to the right of the mean and those to the left always add up to the same total length, so their sum is zero; the table under the panel shows it. For 1, 2, 3, 4, 15 the deviations are −4, −3, −2, −1 and +10. The one value far to the right is balanced by four values a little to the left, exactly as on a seesaw. No other point has this property.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Two samples, three measures <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>D₁ = {2, 4, 5, 5}</span><span>then D₂ = {3, 3, 4, 6}</span><button class="b link" data-lab="dot" data-load='{"preset":"d1","show":"center","div":"n1"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Compute the mean, the median and the mode of D₁ by hand, then check with the panel. Do the same for D₂. Are the two samples centered on the same value?</p><details class="sol"><summary>Solution</summary><p>D₁: mean (2 + 4 + 5 + 5)/4 = 4; median (4 + 5)/2 = 4.5; mode 5. D₂: mean (3 + 3 + 4 + 6)/4 = 4; median (3 + 4)/2 = 3.5; mode 3. The means agree. The medians and modes do not.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The three measures answer different questions, so reporting one of them is not always enough. Their order also says something about shape: in D₁ mean &lt; median &lt; mode, and in D₂ mode &lt; median &lt; mean.</p><details class="sol"><summary>Solution</summary><p>D₁ has its values bunched at the top with one low value, 2, pulling the mean down: mean below median below mode is the signature of negative skew. D₂ is the mirror image: one high value, 6, pulls the mean up, and mode below median below mean is the signature of positive skew. Two samples with the same mean can therefore be quite different, and the three measures together say more than any one. Part 3 returns to this with larger data sets.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>It is the mean that is sensitive to outliers. The median and the mode are not. The mode can be used for categories as well as numbers, and for data measured to many decimals it is often useless: in the 365 days of the sales file no value of Sales occurs more than twice.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>The spread</h2>
+<p>Two handbags sell for $10 and $210; two others sell for $100 and $120. Both pairs average $110, and nobody would call them similar. A measure of center needs a measure of variation beside it.</p>
+<div class="formula">
+  <p><span class="r">Range:</span> <span class="math">largest − smallest</span></p>
+  <p><span class="r">Sample variance:</span> <span class="math">s² = Σ(x<sub>i</sub> − x̄)² / (n − 1)</span> &nbsp;&nbsp;&nbsp; <span class="r">Population variance:</span> <span class="math">σ² = Σ(x<sub>i</sub> − μ)² / N</span></p>
+  <p><span class="r">Standard deviation: the square root of the variance,</span> <span class="math">s</span> <span class="r">or</span> <span class="math">σ</span><span class="r">. It is in the units of the data.</span></p>
+  <p><span class="r">Coefficient of variation:</span> <span class="math">CV = (s / x̄) × 100%</span> &nbsp;&nbsp; <span class="r">the standard deviation relative to the mean</span></p>
+</div>
+<p>The variance is built in four steps: find the mean; subtract it from each value; square each difference; add the squares and divide. The same panel shows each step. Choose Squares and every squared deviation is drawn as an actual square, with a side as long as the deviation.</p>
+
+<div class="exp" id="exp3">
+  <h3>3. Deviations, squares and the variance <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>10, 12, 14, 15, 17, 18, 18, 24</span><span>squares drawn</span><span>divide by n − 1, then by N</span><button class="b link" data-lab="dot" data-load='{"preset":"ex","show":"sq","div":"n1"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Work the four steps by hand for these eight values, then check each line of the table. Switch the divisor to N and read the variance and the standard deviation again. Then switch back to n − 1 and change the 24 to 54.</p><details class="sol"><summary>Solution</summary><p>The mean is 128/8 = 16. The deviations are −6, −4, −2, −1, 1, 2, 2 and 8, which sum to zero. Their squares are 36, 16, 4, 1, 1, 4, 4 and 64, which sum to 130. Dividing by n − 1 = 7 gives a sample variance of 18.571 and a standard deviation of 4.309. Dividing by N = 8 gives 16.25 and 4.031.</p><p>With 54 in place of 24 the mean is 19.75, the sum of squares is 1,397.5, the sample variance is 199.643 and the standard deviation is 14.130. The range goes from 14 to 44.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The standard deviation is a typical distance from the mean, in the units of the data. Squaring gives the values far from the mean extra weight: one square can be most of the total.</p><details class="sol"><summary>Solution</summary><p>In the original data the value 24 is 8 from the mean and contributes 64 of the 130, almost half, while the four values within 2 of the mean contribute 10 between them. Move it to 54 and the standard deviation more than triples. So the variance is not robust to outliers; it is more sensitive to them than the mean is. The squares in the picture make this visible: the largest square dwarfs the rest.</p><p>Why n − 1? The deviations are measured from the sample's own mean, which sits in the middle of the sample by construction, so they come out a little smaller than deviations from the true population mean would be. Dividing by n − 1 instead of n corrects for that. With large samples the two differ very little; with eight values they are 18.57 and 16.25.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Make a sample of five numbers whose mean is 5 and whose standard deviation is 0.</p><details class="sol"><summary>Solution</summary><p>5, 5, 5, 5, 5. A standard deviation of zero means every deviation is zero, so every value equals the mean. Type it into the list to check: the dots stack on one point and the squares vanish.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. Same center, different spread <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Data A, then B, then C</span><span>eight values each</span><button class="b link" data-lab="dot" data-load='{"preset":"a","show":"center","div":"n1"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>For each of the three data sets read the mean, the range and the standard deviation. Before reading the numbers, rank the three by how spread out they look.</p><details class="sol"><summary>Solution</summary><p>All three have a mean of 15.5. Data A: range 10, standard deviation 3.338. Data B: range 3, standard deviation 0.926. Data C: range 9, standard deviation 4.567.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A has the larger range but C has the larger standard deviation. The range looks only at the two extreme values; the standard deviation uses all of them.</p><details class="sol"><summary>Solution</summary><p>In Data C every value is far from the mean: four are near 11 and four near 20, so every deviation is about 4.5. In Data A two values are far out, at 11 and 21, and the others are closer in. The range ignores the way the data are distributed between the extremes and is set entirely by two observations, which also makes it very sensitive to an outlier. It is still worth reporting, because it is easy to understand, but not alone.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A streaming service shows two pilot episodes to eight viewers each, who rate them from 1 to 10. Load "Ratings: an unusual pilot" and "Ratings: a conventional pilot". Both average 7.0. Which series would you rather make?</p><details class="sol"><summary>Solution</summary><p>The unusual pilot has ratings 10, 9, 2, 10, 9, 3, 10, 3: a standard deviation of 3.625 and a median of 9. The conventional pilot has 7, 7, 6, 8, 7, 8, 6, 7: a standard deviation of 0.756 and a median of 7. The first is polarizing: five of the eight viewers love it and three dislike it. For a service that lives on subscriptions that is no problem and may be the aim, because a series needs enthusiastic viewers more than it needs everyone's mild approval. The means alone would have called the two pilots equal. Whether high variation is good or bad depends on the decision.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Shape, and what a standard deviation means</h2>
+<p>The mean and the median, read together, describe the shape of a distribution.</p>
+<div class="cmp-wrap"><table class="cmp levels">
+  <thead><tr><th>Shape</th><th>The three measures</th><th>The tail</th></tr></thead>
+  <tbody>
+    <tr><td>Negatively skewed</td><td>Mean &lt; Median &lt; Mode</td><td>Longer tail to the left</td></tr>
+    <tr><td>Symmetric</td><td>Mean ≈ Median ≈ Mode</td><td>Neither</td></tr>
+    <tr><td>Positively skewed</td><td>Mode &lt; Median &lt; Mean</td><td>Longer tail to the right</td></tr>
+  </tbody>
+</table></div>
+<p>The mean is pulled towards the tail and the median is not. And when the histogram is bell-shaped, the standard deviation has a precise meaning, given by the <strong>empirical rule</strong>:</p>
+<div class="formula">
+  <p><span class="r">About 68% of the observations fall within 1 standard deviation of the mean, about 95% within 2, and about 99.7% within 3.</span></p>
+</div>
+<p>The panel draws a histogram with its mean and median marked and shades the band of one, two or three standard deviations around the mean. It counts the share of the data that falls inside the band, so the rule can be checked.</p>
+
+<section class="lab" id="lab-shape" aria-label="Interactive: a histogram with its mean, median and a band of standard deviations around the mean">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="h-data">Data</label>
+      <select id="h-data">
+        <option value="bell">Simulated: bell-shaped</option>
+        <option value="right">Simulated: positively skewed</option>
+        <option value="left">Simulated: negatively skewed</option>
+        <option value="Sales">SALES: daily sales</option>
+        <option value="Price">SALES: price</option>
+        <option value="AdSpend">SALES: advertising spend</option>
+        <option value="Impressions">SALES: impressions</option>
+        <option value="scores">Experiment: all test scores</option>
+        <option value="takers">Experiment: test-takers only</option>
+        <option value="teamA">Commissions: athletic departments</option>
+        <option value="teamB">Commissions: large retailers</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="t">Shade the mean plus and minus</span>
+      <div class="seg" role="group" aria-label="Number of standard deviations to shade" id="h-kseg">
+        <button type="button" data-k="1">1 s</button>
+        <button type="button" data-k="2" aria-pressed="true">2 s</button>
+        <button type="button" data-k="3">3 s</button>
+      </div>
+    </div>
+    <div id="h-simwrap">
+      <div class="ctl">
+        <label class="t" for="h-seed">Random seed</label>
+        <div class="seedbox">
+          <input type="number" id="h-seed" min="0" max="999999999" step="1" value="123">
+          <label class="check"><input type="checkbox" id="h-lock"> Lock seed</label>
+        </div>
+      </div>
+      <div class="btns one"><button class="b primary" type="button" id="h-new">Draw a new sample of 400</button></div>
+    </div>
+    <div class="statusline" id="h-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="h-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="h-title">A histogram with its mean and median</h3>
+      <canvas id="h-plot" class="hero" role="img" aria-label="Histogram of the chosen data with the mean and median marked and a shaded band of standard deviations around the mean"></canvas>
+      <div class="legend"><span><i class="bar"></i>the data</span><span><i class="mean"></i>mean</span><span><i class="const dash"></i>median</span><span><i class="band"></i>the band around the mean</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Mean</div><div class="v mean" id="hs-mean">–</div></div>
+        <div class="stat"><div class="k">Median</div><div class="v const" id="hs-med">–</div></div>
+        <div class="stat"><div class="k">Mean minus median</div><div class="v" id="hs-gap">–</div></div>
+        <div class="stat"><div class="k">Standard deviation, s</div><div class="v fit" id="hs-sd">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">The shaded band</div><div class="v small" id="hs-band">–</div></div>
+        <div class="stat"><div class="k">Share of the data inside it</div><div class="v" id="hs-within">–</div></div>
+        <div class="stat"><div class="k">The empirical rule says about</div><div class="v const" id="hs-rule">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Skewness</div><div class="v" id="hs-skew">–</div></div>
+        <div class="stat"><div class="k">Coefficient of variation</div><div class="v" id="hs-cv">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp5">
+  <h3>5. The mean follows the tail <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>three simulated shapes, n = 400</span><span>then the test scores</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="shape" data-load='{"data":"bell","k":2,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>For the bell-shaped, the positively skewed and the negatively skewed data, read the mean, the median and their difference. Then choose "Experiment: all test scores" and after that "Experiment: test-takers only".</p><details class="sol"><summary>Solution</summary><p>Seed 123. Bell-shaped: mean 54.809, median 54.9; they differ by 0.09. Positively skewed: mean 33.07, median 29.3; the mean is 3.77 above. Negatively skewed: mean 86.93, median 90.7; the mean is 3.77 below. The skewness coefficients are 0.08, 2.05 and −2.05.</p><p>All 4,841 test scores: mean 54.07, median 65; the mean is 10.93 below the median. The 3,682 students who took the test: mean 71.1, median 72.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In a symmetric distribution the mean and the median agree. In a skewed one the mean is pulled towards the long tail. A large gap between them is a signal to look at the histogram before quoting either.</p><details class="sol"><summary>Solution</summary><p>The test scores make the point with real data. One student in four has a zero, because a student who withdrew is recorded as zero. Those zeros drag the mean down to 54 while the median, the score of the middle student, is 65. Neither number is wrong. "The average score was 54" and "the typical student scored 65" are both true, and a report that gives only one of them has chosen its message. Among the students who took the test the two nearly agree, at 71 and 72, because that group has no long tail.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>During a baseball strike the average player's salary was widely quoted as $1.2 million. The median salary was $500,000. What shape does the salary distribution have, and why might each side prefer one number?</p><details class="sol"><summary>Solution</summary><p>A mean more than twice the median means strong positive skew: most players earned well under the mean and a few stars earned many times it. The median describes the typical player; half earned less than $500,000. Someone arguing that players are overpaid would quote the mean, and someone arguing for the typical player would quote the median. Whenever "average" is quoted for incomes, prices or wealth, ask which average.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Checking the empirical rule <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>bell-shaped data, then daily sales, then skewed and flat data</span><span>1, 2 and 3 standard deviations</span><span>seed 123</span><button class="b link" data-lab="shape" data-load='{"data":"bell","k":1,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>For the simulated bell-shaped data, read the share of the values within 1, 2 and 3 standard deviations of the mean. Do the same for daily sales, and write down the band of two standard deviations. Then try the positively skewed data and the price.</p><details class="sol"><summary>Solution</summary><p>Bell-shaped, seed 123: 64.8%, 96.5% and 99.8%. Daily sales: 69.0%, 96.2% and 100.0%; the band of two standard deviations runs from 36,303 to 65,359.</p><p>Positively skewed: 86.0%, 94.5% and 98.0%. Price: 58.1%, 100.0% and 100.0%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For bell-shaped data the rule holds closely, and it gives the standard deviation its everyday meaning: about 95% of days have sales within two standard deviations of the mean, here between about 36,300 and 65,400. A value more than two standard deviations from the mean is unusual; one more than three away is rare.</p><details class="sol"><summary>Solution</summary><p>Daily sales are close to bell-shaped, and the counts are close to 68, 95 and 99.7. That lets a manager turn two numbers, a mean of 50,831 and a standard deviation of 7,264, into a statement about the whole year without looking at the data again.</p><p>For other shapes the first figure is the one that goes wrong. Skewed data have far more than 68% within one standard deviation, because the long tail inflates the standard deviation while most values stay bunched together. Flat data have fewer, 58%, and nothing at all beyond two. The 95% figure is roughly right for many shapes, which is one reason "two standard deviations" will be the working rule for the rest of the course.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>For all 4,841 test scores the band of two standard deviations runs from −12.95 to 121.10, on a test marked from 0 to 100. A band that includes impossible values is a sign that the data are not bell-shaped and the rule should not be used.</p></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. Two sales teams <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>commissions earned last year</span><span>40 representatives selling to athletic departments</span><span>30 selling to large retailers</span><button class="b link" data-lab="shape" data-load='{"data":"teamA","k":2}' type="button">Load these settings</button></div>
+  <p>A sporting-goods company has two sales teams. Forty representatives call on the athletic departments of colleges and professional teams; thirty call on large retailers. The chief executive wants to know whether the two teams' commissions differ.</p>
+  <div class="block try"><p class="tag">Do this</p><p>For each team read the mean, the median, the standard deviation and the coefficient of variation. Describe each shape. For the large retailers, give the range in which about 95% of commissions should fall, and the share that does.</p><details class="sol"><summary>Solution</summary><p>Athletic departments: mean $822.3, median $526.5, standard deviation $829.9, coefficient of variation 100.9%. The mean is well above the median and the histogram has a long right tail: positively skewed.</p><p>Large retailers: mean $1,059.2, median $1,074.5, standard deviation $339.0, coefficient of variation 32.0%. Roughly symmetric, with one very low value. By the empirical rule about 95% should be between 1,059.2 − 2(339.0) and 1,059.2 + 2(339.0), that is $381.3 to $1,737.1; 93.3% are, 28 of the 30.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The retail team earns more on average and far more consistently. The athletic-department team has a lower mean, a much lower median, and a standard deviation as large as its mean.</p><details class="sol"><summary>Solution</summary><p>The means differ by $237, but the medians differ by $548: the typical athletic-department representative earns about half what the typical retail representative does. The athletic-department mean is held up by a few very large commissions, of $2,197 to $3,202. Relative variation tells the same story: a coefficient of variation of 101% against 32%. A report to the chief executive that compared only the means, 822 against 1,059, would miss most of what is going on: one team has a steady income and the other has a few big winners and many small earners.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which of these statements about the standard deviation is incorrect? (a) It measures the consistency of the data. (b) It helps assess how meaningful the mean is. (c) A large standard deviation relative to the mean indicates the mean accurately captures the characteristic it describes. (d) It has the same unit as the original data.</p><details class="sol"><summary>Solution</summary><p>(c) is incorrect, and the athletic-department team shows why. Its standard deviation is as large as its mean, and its mean of $822 describes almost none of the forty representatives: half earn less than $527. A small standard deviation relative to the mean is what makes a mean a good summary.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Position</h2>
+<p>A measure of position says where one value stands among the others. The <strong>pth percentile</strong> is the value with about p% of the data below it and (100 − p)% above. The <strong>quartiles</strong> split the sorted data into four parts with the same number of values: the first quartile Q1 is the 25th percentile, the second, Q2, is the 50th percentile and so the median, and the third, Q3, is the 75th.</p>
+<div class="formula">
+  <p><span class="r">Location of the pth percentile in the sorted data:</span> <span class="math">L<sub>p</sub> = (p / 100)(n − 1) + 1</span></p>
+  <p><span class="r">Rule 1. If</span> <span class="math">L<sub>p</sub></span> <span class="r">is a whole number, the percentile is the sorted value in that position.</span></p>
+  <p><span class="r">Rule 2. If it is not, interpolate: go the fractional part of the way from that sorted value to the next one.</span></p>
+</div>
+<p>The panel sorts a data set, numbers the positions, and shows the working for any percentile you choose.</p>
+
+<section class="lab" id="lab-pos" aria-label="Interactive: percentiles and quartiles by the location rule">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="p-data">Data</label>
+      <select id="p-data">
+        <option value="wait">Delivery times (14 parcels)</option>
+        <option value="loans">Mortgages refinanced (18 loans)</option>
+        <option value="setA">Data set A (8 values)</option>
+        <option value="setB">Data set B (8 values)</option>
+        <option value="teamA">Commissions: athletic departments</option>
+        <option value="teamB">Commissions: large retailers</option>
+        <option value="Sales">SALES: daily sales</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="p-p">Percentile</label>
+      <input type="range" id="p-p" min="0" max="100" step="1" value="25" aria-label="Percentile">
+      <div class="hint">p = <span id="p-p-v">25</span>. Use the arrow keys for single steps.</div>
+    </div>
+    <div class="statusline" id="p-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="p-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="p-title">The sorted data</h3>
+      <canvas id="p-plot" class="mid" role="img" aria-label="The sorted values as dots on a number line, numbered by position, with the chosen percentile and the three quartiles marked"></canvas>
+      <div class="legend"><span><i class="dot"></i>one value, numbered by its position</span><span><i class="dot ambdot"></i>the values the percentile lies between</span><span><i class="truth dash"></i>the percentile</span><span><i class="const dash"></i>the quartiles</span></div>
+      <div class="cmp-wrap" id="p-sortwrap"><table class="cmp coef sorted" id="p-sorted"></table></div>
+      <div class="status two">
+        <div class="stat"><div class="k">Location, L = (p/100)(n − 1) + 1</div><div class="v small" id="ps-l">–</div></div>
+        <div class="stat"><div class="k">The working</div><div class="v small" id="ps-work">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">The percentile</div><div class="v truth" id="ps-val">–</div></div>
+        <div class="stat"><div class="k">Q1, the 25th percentile</div><div class="v const" id="ps-q1">–</div></div>
+        <div class="stat"><div class="k">Q2, the median</div><div class="v const" id="ps-q2">–</div></div>
+        <div class="stat"><div class="k">Q3, the 75th percentile</div><div class="v const" id="ps-q3">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp8">
+  <h3>8. The location rule <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a courier's delivery times, in minutes: 14 parcels</span><span>the 25th percentile</span><span>then 18 mortgages</span><button class="b link" data-lab="pos" data-load='{"data":"wait","p":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A courier's delivery times for 14 parcels, sorted, are 18, 21, 24, 26, 30, 31, 33, 35, 38, 40, 44, 47, 52 and 61 minutes. Find the first quartile by hand, then check the working in the panel, and interpret it. Then choose the 18 mortgages (in thousands of dollars) and find the 83rd percentile and the first quartile.</p><details class="sol"><summary>Solution</summary><p>Delivery times: L = 0.25(14 − 1) + 1 = 4.25. That is 25% of the way from the 4th sorted value, 26, to the 5th, 30: Q1 = 26 + 0.25 × (30 − 26) = 27. About 25% of the parcels took less than 27 minutes and 75% took longer.</p><p>Mortgages, 83rd percentile: L = 0.83(18 − 1) + 1 = 15.11; between the 15th value, 90.2, and the 16th, 93.3: 90.2 + 0.11 × (93.3 − 90.2) = 90.541, about $90,500. First quartile: L = 0.25(17) + 1 = 5.25; 66.6 + 0.25 × (72.9 − 66.6) = 68.175, about $68,200.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A percentile is found in two steps: a position in the sorted data, then the value at that position, interpolating if the position falls between two values. The median is the 50th percentile, found by the same rule.</p><details class="sol"><summary>Solution</summary><p>Move the slider to 50 for the delivery times: L = 0.5(13) + 1 = 7.5, halfway between the 7th value, 33, and the 8th, 35, which gives 34. That is the "average of the two middle values" rule for a median with an even number of observations, as a special case. Software uses several slightly different location rules, so a percentile from another program may differ a little from this one in a small sample. The rule here is the one Excel's PERCENTILE.INC and QUARTILE.INC functions use.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. What quartiles do not tell you <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Data set A: 1, 1.5, 3.5, 4, 8, 8, 8, 8</span><span>Data set B: 0, 3, 3, 6, 6, 6, 14, 15</span><span>then daily sales</span><button class="b link" data-lab="pos" data-load='{"data":"setA","p":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the three quartiles of Data set A and of Data set B. Then look at the two dot plots. Last, choose daily sales and read its quartiles.</p><details class="sol"><summary>Solution</summary><p>Both data sets have Q1 = 3, Q2 = 6 and Q3 = 8. Yet A runs from 1 to 8 with four values tied at 8, and B runs from 0 to 15 with its largest values far out at 14 and 15.</p><p>Daily sales: Q1 = 45,367, Q2 = 50,510 and Q3 = 55,941. With n = 365 the three locations are whole numbers, 92, 183 and 274, so no interpolation is needed.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Quartiles resist outliers, which is their strength. But three numbers cannot describe a data set, especially a small one with repeated values: two quite different sets can share all three.</p><details class="sol"><summary>Solution</summary><p>In a small sample the quartiles do not give clean cut points. In Data set A, "25% of the values are above Q3 = 8" is false: none are, because four values sit exactly on it. For the 365 days of sales the quartiles work as intended: a quarter of the days had sales below 45,367, half were between 45,367 and 55,941, and a quarter were above. The middle half of the days spans about 10,600. Use quartiles with enough data, and look at the plot in any case.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Groups and weights</h2>
+<p>Summaries become useful when they are compared: this month against that one, weekdays against weekends, promotion days against the rest. And when groups of different sizes are combined, their means have to be weighted.</p>
+<div class="formula">
+  <p><span class="r">Weighted mean:</span> <span class="math">x̄<sub>w</sub> = Σ w<sub>i</sub> x<sub>i</sub> / Σ w<sub>i</sub></span> &nbsp;&nbsp; <span class="r">used when values are grouped by frequency or differ in importance</span></p>
+</div>
+<p>The panel summarizes any numerical column of the sales file by month, by day of the week or by promotion. Below it is a small calculator for a weighted mean of values you type.</p>
+
+<section class="lab" id="lab-group" aria-label="Interactive: summaries of the sales file by group, and a weighted mean calculator">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="g-by">Group the days by</label>
+      <select id="g-by"><option value="Month">Month</option><option value="Day">Day of the week</option><option value="Promo">Promotion or not</option></select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-v">Summarize</label>
+      <select id="g-v"><option value="Sales">Sales</option><option value="Price">Price</option><option value="AdSpend">AdSpend</option><option value="Impressions">Impressions</option></select>
+    </div>
+    <div class="ctl">
+      <span class="t">Chart each group's</span>
+      <div class="seg" role="group" aria-label="Statistic to chart" id="g-stat">
+        <button type="button" data-stat="mean" aria-pressed="true">Mean</button>
+        <button type="button" data-stat="median">Median</button>
+        <button type="button" data-stat="sd">Std. dev.</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Weighted mean calculator</span>
+      <div class="params">
+        <div class="g"><span>values, x</span><input type="text" id="g-wx" value="400, 200, 100" aria-label="Values for the weighted mean"></div>
+        <div class="g"><span>weights, w</span><input type="text" id="g-ww" value="115, 126, 59" aria-label="Weights for the weighted mean"></div>
+      </div>
+    </div>
+    <div class="statusline" id="g-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="g-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="g-title">Mean of Sales by month</h3>
+      <canvas id="g-plot" class="mid" role="img" aria-label="A column for each group showing the chosen statistic, with the highest and lowest marked and a line at the value for all days"></canvas>
+      <div class="legend"><span><i class="bar"></i>a group</span><span><i class="bar" style="background:var(--fit)"></i>the highest</span><span><i class="bar" style="background:var(--mean)"></i>the lowest</span><span><i class="truth dash"></i>all 365 days</span></div>
+      <div class="cmp-wrap"><table class="cmp coef freq" id="g-table"></table></div>
+      <div class="status three">
+        <div class="stat"><div class="k">Mean of all 365 days</div><div class="v" id="gs-all">–</div></div>
+        <div class="stat"><div class="k">Plain average of the group means</div><div class="v truth" id="gs-un">–</div></div>
+        <div class="stat"><div class="k">Group means weighted by their days</div><div class="v const" id="gs-wt">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Weighted mean of the values typed in the controls</h3>
+      <div class="status three">
+        <div class="stat"><div class="k">Σ w x ÷ Σ w</div><div class="v small" id="gs-sums">–</div></div>
+        <div class="stat"><div class="k">Weighted mean</div><div class="v const" id="gs-wm">–</div></div>
+        <div class="stat"><div class="k">Simple mean of the values</div><div class="v" id="gs-sm">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp10">
+  <h3>10. A year of sales, by month and by day <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>SALES.csv</span><span>Sales by month</span><span>then by day of the week</span><button class="b link" data-lab="group" data-load='{"by":"Month","v":"Sales","stat":"mean"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Report the mean and the median of daily sales for the year. How does December compare? Then group by day of the week: which day has the highest mean, and which has the largest standard deviation?</p><details class="sol"><summary>Solution</summary><p>All 365 days: mean 50,830.6, median 50,510. December: mean 53,511.8 and median 52,623, the highest of any month on both measures and about 2,700 and 2,100 above the year. July has the lowest mean, 49,432.</p><p>By day of the week: Friday has the highest mean, 51,999.7, and Saturday the lowest, 48,765.2. Sunday has the largest standard deviation, 7,707.5; Monday has the smallest, 6,471.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The year's mean and median are within 1% of each other, as expected of a roughly symmetric distribution. Months and days differ by a few thousand in their means, while a typical day is about 7,000 from its own group's mean.</p><details class="sol"><summary>Solution</summary><p>The differences between groups have to be read against the variation within them. Friday's mean is 3,234 above Saturday's, but each day's standard deviation is about 7,000, so plenty of Saturdays beat plenty of Fridays. Whether a gap of that size is more than chance is a question for Units 9 to 11; here the point is to see both numbers side by side. The standard deviations themselves are much alike across days, from about 6,500 to 7,700: the days differ more in level than in consistency.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. The weighted mean <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>suits sold at three prices</span><span>then sales by promotion</span><button class="b link" data-lab="group" data-load='{"by":"Promo","v":"Sales","stat":"mean","wx":"400, 200, 100","ww":"115, 126, 59"}' type="button">Load these settings</button></div>
+  <p>A store sold 115 suits of one line at the regular price of $400. In the spring sale the price was cut to $200 and 126 were sold. At the final clearance the price was $100 and the remaining 59 were sold.</p>
+  <div class="block try"><p class="tag">Do this</p><p>What was the mean price of a suit? Work it by hand, then check the calculator. The store paid $200 for each of the 300 suits and a salesperson receives $25 for each one sold: what was the profit per suit? Then read the three numbers under the table for sales by promotion.</p><details class="sol"><summary>Solution</summary><p>The weights are the numbers sold: (115 × 400 + 126 × 200 + 59 × 100)/(115 + 126 + 59) = 77,100/300 = $257. The simple mean of the three prices is $233.33, which is wrong because it treats the 59 clearance suits as if they counted as much as the 126 sale suits. Profit per suit: 257 − 200 − 25 = $32.</p><p>Sales by promotion: the mean is 50,070.8 on the 329 days without a promotion and 57,774.1 on the 36 promotion days. Their plain average is 53,922.5. Weighted by the number of days it is 50,830.6, the mean of all 365 days.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>When groups differ in size, the overall mean is the weighted mean of the group means, with the group sizes as weights. A plain average of group means gives every group the same say.</p><details class="sol"><summary>Solution</summary><p>Promotion days are a tenth of the year, so they should move the overall mean only a little above 50,071. The plain average puts the "mean" halfway between the groups, at 53,922, which overstates a typical day by more than 3,000. Switch the grouping to Month: the plain average of the twelve monthly means is 50,824.4 against a true 50,830.6. The error is small there only because the months are nearly the same length. The same arithmetic gives a grade average weighted by credits and the average price paid for shares bought in several lots.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>An investor bought 15 shares of a stock at $22 in June, 35 more at $17 in August and 20 more at $38 in November. Which numbers are the values and which are the weights? What was the mean price paid per share?</p><details class="sol"><summary>Solution</summary><p>The prices are the values and the numbers of shares are the weights. (15 × 22 + 35 × 17 + 20 × 38)/(15 + 35 + 20) = 1,685/70 = $24.07. Type 22, 17, 38 and 15, 35, 20 into the calculator to check. The simple mean of the three prices, $25.67, is too high because the largest purchase was at the lowest price.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Variation relative to the mean <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>the four numerical columns of SALES.csv</span><span>their coefficients of variation</span><button class="b link" data-lab="shape" data-load='{"data":"Sales","k":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>First by hand: stock A averaged $50 last year with a standard deviation of $5; stock B averaged $100 with a standard deviation of $5. Compute each coefficient of variation. Then use the panel of Part 3 to read the standard deviation and the coefficient of variation of Sales, Price, AdSpend and Impressions.</p><details class="sol"><summary>Solution</summary><p>Stock A: 5/50 = 10%. Stock B: 5/100 = 5%. The standard deviations are equal, but B varies half as much relative to its price.</p><p>Sales: standard deviation 7,264, coefficient of variation 14.3%. Price: 2.975 and 20.0%. AdSpend: 282.9 and 13.9%. Impressions: 1,184 and 22.6%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Standard deviations in different units, or around very different means, cannot be compared directly. The coefficient of variation puts them on one scale: the standard deviation as a percentage of the mean.</p><details class="sol"><summary>Solution</summary><p>The four standard deviations run from about 3 to about 7,000, which says only that the columns are measured in different units. As percentages of their means they are close: sales and advertising spend vary by about 14% from day to day, the price by 20% and impressions by 23%. So the price, whose standard deviation is the smallest number, is one of the most variable columns in relative terms. For an investment, the coefficient of variation is read as risk for each unit of average price or return.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The coefficient of variation needs a ratio scale and a mean well away from zero. For temperatures in degrees, or for a profit that averages near zero, it is meaningless.</p></div>
+</div>
+
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, report the mean, median and mode of D₁ = {2, 4, 5, 5} and of D₂ = {3, 3, 4, 6}. Say which of the three measures an outlier moves, and what the order of the three says about the skew of each sample.<details class="sol"><summary>Solution</summary><p>D₁: mean 4, median 4.5, mode 5. D₂: mean 4, median 3.5, mode 3. An outlier moves the mean; the median and the mode stay put. In D₁ mean &lt; median &lt; mode, which goes with negative skew; in D₂ mode &lt; median &lt; mean, which goes with positive skew.</p></details></li>
+  <li>From experiment 3, show the four steps of the sample variance for 10, 12, 14, 15, 17, 18, 18, 24, and give the standard deviation. Explain why the variance is not robust to outliers.<details class="sol"><summary>Solution</summary><p>Mean 16. Deviations −6, −4, −2, −1, 1, 2, 2, 8. Squares 36, 16, 4, 1, 1, 4, 4, 64, summing to 130. Sample variance 130/7 = 18.571; standard deviation 4.309. Because deviations are squared, a value far from the mean contributes far more than its share: the single value 24 supplies 64 of the 130, and replacing it with 54 raises the standard deviation to 14.130.</p></details></li>
+  <li>From experiment 4, give the range and the standard deviation of Data A, B and C, and explain how A can have the larger range while C has the larger standard deviation.<details class="sol"><summary>Solution</summary><p>A: 10 and 3.338. B: 3 and 0.926. C: 9 and 4.567. The range uses only the smallest and largest values. The standard deviation uses every value: in C all eight values are far from the mean, while in A only two are.</p></details></li>
+  <li>From experiments 5 to 7, report the mean and the median of all the test scores and say why they differ. Then compare the two sales teams on mean, median, standard deviation and coefficient of variation, and say in a sentence what the chief executive should be told.<details class="sol"><summary>Solution</summary><p>Test scores: mean 54.07, median 65. About a quarter of the students have a zero, which pulls the mean down and leaves the median where it is. Athletic departments: mean $822.3, median $526.5, standard deviation $829.9, coefficient of variation 100.9%. Large retailers: $1,059.2, $1,074.5, $339.0 and 32.0%. The retail team earns more and much more consistently; the athletic-department team's average is held up by a few very large commissions, and its typical representative earns about half as much.</p></details></li>
+  <li>From experiment 8, show the working for the first quartile of the fourteen delivery times and for the 83rd percentile of the eighteen mortgages, and interpret each.<details class="sol"><summary>Solution</summary><p>Delivery times: L = 0.25(13) + 1 = 4.25; 26 + 0.25 × (30 − 26) = 27 minutes: about a quarter of the parcels took less than 27 minutes. Mortgages: L = 0.83(17) + 1 = 15.11; 90.2 + 0.11 × (93.3 − 90.2) = 90.541: about 83% of the loans were for less than $90,500.</p></details></li>
+  <li>From experiments 10 to 12, report the mean of daily sales for the year and for December, the day of the week with the highest mean and the one with the largest standard deviation. Then explain why the plain average of the two promotion-group means is not the year's mean, and give the coefficient of variation of Sales and of Price.<details class="sol"><summary>Solution</summary><p>Year 50,830.6; December 53,511.8. Friday has the highest mean, 51,999.7; Sunday the largest standard deviation, 7,707.5. The two groups have 329 and 36 days, so the overall mean is their weighted mean, 50,830.6; the plain average, 53,922.5, gives the 36 promotion days as much weight as the other 329. Coefficients of variation: Sales 14.3%, Price 20.0%.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
+  <li>For every variance or standard deviation: whether it divides by n − 1 or by N.</li>
+  <li>For every percentile: the location and the interpolation, written out.</li>
+  <li>One screenshot of the Part 3 panel with a sentence on what the mean and the median say about the shape.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulated data. Uses n − 1 for a sample. Weights group means by group size.</td></tr>
+    <tr><td>Reasoning</td><td>Chooses between the mean and the median from the shape of the data. Uses the empirical rule only for bell-shaped data. Reads a difference between groups against the variation within them.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: the measures, the band, the share inside it, the location of a percentile.</td></tr>
+    <tr><td>Communication</td><td>Gives every summary its units, and says what it means for the people or days it describes.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: the three measures of center, the variance step by step, the shape of a distribution and the empirical rule, percentiles by the location rule, and summaries by group with the weighted mean. Everything computed from data matches the page exactly; the simulated shapes of experiments 5 and 6 match in behavior, not digit for digit, because the random generators differ.</p>
+<p>The data. <code>SALES.csv</code> and <code>instructor_incentives_RCT.csv</code> are in the class data repository; the scripts read them from the folder they are run in, or from the repository if they are not there. The small examples, including the two sales teams' commissions, are typed into the scripts.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U02_descriptive_statistics.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 2 LAB: CENTER, SPREAD AND POSITION                           ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+repo &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+get_csv &lt;- function(name) if (file.exists(name)) read.csv(name, strip.white = TRUE) else read.csv(paste0(repo, name), strip.white = TRUE)
+
+sales &lt;- get_csv("SALES.csv")                         #ONE ROW FOR EACH DAY OF 2018
+rct &lt;- get_csv("instructor_incentives_RCT.csv")       #THE EXPERIMENT OF THE OPENING CASE STUDY
+
+#R HAS NO BUILT-IN MODE. THIS RETURNS THE MOST FREQUENT VALUE OR VALUES, OR NA IF NO VALUE REPEATS
+modes &lt;- function(x) { t &lt;- table(x); if (max(t) == 1) NA else as.numeric(names(t)[t == max(t)]) }
+#THE SKEWNESS COEFFICIENT THAT EXCEL'S SKEW FUNCTION GIVES
+skew &lt;- function(x) { n &lt;- length(x); n / ((n - 1) * (n - 2)) * sum(((x - mean(x)) / sd(x))^3) }
+
+###########################################################################
+##STEP 1 (PART 1): THE CENTER. MEAN, MEDIAN AND MODE.                    ##
+###########################################################################
+
+#EXPERIMENT 1: ONE EXTREME VALUE MOVES THE MEAN AND NOT THE MEDIAN
+for (x in list(c(1, 2, 3, 4, 5), c(1, 2, 3, 4, 15), c(1, 2, 3, 4, 105))) cat("mean", mean(x), " median", median(x), "\n")   #3 AND 3; 5 AND 3; 23 AND 3
+x &lt;- c(1, 2, 3, 4, 15); x - mean(x); sum(x - mean(x))                    #THE DEVIATIONS -4, -3, -2, -1, 10 SUM TO ZERO: THE BALANCE POINT
+
+#EXPERIMENT 2: TWO SAMPLES WITH THE SAME MEAN
+d1 &lt;- c(2, 4, 5, 5); d2 &lt;- c(3, 3, 4, 6)
+c(mean(d1), median(d1), modes(d1))                    #4, 4.5, 5: MEAN &lt; MEDIAN &lt; MODE
+c(mean(d2), median(d2), modes(d2))                    #4, 3.5, 3: MODE &lt; MEDIAN &lt; MEAN
+modes(sales$Sales)                                    #THREE VALUES OCCUR TWICE: THE MODE SAYS LITTLE ABOUT FINELY MEASURED DATA
+
+###########################################################################
+##STEP 2 (PART 2): THE SPREAD. RANGE, VARIANCE AND STANDARD DEVIATION.   ##
+###########################################################################
+
+#EXPERIMENT 3: THE VARIANCE IN FOUR STEPS
+x &lt;- c(10, 12, 14, 15, 17, 18, 18, 24)
+xbar &lt;- mean(x)                                       #STEP 1: THE MEAN, 16
+dev &lt;- x - xbar                                       #STEP 2: THE DEVIATIONS
+data.frame(x, deviation = dev, squared = dev^2)       #STEP 3: THE SQUARED DEVIATIONS
+sum(dev^2)                                            #THEIR SUM: 130
+sum(dev^2) / (length(x) - 1); var(x)                  #STEP 4, FOR A SAMPLE: 18.571. var() DIVIDES BY n - 1
+sd(x)                                                 #THE STANDARD DEVIATION: 4.309
+c(sum(dev^2) / length(x), sqrt(sum(dev^2) / length(x)))   #FOR A POPULATION, DIVIDE BY N: 16.25 AND 4.031
+y &lt;- replace(x, 8, 54); c(var(y), sd(y), diff(range(y)))  #WITH 54 IN PLACE OF 24: 199.643, 14.130 AND A RANGE OF 44
+
+#EXPERIMENT 4: THE SAME CENTER, DIFFERENT SPREAD
+A &lt;- c(11, 12, 13, 16, 16, 17, 18, 21); B &lt;- c(14, 15, 15, 15, 16, 16, 16, 17); C &lt;- c(11, 11, 11, 12, 19, 20, 20, 20)
+sapply(list(A = A, B = B, C = C), function(v) round(c(mean = mean(v), range = diff(range(v)), sd = sd(v)), 3))   #SDs 3.338, 0.926, 4.567
+unusual &lt;- c(10, 9, 2, 10, 9, 3, 10, 3); conventional &lt;- c(7, 7, 6, 8, 7, 8, 6, 7)   #TWO PILOT EPISODES, EIGHT VIEWERS EACH
+round(c(mean(unusual), sd(unusual), mean(conventional), sd(conventional)), 3)   #BOTH AVERAGE 7.0; SDs 3.625 AND 0.756
+
+###########################################################################
+##STEP 3 (PART 3): SHAPE, AND WHAT A STANDARD DEVIATION MEANS.           ##
+###########################################################################
+
+shape &lt;- function(x, k = 2) {                         #MEAN, MEDIAN, SD, AND THE SHARE WITHIN k STANDARD DEVIATIONS OF THE MEAN
+  round(c(mean = mean(x), median = median(x), sd = sd(x), cv_percent = 100 * sd(x) / mean(x), skewness = skew(x),
+          band_low = mean(x) - k * sd(x), band_high = mean(x) + k * sd(x), share_inside = mean(abs(x - mean(x)) &lt; k * sd(x))), 3)
+}
+#EXPERIMENT 5: THE MEAN FOLLOWS THE TAIL
+set.seed(123)
+bell &lt;- rnorm(400, 55, 10); right &lt;- 20 + 14 * rexp(400); left &lt;- 100 - 14 * rexp(400)
+sapply(list(bell = bell, right = right, left = left), function(v) round(c(mean = mean(v), median = median(v), skewness = skew(v)), 2))
+shape(rct$Score)                                      #ALL SCORES: MEAN 54.07, MEDIAN 65. THE ZEROS PULL THE MEAN DOWN
+shape(rct$Score[rct$Score &gt; 0])                       #TEST-TAKERS ONLY: 71.10 AND 72
+hist(rct$Score, breaks = seq(0, 110, 10), right = FALSE, main = "", xlab = "test score"); abline(v = c(mean(rct$Score), median(rct$Score)), lty = 1:2, lwd = 2)
+
+#EXPERIMENT 6: THE EMPIRICAL RULE
+sapply(1:3, function(k) shape(sales$Sales, k)["share_inside"])           #DAILY SALES: 0.690, 0.962, 1.000 AGAINST 0.68, 0.95, 0.997
+shape(sales$Sales)[c("band_low", "band_high")]        #TWO STANDARD DEVIATIONS: 36,303 TO 65,359
+sapply(1:3, function(k) shape(sales$Price, k)["share_inside"])           #PRICE, WHICH IS FLAT: 0.581, 1.000, 1.000
+sapply(1:3, function(k) shape(right, k)["share_inside"])                 #SKEWED DATA: WELL ABOVE 0.68 WITHIN ONE STANDARD DEVIATION
+
+#EXPERIMENT 7: TWO SALES TEAMS' COMMISSIONS
+athletic &lt;- c(354,87,1676,1187,69,3202,680,39,1683,1106, 883,3140,299,2197,175,159,1105,434,615,149,
+              1168,278,579,7,357,252,1602,2321,4,392, 416,427,1738,526,13,1604,249,557,635,527)
+retail &lt;- c(1116,681,1294,12,754,1206,1448,870,944,1255, 1213,1291,719,934,1313,1083,899,850,886,1556, 886,1315,1858,1262,1338,1066,807,1244,758,918)
+shape(athletic)                                       #MEAN 822.3, MEDIAN 526.5, SD 829.9, CV 100.9%: POSITIVELY SKEWED
+shape(retail)                                         #MEAN 1,059.2, MEDIAN 1,074.5, SD 339.0, CV 32.0%; 93.3% WITHIN 381.3 TO 1,737.1
+modes(athletic); modes(retail)                        #NO MODE; 886
+
+###########################################################################
+##STEP 4 (PART 4): POSITION. PERCENTILES AND QUARTILES.                  ##
+###########################################################################
+
+#THE LOCATION RULE L = (p/100)(n - 1) + 1, WRITTEN OUT
+pctile &lt;- function(x, p) { s &lt;- sort(x); L &lt;- p / 100 * (length(s) - 1) + 1; i &lt;- floor(L); f &lt;- L - i
+  c(location = L, value = if (f == 0) s[i] else s[i] + f * (s[i + 1] - s[i])) }
+#EXPERIMENT 8
+delivery &lt;- c(33, 21, 47, 26, 61, 18, 35, 40, 30, 52, 24, 44, 31, 38)   #A COURIER'S DELIVERY TIMES FOR 14 PARCELS, IN MINUTES
+pctile(delivery, 25)                                  #LOCATION 4.25: 26 + 0.25 x (30 - 26) = 27
+quantile(delivery, 0.25)                              #R'S DEFAULT RULE IS THE SAME ONE: 27
+loans &lt;- c(74.8,90.2,59.2,83.7,100.2,61.6,85.8,59.5,85.6, 100.7,65.5,86.6,72.9,87.1,66.6,87.0,77.3,93.3)
+pctile(loans, 83); pctile(loans, 25)                  #LOCATION 15.11: 90.541. LOCATION 5.25: 68.175
+#EXPERIMENT 9: TWO DIFFERENT DATA SETS WITH THE SAME QUARTILES
+quantile(c(1, 1.5, 3.5, 4, 8, 8, 8, 8), c(0.25, 0.5, 0.75)); quantile(c(0, 3, 3, 6, 6, 6, 14, 15), c(0.25, 0.5, 0.75))   #3, 6, 8 BOTH TIMES
+quantile(sales$Sales, c(0.25, 0.5, 0.75))             #45,367; 50,510; 55,941
+
+###########################################################################
+##STEP 5 (PART 5): GROUPS AND WEIGHTS.                                   ##
+###########################################################################
+
+sales$Day &lt;- factor(sales$Day, levels = c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"))
+sales$Month &lt;- factor(sales$Month, levels = month.name)
+by_group &lt;- function(g, x = sales$Sales) t(sapply(split(x, g), function(v) round(c(days = length(v), mean = mean(v), median = median(v), sd = sd(v), cv_percent = 100 * sd(v) / mean(v)), 1)))
+#EXPERIMENT 10
+c(mean(sales$Sales), median(sales$Sales))             #THE YEAR: 50,830.6 AND 50,510
+by_group(sales$Month)                                 #DECEMBER: MEAN 53,511.8, MEDIAN 52,623, THE HIGHEST
+by_group(sales$Day)                                   #FRIDAY HAS THE HIGHEST MEAN, 51,999.7; SUNDAY THE LARGEST SD, 7,707.5
+
+#EXPERIMENT 11: THE WEIGHTED MEAN
+weighted.mean(c(400, 200, 100), c(115, 126, 59))      #THE SUITS: 257, NOT THE SIMPLE MEAN OF 233.33
+weighted.mean(c(22, 17, 38), c(15, 35, 20))           #THE SHARES: 24.07
+g &lt;- by_group(sales$Promo); g                         #MEANS 50,070.8 ON 329 DAYS AND 57,774.1 ON 36
+gm &lt;- tapply(sales$Sales, sales$Promo, mean)          #THE TWO GROUP MEANS, UNROUNDED
+mean(gm)                                              #THEIR PLAIN AVERAGE: 53,922.5
+weighted.mean(gm, table(sales$Promo))                 #WEIGHTED BY DAYS: 50,830.6, THE MEAN OF ALL 365 DAYS
+
+#EXPERIMENT 12: THE COEFFICIENT OF VARIATION
+c(A = 5 / 50, B = 5 / 100) * 100                      #THE TWO STOCKS: 10% AND 5%
+sapply(sales[, c("Sales", "Price", "AdSpend", "Impressions")], function(v) round(c(sd = sd(v), cv_percent = 100 * sd(v) / mean(v)), 2))   #CVs 14.3, 20.0, 13.9, 22.6
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U02_descriptive_statistics.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 2 LAB: CENTER, SPREAD AND POSITION                           ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+REPO = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+
+def get_csv(name):
+    df = pd.read_csv(name if os.path.exists(name) else REPO + name, skipinitialspace=True)
+    df.columns = df.columns.str.strip()                           #ONE FILE HAS A SPACE AFTER A COLUMN NAME
+    return df
+
+sales = get_csv("SALES.csv")                                      #ONE ROW FOR EACH DAY OF 2018
+rct = get_csv("instructor_incentives_RCT.csv")                    #THE EXPERIMENT OF THE OPENING CASE STUDY
+
+def modes(x):
+    """The most frequent value or values; an empty list if no value repeats."""
+    counts = pd.Series(x).value_counts()
+    return [] if counts.max() == 1 else sorted(float(v) for v in counts[counts == counts.max()].index)
+
+###########################################################################
+##STEP 1 (PART 1): THE CENTER. MEAN, MEDIAN AND MODE.                    ##
+###########################################################################
+
+#EXPERIMENT 1: ONE EXTREME VALUE MOVES THE MEAN AND NOT THE MEDIAN
+for x in ([1, 2, 3, 4, 5], [1, 2, 3, 4, 15], [1, 2, 3, 4, 105]):
+    print("mean", np.mean(x), " median", np.median(x))            #3 AND 3; 5 AND 3; 23 AND 3
+x = np.array([1, 2, 3, 4, 15])
+print(x - x.mean(), (x - x.mean()).sum())                         #THE DEVIATIONS -4, -3, -2, -1, 10 SUM TO ZERO: THE BALANCE POINT
+
+#EXPERIMENT 2: TWO SAMPLES WITH THE SAME MEAN
+d1 = [2, 4, 5, 5]; d2 = [3, 3, 4, 6]
+print(np.mean(d1), np.median(d1), modes(d1))                      #4, 4.5, 5: MEAN &lt; MEDIAN &lt; MODE
+print(np.mean(d2), np.median(d2), modes(d2))                      #4, 3.5, 3: MODE &lt; MEDIAN &lt; MEAN
+print(modes(sales["Sales"]))                                      #THREE VALUES OCCUR TWICE: THE MODE SAYS LITTLE ABOUT FINELY MEASURED DATA
+
+###########################################################################
+##STEP 2 (PART 2): THE SPREAD. RANGE, VARIANCE AND STANDARD DEVIATION.   ##
+###########################################################################
+
+#EXPERIMENT 3: THE VARIANCE IN FOUR STEPS
+x = np.array([10, 12, 14, 15, 17, 18, 18, 24], dtype=float)
+xbar = x.mean()                                                   #STEP 1: THE MEAN, 16
+dev = x - xbar                                                    #STEP 2: THE DEVIATIONS
+print(pd.DataFrame({"x": x, "deviation": dev, "squared": dev ** 2}))   #STEP 3: THE SQUARED DEVIATIONS
+print((dev ** 2).sum())                                           #THEIR SUM: 130
+print(round((dev ** 2).sum() / (len(x) - 1), 3), round(x.var(ddof=1), 3))   #STEP 4, FOR A SAMPLE: 18.571. ddof=1 DIVIDES BY n - 1
+print(round(x.std(ddof=1), 3))                                    #THE STANDARD DEVIATION: 4.309
+print(round(x.var(ddof=0), 3), round(x.std(ddof=0), 3))           #FOR A POPULATION, DIVIDE BY N: 16.25 AND 4.031. NUMPY'S DEFAULT IS ddof=0
+y = x.copy(); y[7] = 54
+print(round(y.var(ddof=1), 3), round(y.std(ddof=1), 3), y.max() - y.min())   #WITH 54 IN PLACE OF 24: 199.643, 14.130 AND A RANGE OF 44
+
+#EXPERIMENT 4: THE SAME CENTER, DIFFERENT SPREAD
+sets = {"A": [11, 12, 13, 16, 16, 17, 18, 21], "B": [14, 15, 15, 15, 16, 16, 16, 17], "C": [11, 11, 11, 12, 19, 20, 20, 20]}
+print(pd.DataFrame({k: {"mean": np.mean(v), "range": max(v) - min(v), "sd": round(float(np.std(v, ddof=1)), 3)} for k, v in sets.items()}))   #SDs 3.338, 0.926, 4.567
+unusual = [10, 9, 2, 10, 9, 3, 10, 3]; conventional = [7, 7, 6, 8, 7, 8, 6, 7]   #TWO PILOT EPISODES, EIGHT VIEWERS EACH
+print(np.mean(unusual), round(float(np.std(unusual, ddof=1)), 3), np.mean(conventional), round(float(np.std(conventional, ddof=1)), 3))   #BOTH AVERAGE 7.0; SDs 3.625 AND 0.756
+
+###########################################################################
+##STEP 3 (PART 3): SHAPE, AND WHAT A STANDARD DEVIATION MEANS.           ##
+###########################################################################
+
+def shape(x, k=2):
+    """Mean, median, sd, and the share within k standard deviations of the mean. pandas' skew() is the coefficient Excel's SKEW gives."""
+    x = pd.Series(x, dtype=float); m, s = x.mean(), x.std()       #pandas' std() DIVIDES BY n - 1
+    out = {"mean": m, "median": x.median(), "sd": s, "cv_percent": 100 * s / m, "skewness": x.skew(),
+           "band_low": m - k * s, "band_high": m + k * s, "share_inside": ((x - m).abs() &lt; k * s).mean()}
+    return {key: round(float(v), 3) for key, v in out.items()}
+
+#EXPERIMENT 5: THE MEAN FOLLOWS THE TAIL
+rng = np.random.default_rng(123)
+bell = rng.normal(55, 10, 400); right = 20 + 14 * rng.exponential(size=400); left = 100 - 14 * rng.exponential(size=400)
+for name, v in (("bell", bell), ("right", right), ("left", left)):
+    s = shape(v); print(name, s["mean"], s["median"], s["skewness"])
+print(shape(rct["Score"]))                                        #ALL SCORES: MEAN 54.07, MEDIAN 65. THE ZEROS PULL THE MEAN DOWN
+print(shape(rct.loc[rct["Score"] &gt; 0, "Score"]))                  #TEST-TAKERS ONLY: 71.10 AND 72
+plt.hist(rct["Score"], bins=np.arange(0, 111, 10), edgecolor="white")
+plt.axvline(rct["Score"].mean()); plt.axvline(rct["Score"].median(), linestyle="--"); plt.xlabel("test score"); plt.show()
+
+#EXPERIMENT 6: THE EMPIRICAL RULE
+print([shape(sales["Sales"], k)["share_inside"] for k in (1, 2, 3)])          #DAILY SALES: 0.690, 0.962, 1.000 AGAINST 0.68, 0.95, 0.997
+print(shape(sales["Sales"])["band_low"], shape(sales["Sales"])["band_high"])  #TWO STANDARD DEVIATIONS: 36,303 TO 65,359
+print([shape(sales["Price"], k)["share_inside"] for k in (1, 2, 3)])          #PRICE, WHICH IS FLAT: 0.581, 1.000, 1.000
+print([shape(right, k)["share_inside"] for k in (1, 2, 3)])                   #SKEWED DATA: WELL ABOVE 0.68 WITHIN ONE STANDARD DEVIATION
+
+#EXPERIMENT 7: TWO SALES TEAMS' COMMISSIONS
+athletic = [354,87,1676,1187,69,3202,680,39,1683,1106, 883,3140,299,2197,175,159,1105,434,615,149,
+            1168,278,579,7,357,252,1602,2321,4,392, 416,427,1738,526,13,1604,249,557,635,527]
+retail = [1116,681,1294,12,754,1206,1448,870,944,1255, 1213,1291,719,934,1313,1083,899,850,886,1556, 886,1315,1858,1262,1338,1066,807,1244,758,918]
+print(shape(athletic))                                            #MEAN 822.3, MEDIAN 526.5, SD 829.9, CV 100.9%: POSITIVELY SKEWED
+print(shape(retail))                                              #MEAN 1,059.2, MEDIAN 1,074.5, SD 339.0, CV 32.0%; 93.3% WITHIN 381.3 TO 1,737.1
+print(modes(athletic), modes(retail))                             #NO MODE; 886
+
+###########################################################################
+##STEP 4 (PART 4): POSITION. PERCENTILES AND QUARTILES.                  ##
+###########################################################################
+
+def pctile(x, p):
+    """The location rule L = (p/100)(n - 1) + 1, written out."""
+    s = np.sort(np.asarray(x, dtype=float)); L = p / 100 * (len(s) - 1) + 1; i = int(np.floor(L + 1e-9)); f = L - i
+    return round(float(L), 2), round(float(s[i - 1] if f &lt; 1e-9 else s[i - 1] + f * (s[i] - s[i - 1])), 3)
+
+#EXPERIMENT 8
+delivery = [33, 21, 47, 26, 61, 18, 35, 40, 30, 52, 24, 44, 31, 38]   #A COURIER'S DELIVERY TIMES FOR 14 PARCELS, IN MINUTES
+print(pctile(delivery, 25))                                       #LOCATION 4.25: 26 + 0.25 x (30 - 26) = 27
+print(np.percentile(delivery, 25))                                #NUMPY'S DEFAULT RULE IS THE SAME ONE: 27
+loans = [74.8,90.2,59.2,83.7,100.2,61.6,85.8,59.5,85.6, 100.7,65.5,86.6,72.9,87.1,66.6,87.0,77.3,93.3]
+print(pctile(loans, 83), pctile(loans, 25))                       #LOCATION 15.11: 90.541. LOCATION 5.25: 68.175
+#EXPERIMENT 9: TWO DIFFERENT DATA SETS WITH THE SAME QUARTILES
+print(np.percentile([1, 1.5, 3.5, 4, 8, 8, 8, 8], [25, 50, 75]), np.percentile([0, 3, 3, 6, 6, 6, 14, 15], [25, 50, 75]))   #3, 6, 8 BOTH TIMES
+print(np.percentile(sales["Sales"], [25, 50, 75]))                #45,367; 50,510; 55,941
+
+###########################################################################
+##STEP 5 (PART 5): GROUPS AND WEIGHTS.                                   ##
+###########################################################################
+
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+def by_group(col, order=None, x="Sales"):
+    g = sales.groupby(col)[x].agg(days="count", mean="mean", median="median", sd="std")
+    g["cv_percent"] = 100 * g["sd"] / g["mean"]
+    return (g.reindex(order) if order else g).round(1)
+
+#EXPERIMENT 10
+print(round(sales["Sales"].mean(), 1), sales["Sales"].median())   #THE YEAR: 50,830.6 AND 50,510
+print(by_group("Month", MONTHS))                                  #DECEMBER: MEAN 53,511.8, MEDIAN 52,623, THE HIGHEST
+print(by_group("Day", DAYS))                                      #FRIDAY HAS THE HIGHEST MEAN, 51,999.7; SUNDAY THE LARGEST SD, 7,707.5
+
+#EXPERIMENT 11: THE WEIGHTED MEAN
+print(np.average([400, 200, 100], weights=[115, 126, 59]))        #THE SUITS: 257, NOT THE SIMPLE MEAN OF 233.33
+print(round(float(np.average([22, 17, 38], weights=[15, 35, 20])), 2))   #THE SHARES: 24.07
+g = by_group("Promo"); print(g)                                   #MEANS 50,070.8 ON 329 DAYS AND 57,774.1 ON 36
+gm = sales.groupby("Promo")["Sales"].mean()                       #THE TWO GROUP MEANS, UNROUNDED
+print(round(float(gm.mean()), 1))                                 #THEIR PLAIN AVERAGE: 53,922.5
+print(round(float(np.average(gm, weights=g["days"])), 1))         #WEIGHTED BY DAYS: 50,830.6, THE MEAN OF ALL 365 DAYS
+
+#EXPERIMENT 12: THE COEFFICIENT OF VARIATION
+print(100 * 5 / 50, 100 * 5 / 100)                                #THE TWO STOCKS: 10% AND 5%
+cols = sales[["Sales", "Price", "AdSpend", "Impressions"]]
+print(pd.DataFrame({"sd": cols.std(), "cv_percent": 100 * cols.std() / cols.mean()}).round(2))   #CVs 14.3, 20.0, 13.9, 22.6
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions and a PivotTable; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Open <code>SALES.csv</code>. The columns are Date (A), Day (B), Month (C), Promo (D), Sales (E), Price (F), AdSpend (G) and Impressions (H), with headings in row 1 and the 365 days in rows 2 to 366. For the small examples, type the values into a column of a new sheet; the formulas below call that range <code>x</code>.</p>
+    <h4>A. Center (Part 1)</h4>
+    <ol>
+      <li><code>=AVERAGE(x)</code>, <code>=MEDIAN(x)</code> and <code>=MODE.SNGL(x)</code>. For 2, 4, 5, 5 they give 4, 4.5 and 5. MODE.SNGL returns #N/A when no value repeats, and only the first mode when several tie; <code>=MODE.MULT(x)</code> lists them all.</li>
+      <li>For the year of sales: <code>=AVERAGE(E2:E366)</code> gives 50,830.6 and <code>=MEDIAN(E2:E366)</code> gives 50,510.</li>
+    </ol>
+    <h4>B. Spread (Part 2)</h4>
+    <ol>
+      <li>With 10, 12, 14, 15, 17, 18, 18, 24 in A2:A9: the mean in A11, <code>=AVERAGE(A2:A9)</code>; each deviation in column B, <code>=A2-$A$11</code>; each square in column C, <code>=B2^2</code>; their sum, <code>=SUM(C2:C9)</code>, is 130. <code>=DEVSQ(A2:A9)</code> gives the same 130 in one step.</li>
+      <li>Sample variance and standard deviation: <code>=VAR.S(A2:A9)</code> gives 18.571 and <code>=STDEV.S(A2:A9)</code> gives 4.309. For a population, <code>=VAR.P</code> and <code>=STDEV.P</code> give 16.25 and 4.031.</li>
+      <li>Range: <code>=MAX(A2:A9)-MIN(A2:A9)</code> gives 14. Coefficient of variation: <code>=STDEV.S(A2:A9)/AVERAGE(A2:A9)</code>, formatted as a percentage.</li>
+    </ol>
+    <h4>C. Shape and the empirical rule (Part 3)</h4>
+    <ol>
+      <li>Skewness: <code>=SKEW(E2:E366)</code> gives 0.10 for daily sales.</li>
+      <li>The band of two standard deviations: <code>=AVERAGE(E2:E366)-2*STDEV.S(E2:E366)</code> and the same with a plus sign: 36,303 and 65,359.</li>
+      <li>The share of days inside it, with those two results in cells named lo and hi: <code>=COUNTIFS(E2:E366,"&gt;"&amp;lo,E2:E366,"&lt;"&amp;hi)/365</code> gives 0.962.</li>
+    </ol>
+    <h4>D. Percentiles and quartiles (Part 4)</h4>
+    <ol>
+      <li><code>=PERCENTILE.INC(x,0.25)</code> and <code>=QUARTILE.INC(x,1)</code> use the location rule of this page. For the fourteen delivery times they give 27; for the eighteen mortgages <code>=PERCENTILE.INC(x,0.83)</code> gives 90.541.</li>
+      <li>PERCENTILE.EXC and QUARTILE.EXC use a different rule and give slightly different answers in small samples.</li>
+      <li>For daily sales: <code>=QUARTILE.INC(E2:E366,1)</code>, with 2 and 3 for the others, gives 45,367, 50,510 and 55,941.</li>
+    </ol>
+    <h4>E. Groups and weights (Part 5)</h4>
+    <ol>
+      <li>One group at a time: <code>=AVERAGEIF(C2:C366,"December",E2:E366)</code> gives 53,511.8. For a group's standard deviation in a current version of Excel: <code>=STDEV.S(FILTER(E2:E366,B2:B366="Sunday"))</code> gives 7,707.5.</li>
+      <li>All groups at once: Insert, PivotTable; drag Day to Rows and Sales to Values; in Value Field Settings choose Average, and add Sales again with StdDev.</li>
+      <li>Weighted mean: with the prices 400, 200, 100 in A2:A4 and the numbers sold 115, 126, 59 in B2:B4, <code>=SUMPRODUCT(A2:A4,B2:B4)/SUM(B2:B4)</code> gives 257.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 2 core: measures of center, spread, shape and position, grouped summaries and the weighted mean (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+function normals(u){return()=>{const u1=1-u(),u2=u();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);};}
+/* every summary of one list of numbers. The variance divides by n − 1 (sample) and by N (population); skewness is the coefficient Excel's SKEW gives */
+function describe(x){const n=x.length,s=[...x].sort((a,b)=>a-b);let sum=0;for(const v of x)sum+=v;const mean=sum/n;let ss=0;for(const v of x)ss+=(v-mean)*(v-mean);
+  const median=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;const cnt=new Map();for(const v of x)cnt.set(v,(cnt.get(v)||0)+1);let top=0;for(const c of cnt.values())if(c>top)top=c;
+  const modes=top>1?[...cnt.entries()].filter(e=>e[1]===top).map(e=>e[0]).sort((a,b)=>a-b):[];
+  const v1=n>1?ss/(n-1):NaN,sd=Math.sqrt(v1),vN=ss/n;let z3=0;if(sd>0)for(const v of x)z3+=Math.pow((v-mean)/sd,3);
+  return{n,sorted:s,sum,mean,median,modes,top,min:s[0],max:s[n-1],range:s[n-1]-s[0],ss,variance:v1,sd,pvariance:vN,psd:Math.sqrt(vN),cv:sd/mean,skew:n>2&&sd>0?n/((n-1)*(n-2))*z3:NaN};}
+function within(x,mean,sd,k){let c=0;for(const v of x)if(Math.abs(v-mean)<k*sd)c++;return c/x.length;}
+/* the location rule for a percentile: L = (p/100)(n − 1) + 1 in the sorted data, interpolating when L is not a whole number */
+function percentile(sorted,p){const n=sorted.length,L=p/100*(n-1)+1,i=Math.floor(L+1e-9),frac=L-i;const lo=sorted[Math.min(n,Math.max(1,i))-1],hi=sorted[Math.min(n,i+1)-1];return{L,i,frac:Math.abs(frac)<1e-9?0:frac,lo,hi,value:lo+(Math.abs(frac)<1e-9?0:frac)*(hi-lo)};}
+function wmean(x,w){let a=0,b=0;for(let i=0;i<x.length;i++){a+=x[i]*w[i];b+=w[i];}return a/b;}
+/* classes for a histogram, by the rule of Unit 1 */
+function niceUp(v){const m=Math.pow(10,Math.floor(Math.log10(v)));for(const c of [1,1.5,2,2.5,3,4,5,6,8,10]){if(c*m>=v*(1-1e-9))return +(c*m).toPrecision(12);}return 10*m;}
+function classes(x){let lo=Infinity,hi=-Infinity;for(const v of x){if(v<lo)lo=v;if(v>hi)hi=v;}const k=Math.ceil(1+3.3*Math.log10(x.length)-1e-9),w=niceUp((hi-lo)/k),start=+(Math.floor(lo/w+1e-9)*w).toPrecision(12),m=Math.max(1,Math.floor((hi-start)/w+1e-9)+1),f=new Array(m).fill(0);
+  for(const v of x){const j=Math.floor((v-start)/w+1e-9);if(j>=0&&j<m)f[j]++;}return{start,width:w,f};}
+function simShape(kind,n,seed){const u=mulberry32(seed),z=normals(u),x=[];for(let i=0;i<n;i++){let v;if(kind==='right')v=20+14*(-Math.log(1-u()));else if(kind==='left')v=100-14*(-Math.log(1-u()));else v=55+10*z();x.push(Math.round(v*10)/10);}return x;}
+const DATA={"sales":{"Sales":[56199,58000,44754,50303,50835,45594,48085,55418,49774,50692,57991,62964,43140,43776,53455,55951,51558,56520,66536,46137,48995,52163,60140,43982,44255,42349,51890,46204,40913,59333,57394,46307,39193,37955,45807,46916,42475,55474,49457,58915,72162,45969,43592,45913,55495,49798,52641,47164,51691,46994,56839,49173,53583,54514,59516,47356,44091,48958,37199,53505,49019,56130,52165,44097,54723,39953,47201,52665,53658,59622,36843,58638,60137,42993,38865,48236,40763,52358,52533,64193,58449,44388,44448,55941,47755,44692,44887,50003,58263,53925,47054,45888,51992,50100,70135,63451,48257,67715,52555,54057,55264,48192,39045,35397,62126,57235,51545,47998,53419,59757,48377,49854,54696,50500,54860,58175,54910,53290,49919,48503,47428,50807,45886,49514,59344,57276,51620,56088,44718,50598,53978,42114,59270,51084,37303,45815,44705,60325,55857,53521,45282,53263,53692,50057,41696,36559,45193,56842,57519,46377,45141,46869,52434,60222,56815,48308,36654,41954,47718,42443,64078,51876,46378,55397,51062,56712,53163,44917,45741,56841,58044,47923,50320,52352,46033,54458,44723,44715,64129,56000,39921,36722,55509,59090,36552,60557,51691,46937,46354,49978,59601,52475,44307,40405,52958,43372,44875,63370,50581,61542,42342,40688,59559,44776,47435,56247,51397,50510,35677,61679,36127,49079,57048,72038,56890,49255,47812,64413,56190,43824,42308,54149,52486,58587,62834,60968,62766,43704,44318,44186,50045,42775,39558,55503,51608,41659,32841,50985,43697,43304,48106,53029,56901,54758,44415,60061,53563,39379,43756,47163,47315,46671,55847,47039,48897,35508,49094,44839,47128,44733,44443,54186,60790,50032,60029,50250,55730,59728,52336,55519,53511,52241,50401,55620,57890,41926,49304,62389,42488,50004,49844,34795,57954,54266,57938,54475,59608,44625,59974,42308,57933,58030,48048,55296,55938,38937,42746,50100,39922,47501,36052,45367,39784,44479,55267,65923,48856,61148,51720,54189,50318,39984,47956,48553,51818,50969,52128,45101,64237,54234,53501,37412,43241,50255,58056,60404,55209,45463,43188,55666,48975,38903,50371,57350,51159,62751,45978,53519,52470,49671,64974,46183,43435,40010,49648,64857,44842,41757,54451,56417,47727,61395,57935,51216,48128,48816,54680,58255,49297,62418,56214,60066,52623,67318,60657],"Price":[10.66,10.16,12.77,11.68,16.1,17.66,13.2,16.76,18.86,15.52,13.18,10.53,14.35,10.74,18.65,12.31,19.25,19.67,14.52,15.69,18.1,17.78,18.32,16.0,17.77,11.95,17.89,14.67,13.5,19.08,13.46,14.8,11.36,13.39,19.17,14.52,19.03,14.22,10.11,17.07,12.77,17.01,12.82,12.57,12.0,16.99,19.64,19.21,14.12,11.59,18.23,19.22,12.35,16.1,10.63,13.06,18.44,15.05,13.69,16.42,16.46,20.0,18.03,16.39,11.34,12.78,10.74,18.05,10.56,14.31,11.87,14.35,11.03,19.94,10.18,19.42,12.66,12.03,10.46,17.78,11.88,10.63,18.51,16.87,16.85,10.27,16.23,15.13,11.91,18.92,17.09,13.28,16.92,18.32,16.86,17.57,19.56,10.13,12.44,10.39,17.32,11.54,18.65,11.4,10.29,15.77,12.84,17.26,19.52,12.3,17.44,10.97,13.0,15.52,15.4,15.92,19.79,19.81,15.0,16.32,19.64,15.56,19.02,13.28,18.11,16.17,12.72,11.86,11.41,19.72,17.21,13.56,13.07,16.4,13.66,18.43,17.69,16.75,10.58,13.75,16.66,10.18,17.58,10.09,15.38,13.05,15.18,14.37,11.05,19.64,10.24,15.42,12.31,14.76,11.33,14.82,15.52,17.75,15.28,19.65,17.26,17.83,19.92,13.22,12.29,19.87,11.81,16.25,11.53,15.27,10.96,13.87,15.76,16.95,12.63,16.47,11.82,18.47,13.35,15.47,17.32,19.23,12.29,17.79,10.06,16.88,18.63,18.24,10.95,13.6,18.03,10.16,10.2,18.18,16.5,18.39,17.48,19.22,14.65,11.26,17.66,12.15,17.24,19.37,16.16,12.86,13.9,16.73,12.73,10.87,19.86,18.79,10.79,12.4,11.15,16.95,14.55,19.94,15.81,18.02,18.09,12.22,13.14,13.44,18.93,15.66,10.28,15.48,19.02,10.69,15.27,10.3,19.01,10.41,14.03,17.24,12.36,12.23,15.33,18.69,13.69,17.3,16.62,18.58,11.6,12.2,16.4,12.42,11.51,15.79,12.37,13.41,17.6,10.53,18.16,13.66,19.88,14.62,13.63,17.95,16.75,12.2,14.38,16.74,13.94,16.2,10.59,18.64,15.52,12.87,12.83,14.34,14.01,10.64,18.22,11.41,10.46,11.91,17.2,17.76,16.22,12.29,18.35,16.09,11.48,10.05,10.83,16.55,10.75,10.62,17.03,12.55,11.86,16.59,17.57,11.68,15.29,15.46,11.72,10.79,12.31,18.41,11.95,17.16,13.91,14.24,13.87,18.1,15.63,18.32,18.35,16.86,16.63,19.27,17.81,12.66,10.62,15.19,12.42,12.07,12.67,15.64,14.45,13.25,16.4,13.65,16.38,18.04,18.86,13.4,18.3,15.92,13.01,11.98,10.36,10.55,19.48,10.92,10.05,15.14,15.63,14.38,10.96,10.42,17.72,12.59,16.92,16.92,13.8,19.39,16.14,14.88,13.39,19.75,15.23,11.57,18.66,17.39,10.51,19.72,10.37,11.26,17.08,17.17,12.07],"AdSpend":[1785.85,2549.9,2089.87,2443.31,1931.54,2149.91,2273.17,2100.67,2074.9,1907.92,2231.48,2083.77,1806.33,1963.04,2009.35,2053.65,1891.17,2095.76,2478.67,1788.51,1786.71,2524.28,2045.31,1911.98,1788.02,1832.87,2061.92,1905.45,1484.26,1950.47,2461.33,2020.82,1503.94,1814.34,2002.01,1694.84,1810.82,2260.46,1830.73,2225.72,2868.06,1701.38,1855.81,1886.45,2364.09,1980.43,2147.61,1647.05,2033.87,2186.19,2131.7,1933.86,1828.67,2088.84,2493.44,1910.38,1837.38,2289.24,1388.57,2472.39,1828.88,2095.87,2167.16,2049.11,2329.91,1731.61,2056.15,2309.92,2169.02,2609.47,1283.19,2030.91,2081.42,2107.76,1927.59,2028.45,1701.41,1881.48,2069.54,2332.74,2219.38,1887.71,1592.49,1824.47,1939.48,1723.04,1383.22,2008.15,2225.96,2159.74,1842.02,2070.66,1995.16,2177.42,3010.43,2664.91,1755.99,2414.17,1762.42,1841.79,1956.69,1896.43,1994.72,1603.45,2452.27,2390.8,1783.14,1839.26,2369.58,2501.66,1991.65,1927.6,2077.34,1887.37,2020.88,2158.96,2079.61,2042.94,2460.18,2266.47,1820.59,2090.18,2087.05,1866.66,2092.81,2300.9,1813.94,2098.73,1540.02,2034.05,1632.42,1554.49,2384.05,1715.07,1675.84,1989.95,1699.54,2374.68,2181.8,2194.69,1777.64,2395.93,2161.26,1701.41,1903.84,1636.43,1537.11,1893.22,2305.64,2010.31,1667.79,2050.92,1882.03,2108.8,2385.44,1886.64,1719.33,1827.34,1821.14,1965.82,2336.88,2101.14,2068.97,2140.17,2240.8,1924.41,2115.53,1679.65,1952.55,2144.85,2475.66,2185.8,1873.6,2133.25,2026.5,2146.26,1819.88,1789.29,2141.16,2202.16,1829.78,1735.9,1925.27,2110.13,1617.48,2156.95,2124.39,2027.62,1993.13,1916.27,2497.09,2153.17,1652.13,1520.96,2158.65,1650.91,1802.36,2029.55,1905.55,2380.44,1616.88,1541.44,2180.24,1852.18,1690.27,2471.83,1912.82,1908.34,1714.79,2338.91,1683.29,1959.13,2100.39,2707.46,2120.54,1981.57,2014.03,2095.76,2198.88,1804.85,1643.42,2235.69,2331.96,2212.09,2598.39,2119.33,2448.78,2200.07,2164.35,2088.53,1844.7,1883.89,1944.41,2382.24,2077.49,1878.22,1588.18,1892.91,1756.5,1897.84,1905.07,2066.71,2152.85,2268.36,1806.07,2131.06,1819.26,1667.2,1951.59,1942.66,2060.98,2249.57,2735.01,1649.09,1908.03,1681.7,1967.68,2233.8,1917.8,2118.39,1950.03,2395.96,2513.04,1731.9,2569.48,1699.08,2167.95,2280.76,2439.35,2288.42,2163.62,2072.66,2191.81,2208.23,2330.06,1670.02,2463.25,2400.81,1859.55,2108.65,1773.08,1474.95,2312.79,2265.25,2492.42,2069.79,2282.47,1913.05,2103.44,1736.67,2104.9,2226.0,1695.61,2071.96,2754.37,1599.19,1693.25,1736.18,1469.54,1839.87,1757.1,2076.58,1806.68,1904.59,1974.62,2850.51,1553.3,2099.92,1927.25,2063.23,2104.0,1856.79,1784.12,2326.46,2252.12,2108.56,1926.46,1885.5,2589.54,2432.61,2050.96,1428.11,1644.91,2221.98,2001.63,2323.82,2126.08,2180.64,2001.61,2241.68,1874.14,1622.69,2280.21,2287.0,2164.57,2612.07,1766.79,1838.74,2149.36,2404.4,2453.22,2142.19,1850.65,2057.85,2388.56,2920.5,1796.39,1701.27,2269.0,2170.13,1827.83,1776.58,1968.44,1871.53,2022.33,1837.74,2184.66,2326.18,2157.43,2171.68,2141.72,2357.77,2241.21,2687.57,2228.64],"Impressions":[4200,5891,7133,6028,4863,6231,6043,4067,4433,6670,4153,5400,3872,5849,5743,7622,4628,5048,7025,4574,2714,6616,5602,6376,5808,4459,4340,7301,2876,7142,7190,5213,4955,5353,3527,4698,5900,5538,5525,4689,8320,4854,6523,5590,5645,5808,5561,6235,5198,6249,7907,5625,4166,4719,5143,3705,5295,4957,5113,7495,5082,4012,5254,4040,6237,3676,5724,7836,5550,6818,5574,4377,5714,4149,4327,4401,5005,5580,5371,4691,4084,6737,5245,5838,5450,6071,5189,7155,4121,4142,5146,5071,4285,7165,6722,6478,3706,6479,4093,3766,5486,5152,4654,3261,4244,4439,5146,6004,6462,7475,4118,5670,5129,4596,3621,4517,5564,3902,3351,7636,3477,4662,3376,6991,4712,3906,5054,4042,7753,4112,5140,3942,3227,5741,5210,6053,5088,5062,7036,5579,6852,4347,5509,5052,4947,4919,6128,3410,5900,5998,4681,5130,5765,4116,3922,5797,5765,3807,3920,4706,7110,5832,4686,3997,5139,2558,5418,4868,4737,5998,5511,4631,3638,4367,4966,5271,6997,4475,3615,2475,4468,5909,5817,5981,5924,4371,6084,3107,4054,6086,8542,4444,4980,2938,5119,4868,5077,5104,5664,7403,6943,4488,4497,4755,4570,7057,3821,5407,4035,5571,5670,5446,3525,5369,4414,5485,6085,6250,6084,7080,5049,2388,7828,4997,8108,6361,4893,5315,3532,5297,4453,4528,3782,4354,6480,5877,3694,5641,6790,4849,5703,5501,4972,4172,5216,4888,6175,6154,5267,4684,5700,5556,7254,4791,5342,4687,4765,4739,5487,4243,6277,6215,8230,5382,7753,6042,6093,7184,5376,6049,3207,5449,5732,5360,7733,6591,3837,4263,5716,6345,3807,3837,5027,6125,5483,5023,3798,5429,4115,5610,2950,4640,8037,3676,7304,5907,4777,4337,4462,5575,5384,5408,5455,4160,5148,6491,2955,4969,5486,4924,6622,3382,4394,2785,6871,4640,6029,4210,5751,4563,3400,4669,5242,4123,6002,4797,5307,5229,4776,3786,5742,5091,4059,4061,3628,7928,4408,4148,4303,5257,7153,5000,4977,6990,8404,5897,4165,5729,3688,5006,6538,5326,4867,4571,4623,5466,3372,4963,7394,5971,5581,7975,3515,5214,4999],"Promo":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0],"Day":[0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0,1,2,3,4,5,6,0],"Month":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11]},"scores":[1159,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,4,2,1,3,1,0,1,6,4,1,6,3,7,18,12,0,24,11,23,3,30,8,17,34,37,14,27,36,54,12,50,17,77,43,44,30,89,37,51,26,138,27,64,37,109,32,57,71,136,58,81,55,126,72,67,21,151,66,83,49,177,27,77,58,149,38,47,87,132,37,66,45,95,42,31,16,86,27,18,5,57]};
+const S=DATA.sales;const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SCORES=[];DATA.scores.forEach((c,v)=>{for(let i=0;i<c;i++)SCORES.push(v);});
+const TEAM_A=[354,87,1676,1187,69,3202,680,39,1683,1106,883,3140,299,2197,175,159,1105,434,615,149,1168,278,579,7,357,252,1602,2321,4,392,416,427,1738,526,13,1604,249,557,635,527];
+const TEAM_B=[1116,681,1294,12,754,1206,1448,870,944,1255,1213,1291,719,934,1313,1083,899,850,886,1556,886,1315,1858,1262,1338,1066,807,1244,758,918];
+const WAIT=[33,21,47,26,61,18,35,40,30,52,24,44,31,38];const LOANS=[74.8,90.2,59.2,83.7,100.2,61.6,85.8,59.5,85.6,100.7,65.5,86.6,72.9,87.1,66.6,87.0,77.3,93.3];
+function groups(by,v){const codes=by==='Month'?S.Month:by==='Day'?S.Day:S.Promo,names=by==='Month'?MONTHS:by==='Day'?DAYS:['No promotion','Promotion'];
+  return names.map((nm,g)=>{const x=[];for(let i=0;i<codes.length;i++)if(codes[i]===g)x.push(S[v][i]);return Object.assign({name:nm},describe(x));});}
+if(typeof module!=='undefined')module.exports={mulberry32,describe,within,percentile,wmean,classes,simShape,groups,DATA,S,SCORES,TEAM_A,TEAM_B,WAIT,LOANS,DAYS,MONTHS};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const sfix=(x,d)=>Number.isFinite(x)?(x<0?'−':'')+Math.abs(x).toFixed(d):'–';
+const neg=(x,d)=>Number.isFinite(x)?(x<0?'−':'')+num(Math.abs(x),d):'–';
+const pct=(x,d)=>Number.isFinite(x)?(100*x).toFixed(d==null?1:d)+'%':'–';
+const val=id=>{const s=$(id).value.trim();if(s==='')return NaN;return parseFloat(s);};
+const dec=x=>{const a=Math.abs(x);return a>=1000?0:a>=100?1:a>=10?2:3;};
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function label(F,txt,x,y,color,align){const ctx=F.ctx;ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;let tx=x;if(align==='center')tx=Math.max(F.L+tw/2+6,Math.min(F.L+F.pw-tw/2-6,x));
+  const x0=align==='center'?tx-tw/2:align==='right'?tx-tw:tx;ctx.fillStyle=F.th.panel;ctx.fillRect(x0-4,y-2,tw+8,16);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,tx,y);}
+const modeText=d=>d.modes.length===0?'none':d.modes.length>4?`${d.modes.length} values tie`:d.modes.map(v=>num(v,2)).join(' and ');
+
+/* ============================================================ Parts 1 and 2: a few numbers on a line */
+const PRESETS={five:[1,2,3,4,5],d1:[2,4,5,5],d2:[3,3,4,6],ex:[10,12,14,15,17,18,18,24],a:[11,12,13,16,16,17,18,21],b:[14,15,15,15,16,16,16,17],c:[11,11,11,12,19,20,20,20],strong:[10,9,2,10,9,3,10,3],mild:[7,7,6,8,7,8,6,7]};
+const A={x:[1,2,3,4,5],show:'center',div:'n1',drag:-1,F:null,lo:0,hi:6,pos:[]};
+function aAxis(){const d=describe(A.x);let lo=Math.min(0,d.min-1),hi=d.max+1;if(d.min>=8){lo=d.min-2;hi=d.max+2;}if(hi-lo<6){hi=lo+6;}A.lo=Math.floor(lo);A.hi=Math.ceil(hi);}
+function aDraw(){const x=A.x;if(!x.length){$('a-status').textContent='Type at least one number.';return;}const d=describe(x);let lo=A.lo,hi=A.hi;
+  const cv=$('a-plot');const r=cv.getBoundingClientRect();const pw0=Math.max(100,r.width-40),ph0=Math.max(100,r.height-80);
+  if(A.show==='sq'){const md=Math.max(...x.map(v=>Math.abs(v-d.mean)),0.5);const need=md*pw0/(0.8*ph0);if(hi-lo<need){const c=(lo+hi)/2;lo=c-need/2;hi=c+need/2;}}
+  const F=frame(cv,{xmin:lo,xmax:hi,ymin:0,ymax:1,xlabel:'value',ylabel:'',yticks:[],left:20,right:20,bottom:46});A.F=F;A.vlo=lo;A.vhi=hi;const ctx=F.ctx;const base=F.Y(0);
+  /* squares or deviations */
+  const stack=new Map();A.pos=x.map(v=>{const k=Math.round(v*100)/100;const h=stack.get(k)||0;stack.set(k,h+1);return{X:F.X(v),Y:base-11-h*19};});
+  if(A.show==='sq'){F.clip();x.forEach(v=>{const side=Math.abs(F.X(v)-F.X(d.mean));if(side<1)return;ctx.fillStyle=alpha(F.th.fit,.16);ctx.strokeStyle=alpha(F.th.fit,.7);ctx.lineWidth=1.2;const x0=Math.min(F.X(v),F.X(d.mean));ctx.fillRect(x0,base-side,side,side);ctx.strokeRect(x0,base-side,side,side);});F.unclip();}
+  if(A.show==='dev'){x.forEach((v,i)=>{const p=A.pos[i];seg2(ctx,F.X(d.mean),p.Y,p.X,p.Y,v>=d.mean?F.th.fit:F.th.truth,3);});}
+  seg2(ctx,F.X(d.mean),F.T+8,F.X(d.mean),base,F.th.mean,2,[5,4]);seg2(ctx,F.X(d.median),F.T+8,F.X(d.median),base,F.th.constc,2,[2,4]);
+  x.forEach((v,i)=>{const p=A.pos[i];ctx.fillStyle=i===A.drag?F.th.truth:F.th.dots;ctx.beginPath();ctx.arc(p.X,p.Y,8,0,2*Math.PI);ctx.fill();});
+  /* the balance point */
+  ctx.fillStyle=F.th.mean;ctx.beginPath();ctx.moveTo(F.X(d.mean),base+1);ctx.lineTo(F.X(d.mean)-9,base+15);ctx.lineTo(F.X(d.mean)+9,base+15);ctx.closePath();ctx.fill();
+  const close=Math.abs(F.X(d.mean)-F.X(d.median))<70;label(F,`mean ${num(d.mean,3)}`,F.X(d.mean)+(close?(d.mean>=d.median?6:-6):0),F.T+2,F.th.mean,close?(d.mean>=d.median?'left':'right'):'center');
+  label(F,`median ${num(d.median,3)}`,F.X(d.median)+(close?(d.mean>=d.median?-6:6):0),F.T+(close?2:20),F.th.constc,close?(d.mean>=d.median?'right':'left'):'center');
+  const useN=A.div==='N',vv=useN?d.pvariance:d.variance,sdv=Math.sqrt(vv);
+  $('as-n').textContent=d.n;$('as-mean').textContent=num(d.mean,3);$('as-med').textContent=num(d.median,3);$('as-mode').textContent=modeText(d);
+  $('as-range').textContent=num(d.range,3);$('as-ss').textContent=num(d.ss,3);$('as-var').textContent=d.n>1||useN?num(vv,3):'–';$('as-sd').textContent=d.n>1||useN?num(sdv,3):'–';
+  $('as-vark').textContent=useN?'Variance: sum of squares ÷ N':'Variance: sum of squares ÷ (n − 1)';$('as-cv').textContent=d.mean>0&&(d.n>1||useN)?pct(sdv/d.mean,1):'–';
+  $('a-table').innerHTML='<thead><tr><th>Value, x</th><th>Deviation from the mean, x − x̄</th><th>Squared deviation, (x − x̄)²</th></tr></thead><tbody>'+x.map(v=>`<tr><td>${num(v,2)}</td><td>${sfix(v-d.mean,3)}</td><td>${fix((v-d.mean)*(v-d.mean),3)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Sum: ${num(d.sum,2)}</td><td>${sfix(Math.abs(x.reduce((a,v)=>a+v-d.mean,0))<1e-9?0:x.reduce((a,v)=>a+v-d.mean,0),3)}</td><td>${fix(d.ss,3)}</td></tr></tbody>`;
+  $('a-title').textContent=A.show==='sq'?'Each squared deviation drawn as a square':A.show==='dev'?'Each value\'s deviation from the mean':'The values on a number line';
+  $('a-status').textContent=`${d.n} values. Mean ${num(d.mean,3)}, median ${num(d.median,3)}, mode ${modeText(d)}. `+(A.show==='sq'?`The squares have a total area of ${num(d.ss,3)}; divided by ${useN?'N = '+d.n:'n − 1 = '+(d.n-1)} that is a variance of ${num(vv,3)}.`:A.show==='dev'?'The deviations to the right of the mean and to the left of it add up to the same length, so they sum to zero.':'Drag a dot, or edit the list of values.');}
+function aSet(x,keep){A.x=x.slice();if(!keep)aAxis();$('a-vals').value=A.x.map(v=>+v.toFixed(2)).join(', ');aDraw();}
+function aApply(s){if(s.preset&&PRESETS[s.preset]){$('a-preset').value=s.preset;A.x=PRESETS[s.preset].slice();}if(s.x)A.x=s.x.slice();if(s.show){A.show=s.show;segSet($('a-show'),'show',s.show);}if(s.div){A.div=s.div;segSet($('a-div'),'div',s.div);}aSet(A.x);}
+$('a-preset').addEventListener('change',()=>{aSet(PRESETS[$('a-preset').value]);});
+$('a-vals').addEventListener('change',()=>{const x=$('a-vals').value.split(/[,;\s]+/).map(parseFloat).filter(Number.isFinite).slice(0,40);if(x.length)aSet(x);});
+$('a-show').addEventListener('click',e=>{const b=e.target.closest('button[data-show]');if(!b)return;A.show=b.dataset.show;segSet($('a-show'),'show',A.show);aDraw();});
+$('a-div').addEventListener('click',e=>{const b=e.target.closest('button[data-div]');if(!b)return;A.div=b.dataset.div;segSet($('a-div'),'div',A.div);aDraw();});
+$('a-add').addEventListener('click',()=>{if(A.x.length<40){const d=describe(A.x);aSet([...A.x,Math.round(d.mean)]);}});
+$('a-drop').addEventListener('click',()=>{if(A.x.length>1)aSet(A.x.slice(0,-1));});
+$('a-reset').addEventListener('click',()=>aApply({preset:'five',show:'center',div:'n1'}));
+(function(){const cv=$('a-plot');const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  cv.addEventListener('pointerdown',e=>{const p=at(e);let best=-1,bd=24*24;A.pos.forEach((q,i)=>{const d=(q.X-p.x)*(q.X-p.x)+(q.Y-p.y)*(q.Y-p.y);if(d<bd){bd=d;best=i;}});if(best>=0){A.drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault();aDraw();}});
+  cv.addEventListener('pointermove',e=>{if(A.drag<0||!A.F)return;const p=at(e);const F=A.F;let v=A.vlo+(p.x-F.L)/F.pw*(A.vhi-A.vlo);v=Math.max(A.vlo,Math.min(A.vhi,v));const whole=A.x.every((q,i)=>i===A.drag||Number.isInteger(q));v=whole?Math.round(v):Math.round(v*10)/10;
+    if(v!==A.x[A.drag]){A.x[A.drag]=v;$('a-vals').value=A.x.map(q=>+q.toFixed(2)).join(', ');aDraw();}});
+  const end=e=>{if(A.drag>=0){A.drag=-1;try{cv.releasePointerCapture(e.pointerId);}catch(err){}aAxis();aDraw();}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);})();
+aSet(A.x);onResize([$('a-plot')],aDraw);redrawAll.push(aDraw);
+
+/* ============================================================ Part 3: shape, and what the standard deviation says */
+const H_DATA={
+  bell:{sim:true,name:'Simulated: symmetric and bell-shaped',xlabel:'value'},right:{sim:true,name:'Simulated: positively skewed',xlabel:'value'},left:{sim:true,name:'Simulated: negatively skewed',xlabel:'value'},
+  Sales:{name:'Daily sales, 365 days',x:()=>S.Sales,xlabel:'daily sales'},Price:{name:'Price, 365 days',x:()=>S.Price,xlabel:'price (dollars)'},AdSpend:{name:'Advertising spend, 365 days',x:()=>S.AdSpend,xlabel:'advertising spend (dollars a day)'},
+  Impressions:{name:'Impressions, 365 days',x:()=>S.Impressions,xlabel:'impressions in a day'},scores:{name:'Test scores, all 4,841 students',x:()=>SCORES,xlabel:'test score'},
+  takers:{name:'Test scores, the 3,682 students who took the test',x:()=>SCORES.filter(v=>v>0),xlabel:'test score'},
+  teamA:{name:'Commissions, 40 representatives selling to athletic departments',x:()=>TEAM_A,xlabel:'commission (dollars)'},teamB:{name:'Commissions, 30 representatives selling to large retailers',x:()=>TEAM_B,xlabel:'commission (dollars)'}};
+const Hs={data:'bell',k:2,seed:123,lock:false};
+function hX(){const d=H_DATA[Hs.data];return d.sim?simShape(Hs.data,400,Hs.seed):d.x();}
+function hDraw(){const d=H_DATA[Hs.data],x=hX(),st=describe(x),c=classes(x),m=c.f.length,hi=c.start+m*c.width;$('h-simwrap').hidden=!d.sim;
+  const xmin=Math.min(c.start,st.mean-(Hs.k+0.15)*st.sd),xmax=Math.max(hi,st.mean+(Hs.k+0.15)*st.sd),ymax=1.2*Math.max(...c.f);
+  const F=frame($('h-plot'),{xmin,xmax,ymin:0,ymax,xlabel:d.xlabel,ylabel:'frequency',left:54,right:24});const ctx=F.ctx;F.clip();
+  ctx.fillStyle=alpha(F.th.fit,.13);ctx.fillRect(F.X(st.mean-Hs.k*st.sd),F.T,F.X(st.mean+Hs.k*st.sd)-F.X(st.mean-Hs.k*st.sd),F.ph);
+  c.f.forEach((f,j)=>{const x0=c.start+j*c.width;ctx.fillStyle=F.th.bar;ctx.fillRect(F.X(x0)+0.5,F.Y(f),F.X(x0+c.width)-F.X(x0)-1,F.Y(0)-F.Y(f));ctx.strokeStyle=F.th.fit;ctx.lineWidth=1;ctx.strokeRect(F.X(x0)+0.5,F.Y(f),F.X(x0+c.width)-F.X(x0)-1,F.Y(0)-F.Y(f));});F.unclip();
+  const right=st.mean>=st.median;F.vline(st.mean,F.th.mean,'mean',right?'right':'left',2.4);F.vline(st.median,F.th.constc,'median',right?'left':'right',2.4);
+  const dd=dec(st.sd),w=within(x,st.mean,st.sd,Hs.k),rule=[0.68,0.95,0.997][Hs.k-1];
+  $('hs-mean').textContent=num(st.mean,dd);$('hs-med').textContent=num(st.median,dd);$('hs-gap').textContent=neg(st.mean-st.median,dd);$('hs-sd').textContent=num(st.sd,dd);
+  $('hs-band').textContent=`${neg(st.mean-Hs.k*st.sd,dd)} to ${neg(st.mean+Hs.k*st.sd,dd)}`;$('hs-within').textContent=pct(w,1);$('hs-rule').textContent=pct(rule,1);$('hs-skew').textContent=sfix(st.skew,2);$('hs-cv').textContent=st.mean>0?pct(st.cv,1):'–';
+  $('h-title').textContent=d.name;
+  $('h-status').textContent=`The mean is ${num(st.mean,dd)} and the median ${num(st.median,dd)}: the mean is ${Math.abs(st.mean-st.median)<0.03*st.sd?'almost equal to':st.mean>st.median?'above':'below'} the median. ${pct(w,1)} of the values are within ${Hs.k} standard deviation${Hs.k>1?'s':''} of the mean; the empirical rule says about ${pct(rule,1)} for bell-shaped data.`+(d.sim?` Seed ${fmtN(Hs.seed)} (${Hs.lock?'locked':'unlocked'}).`:'');}
+function hApply(s){if(s.data){Hs.data=s.data;$('h-data').value=s.data;}if(s.k!=null){Hs.k=s.k;segSet($('h-kseg'),'k',s.k);}if(s.seed!=null){Hs.seed=s.seed;$('h-seed').value=s.seed;}if(s.lock!=null){Hs.lock=!!s.lock;$('h-lock').checked=Hs.lock;}hDraw();}
+$('h-data').addEventListener('change',()=>{Hs.data=$('h-data').value;hDraw();});
+$('h-kseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;Hs.k=+b.dataset.k;segSet($('h-kseg'),'k',Hs.k);hDraw();});
+$('h-seed').addEventListener('change',()=>{const v=parseInt($('h-seed').value,10);if(Number.isFinite(v)){Hs.seed=Math.max(0,v);$('h-seed').value=Hs.seed;hDraw();}});
+$('h-lock').addEventListener('change',()=>{Hs.lock=$('h-lock').checked;});
+$('h-new').addEventListener('click',()=>{if(!Hs.lock){Hs.seed=newSeed();$('h-seed').value=Hs.seed;}hDraw();});
+$('h-reset').addEventListener('click',()=>hApply({data:'bell',k:2,seed:123,lock:false}));
+hDraw();onResize([$('h-plot')],hDraw);redrawAll.push(hDraw);
+
+/* ============================================================ Part 4: percentiles and quartiles by the location rule */
+const P_DATA={wait:{name:'Delivery time, in minutes: 14 parcels',x:WAIT,dec:0},loans:{name:'Mortgages refinanced, in $1,000s: 18 loans',x:LOANS,dec:1},setA:{name:'Data set A: 8 values',x:[1,1.5,3.5,4,8,8,8,8],dec:1},setB:{name:'Data set B: 8 values',x:[0,3,3,6,6,6,14,15],dec:0},
+  teamA:{name:'Commissions, athletic departments: 40 representatives',x:TEAM_A,dec:0},teamB:{name:'Commissions, large retailers: 30 representatives',x:TEAM_B,dec:0},Sales:{name:'Daily sales: 365 days',x:null,dec:0}};
+const Pc={data:'wait',p:25};
+function pDraw(){const d=P_DATA[Pc.data],s=[...(d.x||S.Sales)].sort((a,b)=>a-b),n=s.length,q=percentile(s,Pc.p),Q=[25,50,75].map(v=>percentile(s,v).value);$('p-p-v').textContent=Pc.p;
+  const pad=(s[n-1]-s[0])*0.06||1;const F=frame($('p-plot'),{xmin:s[0]-pad,xmax:s[n-1]+pad,ymin:0,ymax:1,xlabel:'value, sorted',ylabel:'',yticks:[],left:20,right:20,bottom:40});const ctx=F.ctx;const base=F.Y(0);
+  const stack=new Map();const r=n>60?3:7;s.forEach((v,i)=>{const k=n>60?Math.round(F.X(v)/7):Math.round(v*100);const h=stack.get(k)||0;stack.set(k,h+1);const X=n>60?Math.round(F.X(v)/7)*7:F.X(v),Y=base-r-3-h*(2*r+2);
+    ctx.fillStyle=(i+1===q.i||(q.frac>0&&i+1===q.i+1))?F.th.mean:alpha(F.th.dots,n>60?.7:1);ctx.beginPath();ctx.arc(X,Y,r,0,2*Math.PI);ctx.fill();
+    if(n<=20){ctx.fillStyle=F.th.muted;ctx.font='10px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(String(i+1),X,Y-r-2);}});
+  ['Q1','Q2','Q3'].forEach((nm,j)=>F.vline(Q[j],F.th.constc,nm,j===0?'left':'right',1.4));F.vline(q.value,F.th.truth,`${Pc.p}th percentile`,q.value>(s[0]+s[n-1])/2?'left':'right',2.6);
+  const dd=d.dec+2,f=v=>num(v,dd);
+  $('ps-l').textContent=`(${Pc.p}/100)(${fmtN(n)} − 1) + 1 = ${num(q.L,2)}`;
+  $('ps-work').textContent=q.frac===0?`position ${q.i} exactly: the ${fmtN(q.i)}${ord(q.i)} sorted value, ${f(q.lo)}`:`${f(q.lo)} + ${fix(q.frac,2)} × (${f(q.hi)} − ${f(q.lo)}) = ${f(q.value)}`;
+  $('ps-val').textContent=f(q.value);$('ps-q1').textContent=f(Q[0]);$('ps-q2').textContent=f(Q[1]);$('ps-q3').textContent=f(Q[2]);
+  $('p-sorted').innerHTML=n<=40?'<thead><tr><th>Position</th>'+s.map((_,i)=>`<th class="${i+1===q.i||(q.frac>0&&i+1===q.i+1)?'on':''}">${i+1}</th>`).join('')+'</tr></thead><tbody><tr><td>Sorted value</td>'+s.map((v,i)=>`<td class="${i+1===q.i||(q.frac>0&&i+1===q.i+1)?'on':''}">${num(v,d.dec)}</td>`).join('')+'</tr></tbody>':'';
+  $('p-sortwrap').hidden=n>40;$('p-title').textContent=d.name;
+  $('p-status').textContent=`The ${Pc.p}th percentile is at position ${num(q.L,2)} of the ${fmtN(n)} sorted values`+(q.frac===0?`, which is the ${fmtN(q.i)}${ord(q.i)} value: ${f(q.value)}.`:`: ${Math.round(100*q.frac)}% of the way from the ${fmtN(q.i)}${ord(q.i)} value to the ${fmtN(q.i+1)}${ord(q.i+1)}. That is ${f(q.value)}.`)+` About ${Pc.p}% of the values are below it.`;}
+function ord(i){const a=i%100;if(a>=11&&a<=13)return'th';return['th','st','nd','rd','th','th','th','th','th','th'][i%10];}
+function pApply(s){if(s.data){Pc.data=s.data;$('p-data').value=s.data;}if(s.p!=null){Pc.p=s.p;$('p-p').value=s.p;}pDraw();}
+$('p-data').addEventListener('change',()=>{Pc.data=$('p-data').value;pDraw();});$('p-p').addEventListener('input',()=>{Pc.p=+$('p-p').value;pDraw();});
+$('p-reset').addEventListener('click',()=>pApply({data:'wait',p:25}));
+pDraw();onResize([$('p-plot')],pDraw);redrawAll.push(pDraw);
+
+/* ============================================================ Part 5: summaries by group, and the weighted mean */
+const G={by:'Month',v:'Sales',stat:'mean',wx:'400, 200, 100',ww:'115, 126, 59'};
+function gDraw(){const g=groups(G.by,G.v),all=describe(S[G.v]),dd=G.v==='Price'?2:G.v==='AdSpend'?1:0;const vals=g.map(r=>r[G.stat]);const lo=Math.min(...vals),hi=Math.max(...vals);
+  const F=frame($('g-plot'),{xmin:0,xmax:g.length,ymin:0,ymax:hi*1.12,xticks:[],ylabel:`${G.stat==='sd'?'standard deviation':G.stat} of ${G.v}`,left:62,bottom:26});const ctx=F.ctx;ctx.fillStyle=F.th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+  g.forEach((r,i)=>ctx.fillText(g.length>7?r.name.slice(0,3):r.name,F.X(i+0.5),F.T+F.ph+5));F.clip();
+  g.forEach((r,i)=>{const v=r[G.stat];ctx.fillStyle=v===hi?F.th.fit:v===lo?F.th.mean:F.th.bar;ctx.fillRect(F.X(i+0.2),F.Y(v),F.X(i+0.8)-F.X(i+0.2),F.Y(0)-F.Y(v));});
+  if(G.stat!=='sd'){const o=all[G.stat];seg2(ctx,F.L,F.Y(o),F.L+F.pw,F.Y(o),F.th.truth,1.6,[6,5]);}F.unclip();
+  $('g-table').innerHTML='<thead><tr><th>Group</th><th>Days</th><th>Mean</th><th>Median</th><th>Standard deviation</th><th>Coefficient of variation</th></tr></thead><tbody>'+
+    g.map(r=>`<tr><td>${r.name}</td><td>${r.n}</td><td class="${r.mean===Math.max(...g.map(q=>q.mean))?'const':''}">${num(r.mean,dd+1)}</td><td>${num(r.median,dd+1)}</td><td class="${r.sd===Math.max(...g.map(q=>q.sd))?'truth':''}">${num(r.sd,dd+1)}</td><td>${pct(r.cv,1)}</td></tr>`).join('')+
+    `<tr class="tot"><td>All days</td><td>${all.n}</td><td>${num(all.mean,dd+1)}</td><td>${num(all.median,dd+1)}</td><td>${num(all.sd,dd+1)}</td><td>${pct(all.cv,1)}</td></tr></tbody>`;
+  const un=g.reduce((a,r)=>a+r.mean,0)/g.length,wt=wmean(g.map(r=>r.mean),g.map(r=>r.n));
+  $('gs-all').textContent=num(all.mean,dd+1);$('gs-un').textContent=num(un,dd+1);$('gs-wt').textContent=num(wt,dd+1);
+  const byName={Month:'month',Day:'day of the week',Promo:'promotion'}[G.by];$('g-title').textContent=`${G.stat==='sd'?'Standard deviation':G.stat==='mean'?'Mean':'Median'} of ${G.v} by ${byName}`;
+  const top=g.reduce((a,r)=>r[G.stat]>a[G.stat]?r:a,g[0]),bot=g.reduce((a,r)=>r[G.stat]<a[G.stat]?r:a,g[0]);
+  $('g-status').textContent=`Highest ${G.stat==='sd'?'standard deviation':G.stat}: ${top.name}, ${num(top[G.stat],dd+1)}. Lowest: ${bot.name}, ${num(bot[G.stat],dd+1)}. The plain average of the ${g.length} group means is ${num(un,dd+1)}; weighted by the number of days in each group it is ${num(wt,dd+1)}, the mean of all 365 days.`;
+  /* the weighted-mean calculator */
+  const px=G.wx.split(/[,;\s]+/).map(parseFloat).filter(Number.isFinite),pw=G.ww.split(/[,;\s]+/).map(parseFloat).filter(Number.isFinite);
+  if(px.length&&px.length===pw.length&&pw.reduce((a,b)=>a+b,0)>0){const sw=pw.reduce((a,b)=>a+b,0),sxw=px.reduce((a,v,i)=>a+v*pw[i],0);$('gs-wm').textContent=num(sxw/sw,3);$('gs-sm').textContent=num(px.reduce((a,b)=>a+b,0)/px.length,3);$('gs-sums').textContent=`${num(sxw,2)} ÷ ${num(sw,2)}`;}
+  else{$('gs-wm').textContent='–';$('gs-sm').textContent='–';$('gs-sums').textContent='the two lists need the same number of entries';}}
+function gApply(s){['by','v','stat','wx','ww'].forEach(k=>{if(s[k]!=null)G[k]=s[k];});$('g-by').value=G.by;$('g-v').value=G.v;segSet($('g-stat'),'stat',G.stat);$('g-wx').value=G.wx;$('g-ww').value=G.ww;gDraw();}
+$('g-by').addEventListener('change',()=>{G.by=$('g-by').value;gDraw();});$('g-v').addEventListener('change',()=>{G.v=$('g-v').value;gDraw();});
+$('g-stat').addEventListener('click',e=>{const b=e.target.closest('button[data-stat]');if(!b)return;G.stat=b.dataset.stat;segSet($('g-stat'),'stat',G.stat);gDraw();});
+$('g-wx').addEventListener('input',()=>{G.wx=$('g-wx').value;gDraw();});$('g-ww').addEventListener('input',()=>{G.ww=$('g-ww').value;gDraw();});
+$('g-reset').addEventListener('click',()=>gApply({by:'Month',v:'Sales',stat:'mean',wx:'400, 200, 100',ww:'115, 126, 59'}));
+gApply({});onResize([$('g-plot')],gDraw);redrawAll.push(gDraw);
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={dot:[aApply,'lab-dot'],shape:[hApply,'lab-shape'],pos:[pApply,'lab-pos'],group:[gApply,'lab-group']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['show','data','k','p','by','stat','div'].forEach(p=>{if(q.get(p)!=null){const v=q.get(p);s[p]=isNaN(+v)?v:+v;}});
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

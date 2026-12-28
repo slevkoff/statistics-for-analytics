@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 12: Simple Linear Regression</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Unit 12 ---------- */
+.legend i.sqbar{background:var(--truth);opacity:.25;border:1px solid var(--truth);}
+.legend i.exbar{background:var(--truth);opacity:.14;}
+.legend i.fit.dash{border-top-style:dashed;}
+table.cmp.restab td:first-child,table.cmp.restab th:first-child{text-align:left;}
+table.cmp.restab tr.hi td{background:color-mix(in srgb,var(--mean) 16%,transparent);}
+table.cmp td.const{color:var(--const);font-weight:600;}
+p code{font-family:var(--mono);font-size:.9em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U12%20-%20Simple%20Linear%20Regression.pptx" download>Download the Unit 12 slides</a></p>
+<h1>Fitting a line: the Florida counties</h1>
+<p class="lede">A regression line is a best guess at how one variable moves with another. This lab fits one by hand and then by least squares, to real data from the 2000 presidential election in Florida. Along the way it measures how far each county sits from the line, shows what a single unusual county does to the fit, and uses the line to predict.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: a line through the counties</a></li>
+  <li><a href="#part2">Part 2: residuals</a></li>
+  <li><a href="#part3">Part 3: one county and the line</a></li>
+  <li><a href="#part4">Part 4: predicting</a></li>
+  <li><a href="#part5">Part 5: reading the slope and the intercept</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which ones are assigned.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>A line through the counties</h2>
+<p>On November 7, 2000, the presidential election came down to Florida, which George W. Bush carried by 537 votes out of nearly six million. In Palm Beach County the presidential race was laid out across two facing pages, the "butterfly ballot", and many voters who meant to vote for Al Gore appear to have punched the hole for Pat Buchanan, the Reform Party candidate. Buchanan received 3,407 votes there, about one in five of his votes in the whole state, in a county with no history of Reform Party strength.</p>
+<p>The data are the 67 Florida counties. The input <span class="math">x</span> is the number of votes for Ross Perot, the Reform Party's candidate in 1996. The output <span class="math">y</span> is the number of votes for Buchanan in 2000. Counties are steady in their politics, so the 1996 vote should say a good deal about the 2000 vote. A line fitted through the counties turns "that looks like too many votes" into a number.</p>
+<p>A line needs two numbers, an intercept <span class="math">b<sub>0</sub></span> and a slope <span class="math">b<sub>1</sub></span>. For each county the line makes a prediction <span class="math">ŷ</span>, and the county's residual is how far the actual count sits above or below it:</p>
+<div class="formula">
+  <p><span class="math">ŷ = b<sub>0</sub> + b<sub>1</sub>x</span> &nbsp;&nbsp; <span class="r">the line's prediction for a county with</span> <span class="math">x</span> <span class="r">Perot votes</span></p>
+  <p><span class="math">e = y − ŷ</span> &nbsp;&nbsp; <span class="r">the residual: actual minus predicted</span></p>
+  <p><span class="math"><span class="r">SSE</span> = e<sub>1</sub>² + e<sub>2</sub>² + … + e<sub>n</sub>²</span> &nbsp;&nbsp; <span class="r">the sum of the squared residuals, one number for the whole line</span></p>
+</div>
+<p>The panel lets you choose the two numbers yourself. The red segments are the residuals. The smaller the sum of their squares, the better the line fits.</p>
+
+<section class="lab" id="lab-fit" aria-label="Interactive: fit a line to the Florida counties by hand">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-b0">Intercept <span class="math">b<sub>0</sub></span>: <span id="a-b0-v">0.00</span></label>
+      <input type="range" id="a-b0" min="-300" max="600" step="1" value="0">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-b1">Slope <span class="math">b<sub>1</sub></span>: <span id="a-b1-v">0.0500</span></label>
+      <input type="range" id="a-b1" min="0" max="0.08" step="0.0001" value="0.05">
+      <div class="hint">Buchanan votes in 2000 for each additional Perot vote in 1996.</div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="a-jump">Jump to OLS</button></div>
+    <div class="statusline" id="a-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The 67 Florida counties and your line</h3>
+      <canvas id="a-plot" class="hero" role="img" aria-label="Scatter plot of Buchanan's 2000 vote against Perot's 1996 vote for the 67 Florida counties, with the line you chose and its residuals"></canvas>
+      <div class="legend"><span><i class="dot"></i>a county</span><span><i class="dot ambdot"></i>Palm Beach</span><span><i class="fit"></i>your line</span>
+        <label class="lgck"><input type="checkbox" id="a-resid" checked><i class="truth"></i>residuals</label>
+        <label class="lgck"><input type="checkbox" id="a-squares"><i class="bar sqbar"></i>squared residuals</label>
+        <label class="lgck"><input type="checkbox" id="a-ols"><i class="const dash"></i>least squares line</label></div>
+      <p class="cap fixed" id="a-hover">Move the pointer over a point to see the county.</p>
+      <div class="status">
+        <div class="stat"><div class="k">Your line</div><div class="v fit" id="as-eq">–</div></div>
+        <div class="stat"><div class="k">Sum of squared residuals (SSE)</div><div class="v truth" id="as-sse">–</div></div>
+        <div class="stat"><div class="k">Sum of residuals</div><div class="v" id="as-sum">–</div></div>
+        <div class="stat"><div class="k">Smallest possible SSE</div><div class="v const" id="as-min">–</div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Your SSE against the smallest</div><div class="v" id="as-ratio">–</div></div>
+        <div class="stat"><div class="k">Correlation of x and y</div><div class="v" id="as-r">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Look before you fit <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>residuals hidden</span><button class="b link" data-lab="fit" data-load='{"b0":0,"b1":0.05,"resid":false,"squares":false,"ols":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Ignore the line for now. Move the pointer over the points and find three counties: the one with the most Buchanan votes, the one with the most Perot votes, and the one with the fewest Perot votes. Then read the correlation under the plot.</p><details class="sol"><summary>Solution</summary><p>Palm Beach has the most Buchanan votes: 3,407, with 30,739 Perot votes in 1996. Broward has the most Perot votes, 38,964, and gave Buchanan 788. Lafayette has the fewest Perot votes, 316, and gave Buchanan 10. The correlation between the two counts across the 67 counties is 0.716.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The relationship is positive: counties with more Perot votes in 1996 gave Buchanan more votes in 2000. One county sits far above all the others. Its 3,407 Buchanan votes are more than three times the next largest count.</p><details class="sol"><summary>Solution</summary><p>The next largest count is Pinellas, with 1,013, so Palm Beach has 3.4 times as many. Apart from Palm Beach the points lie fairly close to a rising line, which is what a correlation near 1 looks like. With Palm Beach included the correlation is 0.716; Part 3 shows how much of the shortfall from 1 is that one point.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why would Perot's vote in 1996 predict Buchanan's vote in 2000 at all? Name two reasons, one political and one that has nothing to do with politics.</p><details class="sol"><summary>Solution</summary><p>The political reason: both ran as the Reform Party's candidate, so a county that leaned toward that party in 1996 is likely to lean toward it again. The other reason is size. A county with ten times the voters casts roughly ten times the votes for everyone, so the two counts rise together simply because big counties are big. Both reasons make Perot's vote a useful predictor. Neither says that Perot votes cause Buchanan votes: a common cause, county size and political leaning, moves both, which is the pattern the course's opening case study warned about.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Fit a line by hand <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>b<sub>0</sub> = 0</span><span>b<sub>1</sub> = 0.05</span><span>residuals shown</span><button class="b link" data-lab="fit" data-load='{"b0":0,"b1":0.05,"resid":true,"squares":false,"ols":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The line starts at <span class="math">ŷ = 0 + 0.05x</span>. Read its SSE. Now move the slope and the intercept to make the SSE as small as you can, and write down your best line and its SSE. Then press Jump to OLS.</p><details class="sol"><summary>Solution</summary><p>The starting line has an SSE of 8,235,095, which is 1.27 times the smallest possible. Lowering the slope helps most: near a slope of 0.036 with the intercept at 0 the SSE is about 6,506,000. Jump to OLS gives the least squares line, ŷ = 1.35 + 0.0359x, with an SSE of 6,506,118.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>No setting of the two sliders gives an SSE below 6,506,118. The slope matters far more than the intercept: a slope of 0.036 with an intercept of 0 is within a hundred of the minimum, while a slope of 0.05 is 1.7 million above it.</p><details class="sol"><summary>Solution</summary><p>Ordinary least squares (OLS) is the name for choosing the intercept and slope that make the SSE as small as it can be. The answer is unique: every other line has a larger SSE. Near the minimum the SSE changes slowly, which is why a hand fit can come very close. The intercept matters little here because most counties are small and sit near the origin, so sliding the line up or down by a few votes barely changes their residuals.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Software does not search with sliders. It computes the least squares slope and intercept from a formula. Using what you know from Unit 3, what summaries of the data would such a formula need?</p><details class="sol"><summary>Solution</summary><p>The means, the standard deviations and the correlation. The least squares slope is b<sub>1</sub> = r · s<sub>y</sub> / s<sub>x</sub>, which here is 0.716 × 449.9 / 8,973.0 = 0.0359, and the intercept is b<sub>0</sub> = ȳ − b<sub>1</sub>x̄ = 260.7 − 0.0359 × 7,220.5 = 1.35. The second formula says the least squares line always passes through the point of means (x̄, ȳ).</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Why squared residuals? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>b<sub>0</sub> = 261 (about the mean of y)</span><span>b<sub>1</sub> = 0</span><span>squares shown</span><button class="b link" data-lab="fit" data-load='{"b0":261,"b1":0,"resid":true,"squares":true,"ols":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings draw a flat line at the average Buchanan vote, which ignores Perot's vote entirely. Read the sum of the residuals and the SSE. Then press Jump to OLS and read both again. With the squares switched on, look at how much of the shaded area belongs to Palm Beach.</p><details class="sol"><summary>Solution</summary><p>Flat line at 261: the residuals sum to about −22, almost zero, and the SSE is 13,360,506. Least squares line: the residuals sum to 0 and the SSE is 6,506,118, less than half. Palm Beach's square dominates both pictures. On the least squares line its residual is 2,302 votes, and 2,302² is about 5.3 million of the 6.5 million total, about 81%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Both lines have residuals that sum to zero, or nearly so, yet one fits far better than the other. The sum of the residuals cannot tell them apart. The sum of the squared residuals can.</p><details class="sol"><summary>Solution</summary><p>Any line through the point of means has residuals that sum to exactly zero, because the positive and negative ones cancel. (The flat line was set at 261, not at the exact mean of 260.67, which is why its sum is −22 and not 0.) Squaring removes the cancelling, since every squared residual is positive, and it gives one number that falls only when the line gets closer to the points.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Squaring also makes large misses count for much more than small ones: a residual ten times as large adds a hundred times as much to the SSE. Least squares therefore works hardest to reduce its biggest misses, and a single unusual point can pull the whole line toward itself. Part 3 measures that pull.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Residuals</h2>
+<p>Once the line is fitted, every county has a residual: its actual Buchanan vote minus the vote the line predicts for a county with its Perot vote. A positive residual means the county sits above the line, with more Buchanan votes than predicted. A negative residual means fewer. The panel lists the largest residuals of the least squares line and plots all of them against <span class="math">x</span>.</p>
+
+<section class="lab" id="lab-res" aria-label="Interactive: the residuals of the least squares line">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Counties in the fit</span>
+      <div class="seg" role="group" aria-label="Counties in the fit" id="r-set">
+        <button type="button" data-set="all" aria-pressed="true">All 67</button>
+        <button type="button" data-set="nopb">Without Palm Beach</button>
+      </div>
+      <div class="hint">Each choice fits its own least squares line and shows that line's residuals.</div>
+    </div>
+    <div class="statusline" id="r-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="r-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="r-title">Residuals of the least squares line</h3>
+      <canvas id="r-plot" class="mid" role="img" aria-label="Residual plot: each county's residual against its Perot vote, with a horizontal line at zero"></canvas>
+      <div class="legend"><span><i class="dot"></i>a county's residual</span><span><i class="dot ambdot"></i>Palm Beach</span><span><i class="fit"></i>zero: on the line</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Least squares line</div><div class="v fit" id="rs-eq">–</div></div>
+        <div class="stat"><div class="k">Sum of squared residuals</div><div class="v truth" id="rs-sse">–</div></div>
+        <div class="stat"><div class="k">Sum of residuals</div><div class="v" id="rs-sum">–</div></div>
+        <div class="stat"><div class="k">Counties above and below the line</div><div class="v" id="rs-pos">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The largest residuals</h3>
+      <div class="cmp-wrap"><table class="cmp restab" id="r-table"></table></div>
+      <p class="cap"><button class="b link" type="button" id="r-more">Show all 67 counties</button></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. Every county's residual <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>all 67 counties</span><button class="b link" data-lab="res" data-load='{"set":"all","showAll":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the table of the largest residuals and the four numbers under the plot. Then look at the residual plot itself: where do the large counties, on the right, sit relative to the zero line?</p><details class="sol"><summary>Solution</summary><p>Palm Beach has by far the largest residual, +2,301.7. The next five are all negative: Broward −612.7, Lee −356.8, Brevard −338.2, Miami-Dade −329.2 and Pinellas −316.8. Of the 67 counties, 35 are above the line and 32 below, and the residuals sum to zero. In the plot, every large county except Palm Beach sits below zero.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The residuals of this line have a pattern: the line over-predicts every large county but one. A line that fits well leaves residuals scattered above and below zero with no pattern left in them.</p><details class="sol"><summary>Solution</summary><p>To shrink Palm Beach's enormous squared residual, least squares has tilted the line upward at the right-hand end. That reduces Palm Beach's miss and pays for it with a run of negative residuals in the other large counties, which now sit below a line that is too steep for them. A pattern in the residuals is a sign that the line is not describing the bulk of the data. Switch the panel to Without Palm Beach: the pattern goes, and the largest residual is Duval's +269.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. A residual by hand <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>all 67 counties</span><span>ŷ = 1.35 + 0.0359 x</span><button class="b link" data-lab="res" data-load='{"set":"all","showAll":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Using the rounded line <span class="math">ŷ = 1.35 + 0.0359x</span>, compute by hand the predicted Buchanan vote and the residual for Broward (38,964 Perot votes, 788 Buchanan votes) and for Palm Beach (30,739 and 3,407). Compare with the table.</p><details class="sol"><summary>Solution</summary><p>Broward: ŷ = 1.35 + 0.0359 × 38,964 = 1,400.2, and the residual is 788 − 1,400.2 = −612.2. Palm Beach: ŷ = 1.35 + 0.0359 × 30,739 = 1,104.9, and the residual is 3,407 − 1,104.9 = +2,302.1. The table shows −612.7 and +2,301.7 because it uses the slope before rounding, 0.035915.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Broward's residual is negative and Palm Beach's is positive. Say in a sentence what each sign means about the county. Does a negative residual mean something went wrong in Broward?</p><details class="sol"><summary>Solution</summary><p>Broward gave Buchanan about 612 fewer votes than this line predicts for a county with its Perot vote; Palm Beach gave him about 2,302 more. A residual is a gap between a county and a line, and its size depends on the line. Broward's large negative residual here is mostly the line's doing: the line was pulled up by Palm Beach. Against the line fitted without Palm Beach, Broward's residual is −207.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>One county and the line</h2>
+<p>Least squares minimizes squared residuals, so a point far from the others can pull the line toward itself. The panel draws two least squares lines on the same scatter: one fitted to all 67 counties, and one fitted to the 66 counties other than Palm Beach. The slider moves Palm Beach's Buchanan count, so you can watch the first line respond while the second stays where it is.</p>
+
+<section class="lab" id="lab-out" aria-label="Interactive: the least squares line with and without Palm Beach">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="o-pb">Palm Beach's Buchanan votes: <span id="o-pb-v">3,407</span></label>
+      <input type="range" id="o-pb" min="0" max="3407" step="1" value="3407">
+      <div class="hint">The actual count is 3,407, at the right end. Dragging left asks what the line would be had Palm Beach recorded fewer.</div>
+    </div>
+    <div class="statusline" id="o-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="o-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Two least squares lines</h3>
+      <canvas id="o-plot" class="hero" role="img" aria-label="Scatter plot of the Florida counties with the least squares line through all 67 and the line through the 66 without Palm Beach"></canvas>
+      <div class="legend"><span><i class="dot"></i>a county</span><span><i class="dot ambdot"></i>Palm Beach</span>
+        <label class="lgck"><input type="checkbox" id="o-show-all" checked><i class="fit"></i>line through all 67</label>
+        <label class="lgck"><input type="checkbox" id="o-show-no" checked><i class="const"></i>line without Palm Beach</label></div>
+    </div>
+    <div class="panel">
+      <h3>The two fits side by side</h3>
+      <div class="cmp-wrap"><table class="cmp">
+        <thead><tr><th></th><th>All 67 counties</th><th>Without Palm Beach</th></tr></thead>
+        <tbody>
+          <tr><td>Intercept b<sub>0</sub></td><td class="fit" id="ot-b0-a">–</td><td class="const" id="ot-b0-n">–</td></tr>
+          <tr><td>Slope b<sub>1</sub></td><td class="fit" id="ot-b1-a">–</td><td class="const" id="ot-b1-n">–</td></tr>
+          <tr><td>Correlation r</td><td class="fit" id="ot-r-a">–</td><td class="const" id="ot-r-n">–</td></tr>
+          <tr><td>Sum of squared residuals</td><td class="fit" id="ot-sse-a">–</td><td class="const" id="ot-sse-n">–</td></tr>
+          <tr class="sum"><td>Predicted Buchanan vote for Palm Beach</td><td class="fit" id="ot-pb-a">–</td><td class="const" id="ot-pb-n">–</td></tr>
+          <tr><td>Palm Beach's count minus that prediction</td><td class="fit" id="ot-res-a">–</td><td class="const" id="ot-res-n">–</td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap">The right-hand column's line never uses Palm Beach, so only its last row changes when you move the slider.</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp6">
+  <h3>6. Fit without Palm Beach <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>Palm Beach at its actual 3,407</span><button class="b link" data-lab="out" data-load='{"pbY":3407,"showAll":true,"showNo":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Compare the two columns of the table row by row. Then read the last two rows: what does each line predict for Palm Beach, and how far above that prediction is the actual count?</p><details class="sol"><summary>Solution</summary><p>All 67 counties: ŷ = 1.35 + 0.0359x, r = 0.716, SSE = 6,506,118. Without Palm Beach: ŷ = 45.84 + 0.0244x, r = 0.923, SSE = 492,803. For Palm Beach's 30,739 Perot votes the first line predicts 1,105 Buchanan votes and the second predicts 794. The actual count of 3,407 is 2,302 above the first and 2,613 above the second.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Taking one county out of 67 cuts the slope by a third, lifts the correlation from 0.72 to 0.92, and removes 92% of the sum of squared residuals.</p><details class="sol"><summary>Solution</summary><p>The slope falls from 0.0359 to 0.0244, and the SSE from 6,506,118 to 492,803, which is 7.6% of what it was. One point was responsible for most of the misfit and for a third of the slope. A point with that much effect on the fit is called influential. Palm Beach is influential because it is unusual in both directions: its Buchanan count is far from the pattern, and its Perot count is far to the right of the average county, where a point has the most leverage on the slope.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which of the two lines should be used to judge whether Palm Beach's count was unusual? And when is it legitimate to leave a point out of a fit?</p><details class="sol"><summary>Solution</summary><p>The line without Palm Beach. The question is what Palm Beach would have recorded had it behaved like the other counties, and that benchmark has to come from the other counties; a point being judged should not help to set its own standard. Leaving a point out is legitimate when there is a reason from outside the data to believe it was generated differently, and here there is one, the ballot design. It is not legitimate to drop points only because they spoil the fit. The honest report gives both lines and says why one is preferred.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. How hard does one county pull? <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>Palm Beach from 3,407 down to 2,000, 1,013, 794 and 0</span><button class="b link" data-lab="out" data-load='{"pbY":3407,"showAll":true,"showNo":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Drag Palm Beach's count down to 2,000, then 1,013 (the next largest county's count), then 794, then 0. At each stop record the slope and the correlation of the line through all 67 counties.</p><details class="sol"><summary>Solution</summary><p>At 3,407 the slope is 0.0359 and r is 0.716. At 2,000: 0.0297 and 0.852. At 1,013: 0.0253 and 0.930. At 794: 0.0244 and 0.930, and the two lines coincide. At 0: 0.0208 and 0.829, with the blue line now below the green one.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At 794 votes Palm Beach sits on the line fitted to the other 66 counties, to within half a vote, and the two lines cannot be told apart. A point that lies on the line does not move it. A point pulls the line only to the extent that it is off the line, and it pulls in the direction of its residual: up when above, down when below.</p><details class="sol"><summary>Solution</summary><p>At 794 Palm Beach's residual from the 66-county line is less than half a vote, so adding it changes almost nothing: the slope and the SSE match the right-hand column, and the intercept differs by 0.01. Above 794 it drags the right-hand end of the line up; below 794 it drags it down, and at 0 votes the slope has fallen to 0.0208. The correlation is highest when Palm Beach is near the line and falls away on both sides.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Predicting</h2>
+<p>A fitted line predicts. Put a county's Perot vote into the equation and the line returns the Buchanan vote expected for a county like that. The panel does the arithmetic for either line and marks the prediction on the plot. The shaded regions are where the data stop: no county has fewer than 316 Perot votes or more than 38,964.</p>
+
+<section class="lab" id="lab-pred" aria-label="Interactive: predicting with the fitted line">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Line used</span>
+      <div class="seg" role="group" aria-label="Line used" id="p-line">
+        <button type="button" data-line="nopb" aria-pressed="true">Without Palm Beach</button>
+        <button type="button" data-line="all">All 67</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="p-x">Perot votes in 1996, <span class="math">x</span>: <span id="p-x-v">10,000</span></label>
+      <input type="range" id="p-x" min="0" max="120000" step="100" value="10000">
+      <div class="params" style="margin-top:8px"><div class="g"><span>or type a value</span><input type="number" id="p-xn" value="10000" min="0" step="1" aria-label="Perot votes"></div></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="p-dx">A change in <span class="math">x</span></label>
+      <input type="number" id="p-dx" value="1000" step="1">
+      <div class="hint">Part 5: the change in the prediction when <span class="math">x</span> changes by this many votes.</div>
+    </div>
+    <div class="statusline" id="p-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="p-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The line's prediction</h3>
+      <canvas id="p-plot" class="hero" role="img" aria-label="Scatter plot with the fitted line, the chosen value of x and the predicted value marked, and the regions beyond the data shaded"></canvas>
+      <div class="legend"><span><i class="dot"></i>a county</span><span><i class="fit"></i>the line, inside the data</span><span><i class="fit dash"></i>the line, extended beyond the data</span><span><i class="dot ambdot"></i>the prediction</span><span><i class="bar exbar"></i>no data here</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Line</div><div class="v fit" id="ps-eq">–</div></div>
+        <div class="stat"><div class="k">Predicted Buchanan votes, ŷ</div><div class="v" id="ps-yh">–</div></div>
+        <div class="stat"><div class="k">Where the prediction sits</div><div class="v" id="ps-where">–</div></div>
+        <div class="stat"><div class="k">Change in ŷ when x rises by <span id="ps-dx">1,000</span></div><div class="v fit" id="ps-dy">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp8">
+  <h3>8. Predict a county <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>line without Palm Beach</span><span>x = 10,000</span><button class="b link" data-lab="pred" data-load='{"line":"nopb","x":10000,"dx":1000}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the predicted Buchanan vote for a county that gave Perot 10,000 votes. Check it by hand from the equation. Then switch to the line through all 67 counties and read the prediction again.</p><details class="sol"><summary>Solution</summary><p>Without Palm Beach: ŷ = 45.84 + 0.0244 × 10,000 = 289.8 by hand with the rounded slope, and 289.4 in the panel, which does not round. With all 67 counties: ŷ = 1.35 + 0.0359 × 10,000 = 360.4 by hand and 360.5 in the panel. The two lines differ by 71 votes for the same county.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A prediction is the height of the line at <span class="math">x</span>. It is the vote expected, on average, for counties with that many Perot votes; an actual county will land above or below it.</p><details class="sol"><summary>Solution</summary><p>The line describes the center of the relationship, and each county has its own residual around it. Among the 66 counties the residuals run from about −207 (Broward) to +269 (Duval), so a real county with 10,000 Perot votes could easily be a hundred votes either side of 289. Unit 13 puts a number on that uncertainty.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Beyond the data <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>line without Palm Beach</span><span>x = 100,000, then 0</span><button class="b link" data-lab="pred" data-load='{"line":"nopb","x":100000,"dx":1000}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the prediction for a county with 100,000 Perot votes, and what the panel says about where it sits. Then type 0 for <span class="math">x</span> and read both again.</p><details class="sol"><summary>Solution</summary><p>At x = 100,000 the line gives 2,481 Buchanan votes, and the panel marks it as an extrapolation: the largest county in the data has 38,964 Perot votes, so the point lies far out on the dashed part of the line. At x = 0 the line gives 45.8, also an extrapolation: the smallest county has 316.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The equation will return a number for any <span class="math">x</span> you give it. Only the stretch between 316 and 38,964 Perot votes has counties behind it.</p><details class="sol"><summary>Solution</summary><p>Inside the range of the data the line has been checked against real counties. Outside it, the line is an assumption that the same straight relationship continues, and nothing in the data can confirm that. A county two and a half times the size of the largest one might follow the line, or the relationship might bend. The further outside the data, the less the prediction is worth.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Extrapolation is not flagged by the arithmetic. The formula gives 2,481 with the same confidence as it gives 289. It is up to you to check whether the <span class="math">x</span> you are asking about is inside the range the line was fitted on.</p></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Reading the slope and the intercept</h2>
+<p>The two numbers in a fitted line each say something about the data, in the data's own units. The slope is the change in the predicted <span class="math">y</span> for a one-unit increase in <span class="math">x</span>: here, Buchanan votes per Perot vote. The intercept is the predicted <span class="math">y</span> when <span class="math">x</span> is zero. These experiments use the panel in Part 4.</p>
+
+<div class="exp" id="exp10">
+  <h3>10. The slope in words <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>line without Palm Beach</span><span>change in x = 1,000</span><button class="b link" data-lab="pred" data-load='{"line":"nopb","x":10000,"dx":1000}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the change in the predicted Buchanan vote when <span class="math">x</span> rises by 1,000. Move <span class="math">x</span> to 20,000 and read it again. Then change the 1,000 to 1 and to 5,000. Write one sentence that states what the slope says, using the words "counties" and "on average".</p><details class="sol"><summary>Solution</summary><p>The change is +24.4 Buchanan votes for 1,000 more Perot votes, and it is the same at x = 20,000 as at x = 10,000: a straight line has one slope everywhere. For a change of 1 vote it is +0.0244, which is the slope itself, and for 5,000 it is +121.8. In words: among the Florida counties other than Palm Beach, a county with 1,000 more Perot votes in 1996 gave Buchanan about 24 more votes in 2000, on average.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The slope is a rate: 0.0244 Buchanan votes per Perot vote, or about 24 per thousand. Its sign gives the direction of the relationship, and its size depends on the units of both variables.</p><details class="sol"><summary>Solution</summary><p>Reading a slope per single vote gives an awkward 0.0244, so it is restated for a change that means something, 1,000 votes. If Perot's vote were recorded in thousands, the slope would be 24.35 and the line would be the same line. A slope's size cannot be judged without its units, and a small-looking slope is not a weak relationship: this one comes with a correlation of 0.92.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Does the slope mean that winning over 1,000 more Perot voters in 1996 would have produced 24 more Buchanan votes in 2000?</p><details class="sol"><summary>Solution</summary><p>No. The slope compares different counties; it does not describe what would happen inside one county if its Perot vote were changed. Larger counties have more of both kinds of vote, and counties that favored the Reform Party once tended to favor it again. The slope summarizes that association and is the right number for prediction. A statement about cause would need an experiment or a much stronger argument, as in the course's opening case study.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. The intercept in words <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>line without Palm Beach</span><span>x = 0</span><button class="b link" data-lab="pred" data-load='{"line":"nopb","x":0,"dx":1000}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With <span class="math">x</span> at 0, read the prediction. Switch to the line through all 67 counties and read it again. Say what the intercept is, in words, and whether you would report it as a finding.</p><details class="sol"><summary>Solution</summary><p>Without Palm Beach the prediction at x = 0 is 45.8, the intercept. With all 67 counties it is 1.3. In words, the intercept is the Buchanan vote the line predicts for a county that gave Perot no votes at all. No such county exists, and the panel marks x = 0 as an extrapolation, so the intercept is not a finding about any real county.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The intercept is needed to place the line, but it has a real-world meaning only when <span class="math">x</span> = 0 is a value the data cover. Here it is not, and the two fits give intercepts of 46 and 1.</p><details class="sol"><summary>Solution</summary><p>An intercept is where the line crosses the vertical axis, and the line has to cross it somewhere. When zero lies outside the data, that crossing point is a by-product of fitting the line to the counties that do exist, and it can move a good deal between fits without the predictions inside the data moving much. Interpret the slope always, and the intercept only when a zero value of x makes sense and is in range.</p></details></div>
+</div>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, report the correlation between Perot's 1996 vote and Buchanan's 2000 vote across the 67 counties, the least squares line and its SSE. Then report the best line you found by hand and its SSE.<details class="sol"><summary>Solution</summary><p>r = 0.716. Least squares: ŷ = 1.35 + 0.0359x, SSE = 6,506,118. A hand fit near a slope of 0.036 and an intercept of 0 has an SSE of about 6,506,000 to 6,510,000; any hand fit has an SSE at or above 6,506,118.</p></details></li>
+  <li>From experiment 3, explain why "make the residuals sum to zero" cannot be the rule for choosing a line, and why "make the sum of squared residuals as small as possible" can. Quote the two SSEs.<details class="sol"><summary>Solution</summary><p>A flat line at the mean of y and the least squares line both have residuals that sum to zero, as does every line through the point of means, so the sum cannot choose among them. Their SSEs are 13,360,499 (13,360,506 at the slider's setting of 261) and 6,506,118. Squaring stops positive and negative residuals from cancelling, and exactly one line makes the sum of squares smallest.</p></details></li>
+  <li>From experiment 5, show the calculation of Palm Beach's residual from the line through all 67 counties, and say what its sign means.<details class="sol"><summary>Solution</summary><p>ŷ = 1.35 + 0.0359 × 30,739 = 1,104.9, so the residual is 3,407 − 1,104.9 = +2,302. The positive sign means Palm Beach gave Buchanan about 2,300 more votes than this line predicts for a county with its Perot vote.</p></details></li>
+  <li>From experiment 6, make a table with a row for each fit, all 67 counties and without Palm Beach, and columns for the intercept, the slope, the correlation and the SSE. Which line would you use to judge Palm Beach's count, and why?<details class="sol"><summary>Solution</summary><p>All 67: intercept 1.35, slope 0.0359, r = 0.716, SSE = 6,506,118. Without Palm Beach: intercept 45.84, slope 0.0244, r = 0.923, SSE = 492,803. The line without Palm Beach is the one to use: the benchmark for one county should come from the others, and there is a reason outside the data, the ballot design, to think Palm Beach's count was generated differently.</p></details></li>
+  <li>Using the line without Palm Beach, how many Buchanan votes would Palm Beach have been expected to record, and how far above that was its actual count? Bush's certified margin in Florida was 537 votes. What does the regression tell you, and what can it not tell you?<details class="sol"><summary>Solution</summary><p>The line predicts 794 Buchanan votes for a county with 30,739 Perot votes. The actual 3,407 is about 2,613 above that, nearly five times the statewide margin of 537. The regression tells you that Palm Beach's count is far outside the pattern of the other 66 counties: its excess is about ten times the largest residual among them. It cannot tell you why, who those voters meant to vote for, or what the result would have been with a different ballot; those claims need other evidence.</p></details></li>
+  <li>From experiments 8 and 9, report the line's prediction for a county with 10,000 Perot votes and for one with 100,000. Which prediction would you rely on, and why?<details class="sol"><summary>Solution</summary><p>Without Palm Beach: 289 at 10,000 and 2,481 at 100,000. The first is inside the range of the data (316 to 38,964 Perot votes) and has counties around it. The second is an extrapolation to a county more than twice the size of the largest one, and the data cannot say whether the straight line continues that far.</p></details></li>
+  <li>From experiments 10 and 11, write one sentence interpreting the slope of the line without Palm Beach and one sentence on its intercept.<details class="sol"><summary>Solution</summary><p>Slope: among the Florida counties other than Palm Beach, a county with 1,000 more Perot votes in 1996 gave Buchanan about 24 more votes in 2000, on average. Intercept: the line predicts 46 Buchanan votes for a county with no Perot votes, but no county is near zero, so the intercept places the line and is not a finding about any county.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>Units on every number: votes, or Buchanan votes per Perot vote for a slope.</li>
+  <li>One screenshot of the Part 3 panel showing both lines.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints. Says which of the two lines each number comes from.</td></tr>
+    <tr><td>Reasoning</td><td>Explains what least squares minimizes and why. Separates what the regression shows (a count far outside the pattern) from what it cannot show (the reason).</td></tr>
+    <tr><td>Interpretation</td><td>States the slope as a comparison between counties, with units, and does not read it as cause. Does not over-read the intercept or an extrapolation.</td></tr>
+    <tr><td>Communication</td><td>Plain sentences a classmate could follow, and no pasted output without a sentence saying what it shows.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does, on the same data: draw the scatter, compute the SSE of a line chosen by hand, find the least squares line by formula and with the software's own regression function, list and plot the residuals, refit without Palm Beach, and predict. The Excel steps do the same with worksheet functions. The data file is <code>florida_election.csv</code>, one row for each of the 67 Florida counties, in the public class data repository. Your numbers should match the page's exactly: nothing here is random.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U12_simple_regression.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 12 LAB: FITTING A LINE TO THE FLORIDA COUNTIES              ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+###########################################################################
+##STEP 1: THE DATA. ONE ROW PER COUNTY. x IS PEROT'S 1996 VOTE,          ##
+##y IS BUCHANAN'S 2000 VOTE.                                             ##
+###########################################################################
+
+url &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/florida_election.csv"
+d &lt;- read.csv(url)                 #OR read.csv("florida_election.csv") AFTER DOWNLOADING THE FILE
+str(d)                             #67 ROWS: county, Clinton96, Dole96, Perot96, Bush00, Gore00, Buchanan00
+x &lt;- d$Perot96
+y &lt;- d$Buchanan00
+
+plot(x, y, pch = 16, col = "gray40", xlab = "Perot votes in 1996", ylab = "Buchanan votes in 2000",
+     main = "The 67 Florida counties")
+pb &lt;- d$county == "PalmBeach"
+points(x[pb], y[pb], pch = 16, col = "darkorange", cex = 1.5)
+text(x[pb], y[pb], "Palm Beach", pos = 2)
+cor(x, y)                          #0.716
+
+###########################################################################
+##STEP 2: A LINE CHOSEN BY HAND AND ITS SUM OF SQUARED RESIDUALS (SSE).  ##
+###########################################################################
+
+sse &lt;- function(b0, b1) sum((y - (b0 + b1 * x))^2)
+sse(0, 0.05)                       #EXPERIMENT 2, THE STARTING LINE: 8,235,095
+sse(mean(y), 0)                    #EXPERIMENT 3, A FLAT LINE AT THE MEAN OF y: 13,360,499
+sum(y - mean(y))                   #ITS RESIDUALS SUM TO ZERO ALL THE SAME
+
+###########################################################################
+##STEP 3: THE LEAST SQUARES LINE, BY FORMULA AND WITH lm.                ##
+###########################################################################
+
+b1 &lt;- cor(x, y) * sd(y) / sd(x)    #SLOPE: r TIMES sd(y) OVER sd(x)
+b0 &lt;- mean(y) - b1 * mean(x)       #INTERCEPT: THE LINE PASSES THROUGH THE POINT OF MEANS
+c(b0 = b0, b1 = b1)                #1.3458 AND 0.035915
+sse(b0, b1)                        #6,506,118: NO OTHER LINE HAS A SMALLER SSE
+
+fit &lt;- lm(Buchanan00 ~ Perot96, data = d)   #THE SAME LINE FROM R'S REGRESSION FUNCTION
+coef(fit)
+abline(fit, col = "blue", lwd = 2)
+
+###########################################################################
+##STEP 4: RESIDUALS. ACTUAL MINUS PREDICTED, FOR EVERY COUNTY.           ##
+###########################################################################
+
+d$predicted &lt;- fitted(fit)
+d$residual &lt;- resid(fit)
+sum(d$residual)                    #ZERO, UP TO ROUNDING
+sum(d$residual &gt; 0); sum(d$residual &lt; 0)    #35 COUNTIES ABOVE THE LINE, 32 BELOW
+head(d[order(-abs(d$residual)), c("county", "Perot96", "Buchanan00", "predicted", "residual")], 8)
+
+plot(x, d$residual, pch = 16, col = "gray40", xlab = "Perot votes in 1996", ylab = "residual",
+     main = "Residuals of the line through all 67 counties")
+abline(h = 0, col = "blue", lwd = 2)
+
+###########################################################################
+##STEP 5: ONE COUNTY AND THE LINE. REFIT WITHOUT PALM BEACH.             ##
+###########################################################################
+
+d66 &lt;- subset(d, county != "PalmBeach")
+fit66 &lt;- lm(Buchanan00 ~ Perot96, data = d66)
+coef(fit66)                                  #45.8419 AND 0.024352
+cor(d66$Perot96, d66$Buchanan00)             #0.923
+sum(resid(fit66)^2)                          #492,803
+palm &lt;- subset(d, county == "PalmBeach")
+predict(fit66, newdata = palm)               #794 BUCHANAN VOTES EXPECTED
+palm$Buchanan00 - predict(fit66, newdata = palm)   #THE ACTUAL COUNT IS 2,613 ABOVE THAT
+
+plot(x, y, pch = 16, col = "gray40", xlab = "Perot votes in 1996", ylab = "Buchanan votes in 2000",
+     main = "Two least squares lines")
+points(x[pb], y[pb], pch = 16, col = "darkorange", cex = 1.5)
+abline(fit, col = "blue", lwd = 2)
+abline(fit66, col = "darkgreen", lwd = 2)
+legend("topleft", c("all 67 counties", "without Palm Beach"), col = c("blue", "darkgreen"), lwd = 2, bty = "n")
+
+###########################################################################
+##STEP 6: PREDICTING, AND READING THE SLOPE AND THE INTERCEPT.           ##
+###########################################################################
+
+range(d66$Perot96)                           #THE DATA RUN FROM 316 TO 38,964 PEROT VOTES
+predict(fit66, newdata = data.frame(Perot96 = c(10000, 100000, 0)))
+#289.4 (INSIDE THE DATA), 2,481.1 AND 45.8 (BOTH EXTRAPOLATIONS)
+predict(fit, newdata = data.frame(Perot96 = 10000))     #360.5 FROM THE LINE THROUGH ALL 67
+coef(fit66)["Perot96"] * 1000                #THE SLOPE PER 1,000 PEROT VOTES: 24.4 BUCHANAN VOTES
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U12_simple_regression.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 12 LAB: FITTING A LINE TO THE FLORIDA COUNTIES              ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+###########################################################################
+##STEP 1: THE DATA. ONE ROW PER COUNTY. x IS PEROT'S 1996 VOTE,          ##
+##y IS BUCHANAN'S 2000 VOTE.                                             ##
+###########################################################################
+
+url = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/florida_election.csv"
+d = pd.read_csv(url)               #OR pd.read_csv("florida_election.csv") AFTER DOWNLOADING THE FILE
+print(d.shape)                     #67 ROWS: county, Clinton96, Dole96, Perot96, Bush00, Gore00, Buchanan00
+x = d["Perot96"].to_numpy(dtype=float)
+y = d["Buchanan00"].to_numpy(dtype=float)
+pb = (d["county"] == "PalmBeach").to_numpy()
+
+plt.scatter(x, y, color="gray", s=18)
+plt.scatter(x[pb], y[pb], color="darkorange", s=50)
+plt.annotate("Palm Beach", (x[pb][0], y[pb][0]), xytext=(-70, 0), textcoords="offset points")
+plt.xlabel("Perot votes in 1996"); plt.ylabel("Buchanan votes in 2000")
+plt.title("The 67 Florida counties"); plt.show()
+print(np.corrcoef(x, y)[0, 1])     #0.716
+
+###########################################################################
+##STEP 2: A LINE CHOSEN BY HAND AND ITS SUM OF SQUARED RESIDUALS (SSE).  ##
+###########################################################################
+
+def sse(b0, b1, x=x, y=y):
+    return np.sum((y - (b0 + b1 * x)) ** 2)
+
+print(sse(0, 0.05))                #EXPERIMENT 2, THE STARTING LINE: 8,235,095
+print(sse(y.mean(), 0))            #EXPERIMENT 3, A FLAT LINE AT THE MEAN OF y: 13,360,499
+print(np.sum(y - y.mean()))        #ITS RESIDUALS SUM TO ZERO ALL THE SAME
+
+###########################################################################
+##STEP 3: THE LEAST SQUARES LINE, BY FORMULA AND WITH polyfit.           ##
+###########################################################################
+
+b1 = np.corrcoef(x, y)[0, 1] * y.std(ddof=1) / x.std(ddof=1)   #SLOPE: r TIMES sd(y) OVER sd(x)
+b0 = y.mean() - b1 * x.mean()      #INTERCEPT: THE LINE PASSES THROUGH THE POINT OF MEANS
+print(b0, b1)                      #1.3458 AND 0.035915
+print(sse(b0, b1))                 #6,506,118: NO OTHER LINE HAS A SMALLER SSE
+print(np.polyfit(x, y, 1))         #THE SAME LINE FROM numpy: SLOPE FIRST, THEN INTERCEPT
+
+###########################################################################
+##STEP 4: RESIDUALS. ACTUAL MINUS PREDICTED, FOR EVERY COUNTY.           ##
+###########################################################################
+
+d["predicted"] = b0 + b1 * x
+d["residual"] = y - d["predicted"]
+print(d["residual"].sum())         #ZERO, UP TO ROUNDING
+print((d["residual"] &gt; 0).sum(), (d["residual"] &lt; 0).sum())    #35 COUNTIES ABOVE THE LINE, 32 BELOW
+order = d["residual"].abs().sort_values(ascending=False).index
+print(d.loc[order[:8], ["county", "Perot96", "Buchanan00", "predicted", "residual"]])
+
+plt.scatter(x, d["residual"], color="gray", s=18)
+plt.axhline(0, color="blue", lw=2)
+plt.xlabel("Perot votes in 1996"); plt.ylabel("residual")
+plt.title("Residuals of the line through all 67 counties"); plt.show()
+
+###########################################################################
+##STEP 5: ONE COUNTY AND THE LINE. REFIT WITHOUT PALM BEACH.             ##
+###########################################################################
+
+x66, y66 = x[~pb], y[~pb]
+c1, c0 = np.polyfit(x66, y66, 1)
+print(c0, c1)                                #45.8419 AND 0.024352
+print(np.corrcoef(x66, y66)[0, 1])           #0.923
+print(sse(c0, c1, x66, y66))                 #492,803
+print(c0 + c1 * x[pb][0])                    #794 BUCHANAN VOTES EXPECTED FOR PALM BEACH
+print(y[pb][0] - (c0 + c1 * x[pb][0]))       #THE ACTUAL COUNT IS 2,613 ABOVE THAT
+
+grid = np.array([0, x.max()])
+plt.scatter(x, y, color="gray", s=18)
+plt.scatter(x[pb], y[pb], color="darkorange", s=50)
+plt.plot(grid, b0 + b1 * grid, color="blue", lw=2, label="all 67 counties")
+plt.plot(grid, c0 + c1 * grid, color="darkgreen", lw=2, label="without Palm Beach")
+plt.xlabel("Perot votes in 1996"); plt.ylabel("Buchanan votes in 2000")
+plt.title("Two least squares lines"); plt.legend(); plt.show()
+
+###########################################################################
+##STEP 6: PREDICTING, AND READING THE SLOPE AND THE INTERCEPT.           ##
+###########################################################################
+
+print(x66.min(), x66.max())                  #THE DATA RUN FROM 316 TO 38,964 PEROT VOTES
+print(c0 + c1 * np.array([10000, 100000, 0]))
+#289.4 (INSIDE THE DATA), 2,481.1 AND 45.8 (BOTH EXTRAPOLATIONS)
+print(b0 + b1 * 10000)                       #360.5 FROM THE LINE THROUGH ALL 67
+print(c1 * 1000)                             #THE SLOPE PER 1,000 PEROT VOTES: 24.4 BUCHANAN VOTES
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions and one chart, no add-ins</em></span></div>
+  <div class="xlbody">
+    <h4>A. The data and the scatter (Part 1)</h4>
+    <ol>
+      <li>Download <code>florida_election.csv</code> from the class data repository and open it in Excel. The counties are in rows 2 to 68. Perot's 1996 vote is column D and Buchanan's 2000 vote is column G.</li>
+      <li>Select D1:D68, hold Ctrl and select G1:G68, then choose Insert, Scatter. Perot's vote is on the horizontal axis.</li>
+      <li>Correlation: <code>=CORREL(D2:D68,G2:G68)</code> gives 0.716.</li>
+    </ol>
+    <h4>B. A line by hand, then least squares (Parts 1 and 2)</h4>
+    <ol>
+      <li>Type an intercept in K1 and a slope in K2. Start with 0 and 0.05.</li>
+      <li>In H2 type <code>=$K$1+$K$2*D2</code> (the prediction) and in I2 type <code>=G2-H2</code> (the residual). Fill both down to row 68.</li>
+      <li>SSE: <code>=SUMSQ(I2:I68)</code> gives 8,235,095 for the starting line. Sum of the residuals: <code>=SUM(I2:I68)</code>. Change K1 and K2 and watch the SSE.</li>
+      <li>Least squares: type <code>=INTERCEPT(G2:G68,D2:D68)</code> in K1 and <code>=SLOPE(G2:G68,D2:D68)</code> in K2. They give 1.3458 and 0.035915, the SSE becomes 6,506,118 and the residuals sum to zero.</li>
+      <li>Columns H and I now hold every county's predicted vote and residual. Palm Beach is in row 51: its residual is 2,301.7. Sort a copy of the table by the residual to see the largest ones.</li>
+      <li>On the chart, right-click a point and choose Add Trendline, Linear, Display Equation on chart. The equation shown is the same line.</li>
+    </ol>
+    <h4>C. Without Palm Beach (Part 3)</h4>
+    <ol>
+      <li>Copy the sheet and delete Palm Beach's row from the copy, so the counties are in rows 2 to 67.</li>
+      <li><code>=INTERCEPT(G2:G67,D2:D67)</code> and <code>=SLOPE(G2:G67,D2:D67)</code> give 45.84 and 0.024352. <code>=CORREL(D2:D67,G2:G67)</code> gives 0.923.</li>
+      <li>What this line expects for Palm Beach, which gave Perot 30,739 votes: <code>=FORECAST.LINEAR(30739,G2:G67,D2:D67)</code> gives 794. The actual count was 3,407.</li>
+    </ol>
+    <h4>D. Predicting and reading the slope (Parts 4 and 5)</h4>
+    <ol>
+      <li>On the sheet without Palm Beach, <code>=FORECAST.LINEAR(10000,G2:G67,D2:D67)</code> gives 289.4, and <code>=FORECAST.LINEAR(100000,G2:G67,D2:D67)</code> gives 2,481.1. Excel does not warn that the second is an extrapolation.</li>
+      <li>The range of the data: <code>=MIN(D2:D67)</code> and <code>=MAX(D2:D67)</code> give 316 and 38,964.</li>
+      <li>The slope per 1,000 Perot votes: <code>=1000*SLOPE(G2:G67,D2:D67)</code> gives 24.4.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 12 core: the data and least squares (also run in Node to produce the solution numbers) */
+const COUNTIES=[["Alachua",8072,263],["Baker",667,73],["Bay",5922,248],["Bradford",819,65],["Brevard",25249,570],["Broward",38964,788],["Calhoun",630,90],["Charlotte",7783,182],["Citrus",7244,270],["Clay",3281,186],["Collier",6320,122],["Columbia",1970,89],["Desoto",965,36],["Dixie",652,29],["Duval",13844,652],["Escambia",8587,502],["Flagler",2185,83],["Franklin",878,33],["Gadsden",938,38],["Gilchrist",841,29],["Glades",521,9],["Gulf",1054,71],["Hamilton",406,23],["Hardee",851,30],["Hendry",1135,22],["Hernando",7272,242],["Highlands",3739,127],["Hillsborough",25154,847],["Holmes",1208,76],["IndianRiver",4635,105],["Jackson",1602,102],["Jefferson",393,29],["Lafayette",316,10],["Lake",8813,289],["Lee",18389,305],["Leon",6672,282],["Levy",1774,67],["Liberty",376,39],["Madison",578,29],["Manatee",10360,271],["Marion",11340,563],["Martin",5005,112],["Miami-Dade",24722,560],["Monroe",4817,47],["Nassau",1657,90],["Okaloosa",5432,267],["Okeechobee",1666,43],["Orange",18191,446],["Osceola",6091,145],["PalmBeach",30739,3407],["Pasco",18011,570],["Pinellas",36990,1013],["Polk",14991,532],["Putnam",3272,148],["SantaRosa",4957,311],["Sarasota",14939,305],["Seminole",9357,194],["St.Johns",4205,229],["St.Lucie",8482,124],["Sumter",2375,114],["Suwannee",1874,108],["Taylor",1140,27],["Union",425,37],["Volusia",17319,496],["Wakulla",1091,46],["Walton",2342,120],["Washington",1287,88]];
+const PB=COUNTIES.findIndex(c=>c[0]==='PalmBeach');
+function olsFit(pts){const n=pts.length;let sx=0,sy=0;for(const p of pts){sx+=p[0];sy+=p[1];}const mx=sx/n,my=sy/n;let sxx=0,sxy=0,syy=0;for(const p of pts){const dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy;}
+  const b1=sxy/sxx,b0=my-b1*mx;return{n,mx,my,b0,b1,r:sxy/Math.sqrt(sxx*syy),sse:syy-b1*sxy,sst:syy};}
+function lineSSE(pts,b0,b1){let s=0,sum=0;for(const p of pts){const e=p[1]-(b0+b1*p[0]);s+=e*e;sum+=e;}return{sse:s,sum};}
+function points(withPB,pbY){const out=[];COUNTIES.forEach((c,i)=>{if(i===PB){if(withPB)out.push([c[1],pbY==null?c[2]:pbY,i]);}else out.push([c[1],c[2],i]);});return out;}
+if(typeof module!=='undefined')module.exports={COUNTIES,PB,olsFit,lineSSE,points};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const fmt0=v=>{if(!Number.isFinite(v))return '–';const r=Math.round(v);return (r<0?'−':'')+Math.abs(r).toLocaleString('en-US');};
+const fmt1=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}):'–';
+const fmtB1=v=>Number.isFinite(v)?v.toFixed(4):'–';
+const sgn=v=>(v<0?'−':'+')+' ';
+const eqn=(b0,b1)=>`ŷ = ${b0<0?'−':''}${Math.abs(b0).toFixed(2)} ${sgn(b1)}${Math.abs(b1).toFixed(4)} x`;
+const NAME=i=>COUNTIES[i][0].replace(/([a-z])([A-Z])/g,'$1 $2').replace('St.','St. ');
+const ALL=points(true),NOPB=points(false);
+const FIT_ALL=olsFit(ALL),FIT_NOPB=olsFit(NOPB);
+const XMAX=41000,YMAX=3700,XLO=Math.min(...ALL.map(p=>p[0])),XHI=Math.max(...ALL.map(p=>p[0]));
+function scatter(F,pts,opt){const o=opt||{};const ctx=F.ctx;for(const p of pts){const isPB=p[2]===PB;ctx.fillStyle=isPB?F.th.mean:alpha(F.th.dots,.85);ctx.beginPath();ctx.arc(F.X(p[0]),F.Y(p[1]),isPB?5.5:3.6,0,2*Math.PI);ctx.fill();}
+  if(o.label!==false){const p=pts.find(q=>q[2]===PB);if(p){ctx.fillStyle=F.th.mean;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText('Palm Beach',F.X(p[0])-9,F.Y(p[1]));}}}
+function drawLine(F,b0,b1,color,width,dash,x0,x1){const ctx=F.ctx;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2.5;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(F.X(x0),F.Y(b0+b1*x0));ctx.lineTo(F.X(x1),F.Y(b0+b1*x1));ctx.stroke();ctx.restore();}
+function nearest(F,pts,ev,canvas){const r=canvas.getBoundingClientRect();const mx=ev.clientX-r.left,my=ev.clientY-r.top;let best=null,bd=14*14;for(const p of pts){const dx=F.X(p[0])-mx,dy=F.Y(p[1])-my;const d=dx*dx+dy*dy;if(d<bd){bd=d;best=p;}}return best;}
+
+/* ============================================================ Part 1: fit a line by hand */
+const A={b0:0,b1:0.05,resid:true,squares:false,ols:false,F:null};
+const A_DEFAULTS={b0:0,b1:0.05,resid:true,squares:false,ols:false};
+function aDraw(){const F=frame($('a-plot'),{xmin:0,xmax:XMAX,left:62,ymin:-300,ymax:YMAX,xlabel:'Perot votes in 1996, by county',ylabel:'Buchanan votes in 2000'});A.F=F;const ctx=F.ctx;F.clip();
+  if(A.squares){ctx.fillStyle=alpha(F.th.truth,.13);ctx.strokeStyle=alpha(F.th.truth,.5);ctx.lineWidth=1;for(const p of ALL){const yh=A.b0+A.b1*p[0];const y0=F.Y(p[1]),y1=F.Y(yh);const side=Math.abs(y1-y0);if(side<1)continue;const x=F.X(p[0]);ctx.fillRect(x,Math.min(y0,y1),side,side);ctx.strokeRect(x,Math.min(y0,y1),side,side);}}
+  if(A.resid){ctx.strokeStyle=alpha(F.th.truth,.75);ctx.lineWidth=1.3;for(const p of ALL){ctx.beginPath();ctx.moveTo(F.X(p[0]),F.Y(p[1]));ctx.lineTo(F.X(p[0]),F.Y(A.b0+A.b1*p[0]));ctx.stroke();}}
+  if(A.ols)drawLine(F,FIT_ALL.b0,FIT_ALL.b1,F.th.constc,2,[6,4],0,XMAX);
+  drawLine(F,A.b0,A.b1,F.th.fit,2.8,null,0,XMAX);scatter(F,ALL);F.unclip();
+  const L=lineSSE(ALL,A.b0,A.b1);
+  $('a-b0-v').textContent=A.b0.toFixed(2);$('a-b1-v').textContent=A.b1.toFixed(4);
+  $('as-eq').textContent=eqn(A.b0,A.b1);$('as-sse').textContent=fmt0(L.sse);$('as-sum').textContent=fmt0(L.sum);$('as-min').textContent=fmt0(FIT_ALL.sse);$('as-ratio').textContent=(L.sse/FIT_ALL.sse).toFixed(2)+' ×';$('as-r').textContent=FIT_ALL.r.toFixed(3);
+  $('a-status').textContent=`Your line: ${eqn(A.b0,A.b1)}. Sum of squared residuals ${fmt0(L.sse)}, which is ${(L.sse/FIT_ALL.sse).toFixed(2)} times the smallest possible value.`;}
+function aSet(b0,b1){A.b0=b0;A.b1=b1;$('a-b0').value=b0;$('a-b1').value=b1;aDraw();}
+function aApply(s){if(s.resid!=null){A.resid=!!s.resid;$('a-resid').checked=A.resid;}if(s.squares!=null){A.squares=!!s.squares;$('a-squares').checked=A.squares;}if(s.ols!=null){A.ols=!!s.ols;$('a-ols').checked=A.ols;}
+  aSet(s.b0!=null?s.b0:A.b0,s.b1!=null?s.b1:A.b1);}
+$('a-b0').addEventListener('input',()=>{A.b0=+$('a-b0').value;aDraw();});
+$('a-b1').addEventListener('input',()=>{A.b1=+$('a-b1').value;aDraw();});
+[['a-resid','resid'],['a-squares','squares'],['a-ols','ols']].forEach(([id,k])=>$(id).addEventListener('change',()=>{A[k]=$(id).checked;aDraw();}));
+$('a-jump').addEventListener('click',()=>{A.ols=true;$('a-ols').checked=true;aSet(FIT_ALL.b0,FIT_ALL.b1);$('a-status').textContent+=' This is the least squares line.';});
+$('a-reset').addEventListener('click',()=>{aApply(A_DEFAULTS);$('a-status').textContent+=' Defaults restored.';});
+$('a-plot').addEventListener('mousemove',ev=>{if(!A.F)return;const p=nearest(A.F,ALL,ev,$('a-plot'));$('a-hover').textContent=p?`${NAME(p[2])}: ${fmt0(p[0])} Perot votes in 1996, ${fmt0(p[1])} Buchanan votes in 2000. Your line predicts ${fmt0(A.b0+A.b1*p[0])}; residual ${fmt0(p[1]-(A.b0+A.b1*p[0]))}.`:'Move the pointer over a point to see the county.';});
+aDraw();onResize([$('a-plot')],aDraw);redrawAll.push(aDraw);
+
+/* ============================================================ Part 2: the residuals of the least squares line */
+const R={set:'all',showAll:false,F:null};
+function rData(){const pts=R.set==='all'?ALL:NOPB;const f=olsFit(pts);return{pts,f,res:pts.map(p=>({i:p[2],x:p[0],y:p[1],yh:f.b0+f.b1*p[0],e:p[1]-(f.b0+f.b1*p[0])}))};}
+function rDraw(){const D=rData();const emax=Math.max(...D.res.map(q=>Math.abs(q.e)));const lim=R.set==='all'?2600:Math.ceil(emax/50)*50+50;
+  const F=frame($('r-plot'),{left:62,xmin:0,xmax:XMAX,ymin:-lim*(R.set==='all'?0.4:1),ymax:lim,xlabel:'Perot votes in 1996',ylabel:'residual: actual minus predicted'});R.F=F;const ctx=F.ctx;F.clip();
+  ctx.strokeStyle=F.th.fit;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(F.X(0),F.Y(0));ctx.lineTo(F.X(XMAX),F.Y(0));ctx.stroke();
+  for(const q of D.res){ctx.strokeStyle=alpha(F.th.truth,.6);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(F.X(q.x),F.Y(0));ctx.lineTo(F.X(q.x),F.Y(q.e));ctx.stroke();}
+  scatter(F,D.res.map(q=>[q.x,q.e,q.i]));F.unclip();
+  const sorted=D.res.slice().sort((a,b)=>Math.abs(b.e)-Math.abs(a.e));const rows=R.showAll?sorted:sorted.slice(0,8);
+  $('r-table').innerHTML='<thead><tr><th>County</th><th>Perot 1996 (x)</th><th>Buchanan 2000 (y)</th><th>Predicted (ŷ)</th><th>Residual (y − ŷ)</th></tr></thead><tbody>'+rows.map(q=>`<tr${q.i===PB?' class="hi"':''}><td>${NAME(q.i)}</td><td>${fmt0(q.x)}</td><td>${fmt0(q.y)}</td><td>${fmt1(q.yh)}</td><td class="${q.e>=0?'const':'truth'}">${q.e>=0?'+':'−'}${fmt1(Math.abs(q.e))}</td></tr>`).join('')+'</tbody>';
+  $('r-more').textContent=R.showAll?'Show the eight largest only':`Show all ${D.res.length} counties`;
+  const pos=D.res.filter(q=>q.e>0).length;let sum=0;D.res.forEach(q=>{sum+=q.e;});
+  $('rs-eq').textContent=eqn(D.f.b0,D.f.b1);$('rs-sse').textContent=fmt0(D.f.sse);$('rs-sum').textContent=Math.abs(sum)<0.005?'0':sum.toFixed(2);$('rs-pos').textContent=`${pos} above, ${D.res.length-pos} below`;
+  $('r-title').textContent=`Residuals of the least squares line, ${R.set==='all'?'all 67 counties':'the 66 counties without Palm Beach'}`;
+  $('r-status').textContent=`Least squares line for ${D.res.length} counties: ${eqn(D.f.b0,D.f.b1)}. Largest residual: ${NAME(sorted[0].i)}, ${sorted[0].e>=0?'+':'−'}${fmt1(Math.abs(sorted[0].e))}.`;}
+function rApply(s){if(s.set){R.set=s.set;segSet($('r-set'),'set',s.set);}if(s.showAll!=null)R.showAll=!!s.showAll;rDraw();}
+$('r-set').addEventListener('click',e=>{const b=e.target.closest('button[data-set]');if(!b)return;R.set=b.dataset.set;segSet($('r-set'),'set',R.set);rDraw();});
+$('r-more').addEventListener('click',()=>{R.showAll=!R.showAll;rDraw();});
+$('r-reset').addEventListener('click',()=>{rApply({set:'all',showAll:false});$('r-status').textContent+=' Defaults restored.';});
+rDraw();onResize([$('r-plot')],rDraw);redrawAll.push(rDraw);
+
+/* ============================================================ Part 3: one county and the line */
+const O={pbY:COUNTIES[PB][2],showAll:true,showNo:true};
+function oDraw(){const pts=points(true,O.pbY);const f=olsFit(pts);const g=FIT_NOPB;
+  const F=frame($('o-plot'),{xmin:0,xmax:XMAX,left:62,ymin:-300,ymax:YMAX,xlabel:'Perot votes in 1996, by county',ylabel:'Buchanan votes in 2000'});F.clip();
+  if(O.showNo)drawLine(F,g.b0,g.b1,F.th.constc,2.5,null,0,XMAX);if(O.showAll)drawLine(F,f.b0,f.b1,F.th.fit,2.8,null,0,XMAX);scatter(F,pts);F.unclip();
+  const px=COUNTIES[PB][1];const set=(id,v)=>{$(id).textContent=v;};
+  set('o-pb-v',fmt0(O.pbY));
+  set('ot-b0-a',f.b0.toFixed(2));set('ot-b0-n',g.b0.toFixed(2));set('ot-b1-a',f.b1.toFixed(4));set('ot-b1-n',g.b1.toFixed(4));
+  set('ot-r-a',f.r.toFixed(3));set('ot-r-n',g.r.toFixed(3));set('ot-sse-a',fmt0(f.sse));set('ot-sse-n',fmt0(g.sse));
+  set('ot-pb-a',fmt0(f.b0+f.b1*px));set('ot-pb-n',fmt0(g.b0+g.b1*px));set('ot-res-a',fmt0(O.pbY-(f.b0+f.b1*px)));set('ot-res-n',fmt0(O.pbY-(g.b0+g.b1*px)));
+  $('o-status').textContent=`With Palm Beach at ${fmt0(O.pbY)} Buchanan votes, the line through all 67 counties is ${eqn(f.b0,f.b1)}. Without Palm Beach it is ${eqn(g.b0,g.b1)}.`;}
+function oApply(s){if(s.pbY!=null){O.pbY=s.pbY;$('o-pb').value=s.pbY;}if(s.showAll!=null){O.showAll=!!s.showAll;$('o-show-all').checked=O.showAll;}if(s.showNo!=null){O.showNo=!!s.showNo;$('o-show-no').checked=O.showNo;}oDraw();}
+$('o-pb').addEventListener('input',()=>{O.pbY=+$('o-pb').value;oDraw();});
+$('o-show-all').addEventListener('change',()=>{O.showAll=$('o-show-all').checked;oDraw();});
+$('o-show-no').addEventListener('change',()=>{O.showNo=$('o-show-no').checked;oDraw();});
+$('o-reset').addEventListener('click',()=>{oApply({pbY:COUNTIES[PB][2],showAll:true,showNo:true});$('o-status').textContent+=' Defaults restored.';});
+oDraw();onResize([$('o-plot')],oDraw);redrawAll.push(oDraw);
+
+/* ============================================================ Parts 4 and 5: predicting, and reading the coefficients */
+const P={line:'nopb',x:10000,dx:1000};
+function pFit(){return P.line==='all'?FIT_ALL:FIT_NOPB;}
+function pDraw(){const f=pFit();const x=P.x,yh=f.b0+f.b1*x;const xmax=Math.max(XMAX,x*1.12),ymax=Math.max(YMAX,yh*1.15);
+  const F=frame($('p-plot'),{left:62,xmin:0,xmax,ymin:-300,ymax,xlabel:'Perot votes in 1996, by county',ylabel:'Buchanan votes in 2000'});const ctx=F.ctx;F.clip();
+  ctx.fillStyle=alpha(F.th.truth,.07);ctx.fillRect(F.X(XHI),F.T,F.X(xmax)-F.X(XHI),F.ph);ctx.fillRect(F.X(0),F.T,F.X(XLO)-F.X(0),F.ph);
+  drawLine(F,f.b0,f.b1,F.th.fit,2.8,null,XLO,XHI);drawLine(F,f.b0,f.b1,F.th.fit,2,[5,5],XHI,xmax);drawLine(F,f.b0,f.b1,F.th.fit,2,[5,5],0,XLO);
+  scatter(F,P.line==='all'?ALL:NOPB,{label:P.line==='all'});
+  ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=F.th.mean;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(F.X(x),F.Y(-300));ctx.lineTo(F.X(x),F.Y(yh));ctx.lineTo(F.X(0),F.Y(yh));ctx.stroke();ctx.restore();F.dot(x,yh,F.th.mean,6);F.unclip();
+  const inside=x>=XLO&&x<=XHI;
+  $('p-x-v').textContent=fmt0(x);$('ps-eq').textContent=eqn(f.b0,f.b1);$('ps-yh').textContent=fmt1(yh);$('ps-where').textContent=inside?'inside the data':'extrapolation';$('ps-where').className='v '+(inside?'const':'truth');
+  const dy=f.b1*P.dx;$('ps-dy').textContent=(dy>=0?'+':'−')+(Math.abs(dy)<1?Math.abs(dy).toFixed(4):fmt1(Math.abs(dy)));$('ps-dx').textContent=fmt0(P.dx);
+  $('p-status').textContent=`${P.line==='all'?'All 67 counties':'Without Palm Beach'}: a county with ${fmt0(x)} Perot votes in 1996 is predicted to give Buchanan ${fmt1(yh)} votes in 2000. `+(inside?`That is inside the range of the data (${fmt0(XLO)} to ${fmt0(XHI)} Perot votes).`:`No county in the data has ${x>XHI?'that many':'that few'} Perot votes (the range is ${fmt0(XLO)} to ${fmt0(XHI)}), so this is an extrapolation.`);}
+function pApply(s){if(s.line){P.line=s.line;segSet($('p-line'),'line',s.line);}if(s.x!=null){P.x=s.x;$('p-x').value=s.x;$('p-xn').value=s.x;}if(s.dx!=null){P.dx=s.dx;$('p-dx').value=s.dx;}pDraw();}
+$('p-line').addEventListener('click',e=>{const b=e.target.closest('button[data-line]');if(!b)return;P.line=b.dataset.line;segSet($('p-line'),'line',P.line);pDraw();});
+$('p-x').addEventListener('input',()=>{P.x=+$('p-x').value;$('p-xn').value=P.x;pDraw();});
+$('p-xn').addEventListener('input',()=>{const v=parseFloat($('p-xn').value);if(Number.isFinite(v)&&v>=0){P.x=v;$('p-x').value=Math.min(120000,v);pDraw();}});
+$('p-dx').addEventListener('input',()=>{const v=parseFloat($('p-dx').value);if(Number.isFinite(v)){P.dx=v;pDraw();}});
+$('p-reset').addEventListener('click',()=>{pApply({line:'nopb',x:10000,dx:1000});$('p-status').textContent+=' Defaults restored.';});
+pDraw();onResize([$('p-plot')],pDraw);redrawAll.push(pDraw);
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={fit:[aApply,'lab-fit'],res:[rApply,'lab-res'],out:[oApply,'lab-out'],pred:[pApply,'lab-pred']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+/* the short-course setting, and deep links: ?exp=6 loads that experiment's settings and jumps to its panel; &shot=1 shows only that panel; ?theme=light or dark fixes the color scheme */
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('details.longpart').forEach(d=>{d.open=false;});document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

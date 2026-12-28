@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6: Decision Trees and the Value of Information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, Units 1 to 4 and the opening case study ---------- */
+canvas.short{height:170px;}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.cellkey{width:16px;height:14px;border:1px solid var(--rule);border-radius:3px;background:var(--bg);}
+.legend i.cellkey.on{background:var(--fit);border-color:var(--fit);}
+.legend i.cellkey.both{background:var(--mean);border-color:var(--mean);}
+.controls select,.controls input[type=text]{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;box-sizing:border-box;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.seg.wrapseg{flex-wrap:wrap;}
+.seg.wrapseg button{flex:1 1 auto;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);} .stat .v.mean{color:var(--mean);}
+.stat .v.small{font-size:1rem;}
+.stat .v.wrap{white-space:normal;overflow:visible;text-overflow:clip;}
+.stat .k .b.inline{font-size:inherit;padding:0;margin-left:4px;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.status.one{grid-template-columns:minmax(0,1fr);}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.freq td:first-child{white-space:nowrap;}
+details.longpart{margin:0;}
+details.longpart>summary{list-style:none;cursor:pointer;}
+details.longpart>summary::-webkit-details-marker{display:none;}
+details.longpart>summary h2{display:inline-block;}
+details.longpart>summary h2::after{content:'  hide';font-size:.78rem;font-weight:500;letter-spacing:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;margin-left:10px;}
+details.longpart:not([open])>summary h2::after{content:'  show';}
+/* a sample space as a grid of buttons */
+.ogrid{display:grid;gap:6px;margin:6px 0 10px;}
+.ogrid.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ogrid.six{grid-template-columns:repeat(6,minmax(0,1fr));}
+.ocell,.tcell{font:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 4px;cursor:pointer;}
+.ocell.on,.tcell.on{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.ocell:focus-visible,.tcell:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* a deck of cards */
+.deck{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:6px 0 10px;}
+.deck .card{display:block;text-align:center;font-size:.86rem;font-variant-numeric:tabular-nums;padding:7px 0;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);}
+.deck .card.red{color:var(--truth);}
+.deck .card.hit{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.deck .card.hit.both{background:var(--mean);border-color:var(--mean);}
+/* a contingency table with selectable cells */
+table.cmp.ctab{max-width:760px;}
+table.cmp.ctab th,table.cmp.ctab td{text-align:center;}
+table.cmp.ctab td:first-child{text-align:left;font-weight:600;white-space:nowrap;}
+table.cmp.ctab .tcell{width:100%;padding:7px 4px;}
+table.cmp.ctab th.on,table.cmp.ctab td.on{color:var(--fit);}
+table.cmp.ctab tr.tot td,table.cmp.ctab td.tot{font-weight:600;color:var(--muted);}
+/* odds as a split bar */
+.oddsbar{display:flex;height:46px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin:6px 0 4px;font-size:.86rem;font-weight:600;}
+.oddsbar .yes{background:var(--fit);color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+.oddsbar .no{background:var(--bar);color:var(--ink);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+
+/* ---------- additions for Unit 6 ---------- */
+.legend i.meanline{border-top:3px solid var(--mean);}
+.stage .panel canvas.short{margin-top:10px;}
+table.cmp.ctab td:not(:first-child),table.cmp.ctab th:not(:first-child){font-variant-numeric:tabular-nums;}
+#o-tablewrap{margin:10px 0 2px;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U06%20-%20Decision%20Trees%20and%20the%20Value%20of%20Information.pptx" download>Download the Unit 6 slides</a></p>
+<h1>What is a signal worth? Decision trees and the value of information</h1>
+<p class="lede">Before you commit to a decision you can often buy information: a forecast, a test, a consultant's report. How much should you pay for it? This lab answers that with one method, used on a walk to work and then on an oil well. You will draw the decision as a tree, find the best action with and without the information, and see that a report is worth exactly as much as the decisions it changes.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: the hot dog vendor</a></li>
+  <li><a href="#part2">Part 2: to drill or not</a></li>
+  <li><a href="#part3">Part 3: a perfect report</a></li>
+  <li><a href="#part4">Part 4: an imperfect report</a></li>
+  <li><a href="#part5">Part 5: the value function</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned. Part 5 is marked <span class="tag-long">Long course</span>.<span class="short-only" hidden> In this course it is not assigned, and it opens closed.</span></p>
+
+<h2 id="method">Three steps</h2>
+<p>The <strong>expected payoff</strong> of an action is the average of its possible payoffs, each weighted by its probability. It is what the action would pay per try, on average, if you could repeat the same situation many times. A cost is a negative payoff. Unit 7 gives this average its formal name, expected value; here it is worked out in words.</p>
+<div class="formula">
+  <p><span class="r"><strong>Step 1.</strong> Without the information, find the action with the highest expected payoff. Call that payoff</span> <span class="math">E(π no info)</span></p>
+  <p><span class="r"><strong>Step 2.</strong> With the information, find the best action after each thing the information could say, and average those payoffs over how often each is said. Call the result</span> <span class="math">E(π info)</span></p>
+  <p><span class="r"><strong>Step 3.</strong></span> <span class="math">Value of information = max( E(π info) − E(π no info), 0 )</span></p>
+</div>
+<p>Both expected payoffs are computed before the information arrives. Step 1 assumes you act sensibly without it; step 2 assumes you act sensibly on whatever it says. The value cannot be negative: you can always ignore what you are told.</p>
+<p>On a tree, a square is a point where you choose and a circle is a point where chance chooses. The tree is read from left to right, in the order things happen, and solved from right to left.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>The hot dog vendor</h2>
+<p>You buy a hot dog from a street vendor on your way to work. There are two routes, each passing one vendor's spot. One vendor charges $10 and the other $5, the hot dogs are identical, and the routes are equally long, so the price is all you care about. You do not know which vendor has set up at which spot today: each is equally likely. How much would it be worth to know, before you set out, where the cheaper vendor is?</p>
+
+<section class="lab" id="lab-vendor" aria-label="Interactive: two routes to work, a cheap vendor on one and a dear vendor on the other; the expected cost of each route, and what it is worth to know where the cheap vendor is">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="v-hi">The dear vendor's price</label>
+      <input type="range" id="v-hi" min="1" max="30" step="1" value="10" aria-label="Price charged by the dear vendor, in dollars">
+      <div class="hint"><span id="v-hi-v">$10</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="v-lo">The cheap vendor's price</label>
+      <input type="range" id="v-lo" min="1" max="30" step="1" value="5" aria-label="Price charged by the cheap vendor, in dollars">
+      <div class="hint"><span id="v-lo-v">$5</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="v-q">Probability that the cheap vendor is on route 1</label>
+      <input type="range" id="v-q" min="0" max="100" step="1" value="50" aria-label="Probability that the cheap vendor is on route 1">
+      <div class="hint"><span id="v-q-v">0.50</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="v-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="v-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="v-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="v-sim">Walk to work for 1,000 days</button></div>
+    <div class="statusline" id="v-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="v-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="v-title">Which way to walk, not knowing where the cheap vendor is</h3>
+      <canvas id="v-tree" class="mid" role="img" aria-label="A decision tree. A square where you choose route 1 or route 2 leads to two circles where chance decides whether that route has the cheap vendor or the dear one, with the price paid at the end of each branch. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>the route with the higher expected payoff</span><span>a square: you choose</span><span>a circle: chance chooses</span></div>
+      <div class="status two">
+        <div class="stat"><div class="k">Expected payoff of route 1</div><div class="v small wrap" id="vs-r1">–</div></div>
+        <div class="stat"><div class="k">Expected payoff of route 2</div><div class="v small wrap" id="vs-r2">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Step 1: E(π no info)</div><div class="v truth" id="vs-no">–</div></div>
+        <div class="stat"><div class="k">Step 2: E(π info)</div><div class="v fit" id="vs-info">–</div></div>
+        <div class="stat" style="grid-column:span 2"><div class="k">Step 3: the value of knowing</div><div class="v small wrap" id="vs-val">–</div></div>
+      </div>
+      <canvas id="v-plot" class="short" role="img" aria-label="The average cost per day so far over 1,000 simulated days, without knowing where the cheap vendor is and knowing it. The line underneath gives the same information as text."></canvas>
+      <div class="status one">
+        <div class="stat"><div class="k">Simulated: 1,000 walks to work</div><div class="v small wrap" id="vs-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. Ten dollars or five <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>$10 and $5</span><span>each spot equally likely</span><span>seed 123</span><button class="b link" data-lab="vendor" data-load='{"hi":10,"lo":5,"q":0.5,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Work the three steps. What is your expected payoff if you do not know where the cheap vendor is? What is it if you do know? What is knowing worth?</p><details class="sol"><summary>Solution</summary><p>Step 1: whichever route you take, you pay $5 with probability 1/2 and $10 with probability 1/2: (1/2)(−$5) + (1/2)(−$10) = −$7.50. Step 2: if you know, you never walk past the dear vendor, so you pay $5 for certain: (1)(−$5) + (0)(−$10) = −$5. Step 3: max(−$5 − (−$7.50), 0) = $2.50. Knowing is worth $2.50 a day.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Press "Walk to work for 1,000 days". What does the average cost per day settle on, and what does that say about what "expected" means?</p><details class="sol"><summary>Solution</summary><p>With seed 123 the average cost over 1,000 days is $7.55 without knowing, against $5 knowing: a saving of $2.55 a day, close to the $2.50 of step 3. On no single day do you pay $7.50; you pay $5 or $10. The expected payoff is the long-run average, the same idea as a relative frequency settling on a probability in Unit 4.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Someone offers to text you the cheap vendor's spot each morning for $3 a day. Should you pay? For $2?</p><details class="sol"><summary>Solution</summary><p>Not for $3: the information saves $2.50 a day on average, less than its price. For $2, yes: you come out $0.50 a day ahead on average. The value of information is the most you should be willing to pay for it.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. What makes knowing worth more, or less <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>change the prices</span><span>then change how sure you are</span><button class="b link" data-lab="vendor" data-load='{"hi":10,"lo":9,"q":0.5,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings give vendors charging $10 and $9. What is knowing worth now? Set the dear vendor's price to $20 and the cheap vendor's to $5.</p><details class="sol"><summary>Solution</summary><p>With $10 and $9: E(π no info) = −$9.50 and E(π info) = −$9, so knowing is worth $0.50. With $20 and $5: −$12.50 against −$5, worth $7.50. In general the value is half the difference between the two prices. The more that is at stake in the choice, the more the information is worth.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Go back to $10 and $5. Now suppose you already have a good idea: the cheap vendor is on route 1 nine days in ten. Move the third slider to 0.90.</p><details class="sol"><summary>Solution</summary><p>Without being told, you take route 1: (0.9)(−$5) + (0.1)(−$10) = −$5.50. Route 2 would be −$9.50. Being told for certain gives −$5, so knowing is worth only $0.50, down from $2.50. At 0.70 it is worth $1.50; at 1.00, nothing. The more you already know, the less further information is worth.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Step 1 is not "pick at random". It is the best you can do without the information. At 0.90 a sensible person takes route 1 every day, and the value of information is measured against that, not against a coin flip between routes.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>To drill or not</h2>
+<p>A site for an oil well is either wet (W), with oil, or dry (D), without. Nobody can see which before the money is spent. Of 100 sites drilled in the past, chosen at random, 20 were wet and 80 dry, so by the relative frequency method P(W) = 20/100 = 1/5 and P(D) = 4/5. Drilling costs $5 million, paid before the well's state is known. A wet well yields $35 million in revenue and a dry well yields nothing. The payoff from investing is therefore $30 million if the site is wet and −$5 million if it is dry. Not investing costs nothing and earns nothing: $0.</p>
+<p>The same panel serves Parts 2, 3 and 4. It starts with no report. All payoffs are in millions of dollars.</p>
+
+<section class="lab" id="lab-drill" aria-label="Interactive: the decision to drill for oil as a tree, with or without a geologist's report of chosen precision; the best action, the expected payoffs and the value of the report">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="o-q">P(wet), before any report</label>
+      <input type="range" id="o-q" min="0" max="100" step="1" value="20" aria-label="Probability that the site is wet">
+      <div class="hint"><span id="o-q-v">0.20</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="o-rev">Revenue from a wet well</label>
+      <input type="range" id="o-rev" min="5" max="100" step="5" value="35" aria-label="Revenue from a wet well, in millions of dollars">
+      <div class="hint"><span id="o-rev-v">$35 million</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="o-cost">Cost of drilling</label>
+      <input type="range" id="o-cost" min="1" max="30" step="1" value="5" aria-label="Cost of drilling, in millions of dollars">
+      <div class="hint"><span id="o-cost-v">$5 million</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Before deciding</span>
+      <div class="seg" role="group" aria-label="Whether there is a report before the decision" id="o-sig">
+        <button type="button" data-sig="none" aria-pressed="true">No report</button>
+        <button type="button" data-sig="geo">A geologist's report</button>
+      </div>
+    </div>
+    <div class="ctl" id="o-pwrap" hidden>
+      <label class="t" for="o-p">p, how often the report is right</label>
+      <input type="range" id="o-p" min="0" max="100" step="1" value="100" aria-label="Probability that the report is right, in either state">
+      <div class="hint">P("Good" | W) = P("Bad" | D) = <span id="o-p-v">1.00</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Chart</span>
+      <div class="seg" role="group" aria-label="Which chart to show" id="o-view">
+        <button type="button" data-view="tree" aria-pressed="true">The tree</button>
+        <button type="button" data-view="prior">Value against P(wet)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="o-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="o-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="o-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="o-sim">Face this decision at 10,000 sites</button></div>
+    <div class="statusline" id="o-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="o-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="o-title">The decision with no report</h3>
+      <canvas id="o-plot" class="hero" role="img" aria-label="Either the decision tree, with the report first if there is one, then the choice to invest or not, then whether the site is wet or dry, with payoffs at the ends; or a curve of the value of the report against the probability that the site is wet. The figures under the chart give the same information as text."></canvas>
+      <div class="legend" id="o-legend-tree"><span><i class="fit"></i>the best action</span><span>crossed out: the action not taken</span><span>E: the expected payoff of investing at that point, in $ million</span></div>
+      <div class="status">
+        <div class="stat" style="grid-column:span 2"><div class="k">Expected payoff of investing, with no report</div><div class="v small wrap" id="os-inv">–</div></div>
+        <div class="stat"><div class="k">Step 1: E(π no info) and the best action</div><div class="v truth small wrap" id="os-no">–</div></div>
+        <div class="stat"><div class="k">Break-even P(wet): cost / revenue</div><div class="v small wrap" id="os-be">–</div></div>
+      </div>
+      <div class="cmp-wrap" id="o-tablewrap" hidden><table class="cmp ctab" id="o-table" aria-label="One hundred past sites by what the report said and what the site turned out to be"></table></div>
+      <div class="status" id="o-geo" hidden>
+        <div class="stat"><div class="k">P("Good") and P("Bad")</div><div class="v small" id="os-pg">–</div></div>
+        <div class="stat"><div class="k">P(W | "Good")</div><div class="v small" id="os-wg">–</div></div>
+        <div class="stat"><div class="k">P(W | "Bad")</div><div class="v small" id="os-wb">–</div></div>
+        <div class="stat"><div class="k">Investing after "Good"</div><div class="v small wrap" id="os-eg">–</div></div>
+      </div>
+      <div class="status" id="o-geo2" hidden>
+        <div class="stat"><div class="k">Investing after "Bad"</div><div class="v small wrap" id="os-eb">–</div></div>
+        <div class="stat" style="grid-column:span 2"><div class="k">Step 2: E(π info) = P("Good") × best after "Good" + P("Bad") × best after "Bad"</div><div class="v fit small wrap" id="os-info">–</div></div>
+        <div class="stat"><div class="k">Step 3: the value of the report</div><div class="v small wrap" id="os-val">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Simulated: 10,000 sites, taking the best action at each</div><div class="v small wrap" id="os-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp3">
+  <h3>3. One site in five <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>$35 million revenue, $5 million cost</span><span>no report</span><span>seed 123</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"none","view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Four sites in five are dry, and a dry well loses $5 million. Should you invest? Compute the expected payoff of each action and compare.</p><details class="sol"><summary>Solution</summary><p>Investing: (1/5)($30) + (4/5)(−$5) = $6 − $4 = $2 million. Not investing: $0 for certain. Investing has the higher expected payoff, so the best action without any further information is to invest, and E(π no info) = $2 million.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Press "Face this decision at 10,000 sites". On how many sites does drilling lose money? What is the average profit per site?</p><details class="sol"><summary>Solution</summary><p>With seed 123, 1,985 of the 10,000 sites are wet, so drilling every site loses $5 million on 8,015 of them and makes $30 million on the rest. The average is $1.95 million a site, close to the expected payoff of $2 million. The best action loses money four times in five. It is still the best action, because the one success in five pays six times what a failure costs.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A good decision is not the same as a good outcome. Investing here is the right decision before the well is drilled, and most of the time it turns out badly. Judging the decision by one outcome confuses what was known beforehand with what was learned afterwards.</p></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. The break-even chance <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>lower P(wet)</span><span>then raise the cost of drilling</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"none","view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Lower P(wet) one step at a time. At what probability does the best action switch from investing to not investing? Work out the exact value.</p><details class="sol"><summary>Solution</summary><p>At 0.15 investing still pays, $0.25 million on average. At 0.14 it does not: −$0.10 million, so the best action is not to invest and E(π no info) = $0. The switch is where P(W)($30) − (1 − P(W))($5) = 0, which gives P(W) = 5/35 = 1/7 ≈ 0.143. That is the cost of drilling divided by the revenue from a wet well.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Put P(wet) back to 0.20 and raise the cost of drilling to $10 million. What is the best action now, and where is the break-even chance?</p><details class="sol"><summary>Solution</summary><p>The payoffs become $25 million and −$10 million. Investing: (0.2)($25) + (0.8)(−$10) = −$3 million, so do not invest. The break-even chance is 10/35 = 0.286; with P(wet) = 0.30 investing would pay $0.5 million on average. The probability, the payoff and the cost decide the action together.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>A perfect report</h2>
+<p>Before committing, you can hire a geologist to test the site. The test gives one of two reports. "Good" (G) points to oil; "Bad" (B) points to a dry site. You see the report, then decide. The tree now has three stages, left to right: the report, your decision, and what the site turns out to be.</p>
+<p>What the report is worth depends on how often it is right. Start with a geologist who never makes a mistake. On the same 100 past sites, every one of the 20 wet sites had a "Good" report and every one of the 80 dry sites a "Bad" one.</p>
+<p>The probabilities on the tree are read off that table with the relative frequency method. Reading along a row gives a probability <em>given the report</em>, such as P(W | G): of the sites with a "Good" report, the share that were wet. Bayes' rule from Unit 5 gives the same numbers. In the panel above, choose "A geologist's report".</p>
+
+<div class="exp" id="exp5">
+  <h3>5. A geologist who is never wrong <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>a report that is always right</span><span>seed 123</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"geo","p":1,"view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>From the table of 100 sites, find P(G) and P(B), and P(W | G) and P(W | B). Then work backwards: what is the best action after each report, and what does it pay?</p><details class="sol"><summary>Solution</summary><p>P(G) = 20/100 = 1/5 and P(B) = 80/100 = 4/5. P(W | G) = 20/20 = 1 and P(W | B) = 0/80 = 0. After "Good", investing pays (1)($30) + (0)(−$5) = $30 million, more than $0, so invest. After "Bad", investing pays (0)($30) + (1)(−$5) = −$5 million, less than $0, so do not invest, and the payoff is $0.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Complete steps 2 and 3. What is the most you would pay the geologist?</p><details class="sol"><summary>Solution</summary><p>E(π info) = P(G)($30) + P(B)($0) = (1/5)($30) + (4/5)($0) = $6 million. E(π no info) = $2 million from Part 2. Value = max($6 − $2, 0) = $4 million. A fee below $4 million leaves you better off on average; at exactly $4 million you are indifferent. Press "Face this decision at 10,000 sites": with seed 123 the average profit is $5.96 million a site with the report and $1.95 million without it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Where does the $4 million come from? Which report changes what you do?</p><details class="sol"><summary>Solution</summary><p>Without a report you drill every site. With it, you still drill after "Good", so that report changes nothing. After "Bad" you stop, and that saves the $5 million you would have lost on a dry site. Dry sites come up 4 times in 5: (4/5)($5) = $4 million. The whole value of the report is the losses avoided on the sites where it changes your action. This is called the value of perfect information, and no report can be worth more.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. When is a perfect report worth most? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>a report that is always right</span><span>P(wet) from 0 to 1</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"geo","p":1,"view":"prior","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The chart shows what a perfect report is worth for every value of P(wet). Move P(wet) to 0.10, 0.14, 0.15, 0.50 and 0.80 and read the value each time. Where is the peak?</p><details class="sol"><summary>Solution</summary><p>$3 million at 0.10; $4.20 million at 0.14; $4.25 million at 0.15; $4 million at 0.20; $2.50 million at 0.50; $1 million at 0.80; nothing at 0 or 1. The peak, about $4.29 million, is at the break-even chance of 1/7 found in experiment 4.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Explain the two sides of the peak.</p><details class="sol"><summary>Solution</summary><p>To the right of 1/7 you would drill without a report, and the report saves the $5 million loss on each dry site: its value is P(dry) × $5, which falls as oil becomes more likely. To the left you would not drill without a report, and the report lets you capture the $30 million on each wet site: its value is P(wet) × $30, which falls as oil becomes less likely. At the break-even chance you are least sure what to do, and information is worth the most. When you are already nearly certain, it is worth almost nothing.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>An imperfect report</h2>
+<p>A real geologist makes mistakes. Suppose the report is right with probability p whatever the site is: P(G | W) = p and P(B | D) = p. The oil in the ground is the same as before, 20 wet sites and 80 dry in every 100. What changes is how the reports fall on them. The method does not change at all.</p>
+
+<div class="exp" id="exp7">
+  <h3>7. Right three times in four <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>a report that is right 75% of the time</span><span>seed 123</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"geo","p":0.75,"view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Fill in the table of 100 sites yourself before reading it: of the 20 wet sites, how many get a "Good" report? Of the 80 dry ones? Then find P(G), P(W | G) and P(W | B).</p><details class="sol"><summary>Solution</summary><p>Of 20 wet sites, 15 are reported "Good" and 5 "Bad". Of 80 dry sites, 60 are reported "Bad" and 20 "Good". So 35 reports are "Good" and 65 "Bad": P(G) = 35/100 = 7/20 and P(B) = 13/20. P(W | G) = 15/35 = 3/7 = 0.429 and P(W | B) = 5/65 = 1/13 = 0.077. By Bayes' rule, P(W | G) = (0.75)(0.2) / [(0.75)(0.2) + (0.25)(0.8)] = 0.15/0.35, the same.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Work backwards through the tree to the value of the report.</p><details class="sol"><summary>Solution</summary><p>After "Good", investing pays (3/7)($30) + (4/7)(−$5) = $10 million: invest. After "Bad", (1/13)($30) + (12/13)(−$5) ≈ −$2.31 million: do not invest, payoff $0. E(π info) = (7/20)($10) + (13/20)($0) = $3.5 million. Value = max($3.5 − $2, 0) = $1.5 million, less than the $4 million of the perfect report. Simulated with seed 123: $3.46 million a site with the report against $1.95 million without.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A "Good" report from this geologist is wrong more often than it is right: only 3 sites in 7 with a "Good" report are wet. Why is it still worth acting on?</p><details class="sol"><summary>Solution</summary><p>Because the decision depends on the expected payoff, not on which outcome is more likely. Before the report the chance of oil was 1/5; after "Good" it is 3/7, well above the break-even chance of 1/7, and a success pays six times what a failure costs. The report does not have to make oil likely. It has to move the probability far enough, on one side or the other of 1/7, to change what you do.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. A coin-toss geologist <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>a report that is right half the time</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"geo","p":0.5,"view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Now the geologist is right only half the time. Read the table, the probabilities after each report, and the best action after each.</p><details class="sol"><summary>Solution</summary><p>The table is 10 wet and 40 dry under "Good", and the same under "Bad". P(G) = P(B) = 1/2. P(W | G) = 10/50 = 1/5 and P(W | B) = 1/5: the same as before any report. After either report investing pays (1/5)($30) + (4/5)(−$5) = $2 million, so the best action is to invest, even after "Bad".</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>What is this report worth?</p><details class="sol"><summary>Solution</summary><p>E(π info) = (1/2)($2) + (1/2)($2) = $2 million, the same as E(π no info). Value = max($2 − $2, 0) = $0. The report does not change the best action after either result, so it cannot be worth anything.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Information is not valuable because it is information. It is valuable when some possible message would lead you to act differently from how you would have acted anyway, and to do better by it.</p></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Where the report starts to matter <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>raise p from 0.50</span><button class="b link" data-lab="drill" data-load='{"q":0.2,"rev":35,"cost":5,"sig":"geo","p":0.5,"view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Raise p one step at a time from 0.50 and watch the value of the report and the best action after "Bad". At what p does the report first become worth something? Then read the value at 0.70, 0.80 and 0.90.</p><details class="sol"><summary>Solution</summary><p>The value stays at $0 up to p = 0.60. At 0.60, investing after "Bad" pays exactly $0, so you are indifferent. At 0.61 it pays less than $0, the best action after "Bad" switches to not investing, and the report is worth $0.10 million. At 0.70 it is worth $1 million, at 0.80 $2 million, at 0.90 $3 million and at 1.00 $4 million: beyond 0.60 each extra point of precision adds $0.1 million.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>What is special about p = 0.60? Look at P(W | "Bad") there.</p><details class="sol"><summary>Solution</summary><p>At p = 0.60 the table has 8 wet and 48 dry sites under "Bad", so P(W | B) = 8/56 = 1/7, exactly the break-even chance. A "Bad" report has to push the probability of oil from 1/5 down below 1/7 before it is worth stopping, and a report that is right less than 60% of the time cannot push it that far.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A geologist who is right 60% of the time is better than a coin toss and still worth nothing here. Being more accurate is not enough. The improvement has to be large enough to change a decision.</p></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. A site you would not have drilled <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>P(wet) = 1/10</span><span>a report that is right 75% of the time</span><button class="b link" data-lab="drill" data-load='{"q":0.1,"rev":35,"cost":5,"sig":"geo","p":0.75,"view":"tree","seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In a poorer region only 1 site in 10 is wet. What is the best action with no report? With the 75% geologist, what is the best action after each report, and what is the report worth?</p><details class="sol"><summary>Solution</summary><p>No report: investing pays (0.1)($30) + (0.9)(−$5) = −$1.5 million, so do not invest; E(π no info) = $0. The table is 7.5 wet and 22.5 dry under "Good" and 2.5 wet and 67.5 dry under "Bad". P(G) = 0.30 and P(W | G) = 7.5/30 = 0.25, so investing after "Good" pays (0.25)($30) + (0.75)(−$5) = $3.75 million: invest. After "Bad", P(W | B) = 0.036 and investing pays −$3.75 million: do not. E(π info) = (0.30)($3.75) = $1.125 million, and that is the value of the report (the panel rounds it to $1.13 million).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In experiment 7 the report earned its value by stopping you after "Bad". Where does the value come from here?</p><details class="sol"><summary>Solution</summary><p>From the other report. Here you would not have drilled at all, and a "Good" report sends you in. The value is the expected profit on the sites the report opens up. Which message is the valuable one depends on what you would have done without it.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<details class="longpart" open>
+<summary><h2 id="part5"><span class="partno">Part 5</span>The value function <span class="tag-long">Long course</span></h2></summary>
+<p>Parts 3 and 4 valued three reports: right every time, 75% of the time and 50% of the time. Now let the precision be any number p between 0 and 1, with P(G | W) = P(B | D) = p as before. Bayes' rule gives the probabilities on the tree:</p>
+<div class="formula">
+  <p><span class="math">P(G) = (4 − 3p)/5 &nbsp;&nbsp; P(B) = (1 + 3p)/5 &nbsp;&nbsp; P(W | G) = p/(4 − 3p) &nbsp;&nbsp; P(W | B) = (1 − p)/(1 + 3p)</span></p>
+  <p><span class="r">Investing after "Good" pays</span> <span class="math">(50p − 20)/(4 − 3p)</span><span class="r">, which is at least zero when p ≥ 2/5. Investing after "Bad" pays</span> <span class="math">(30 − 50p)/(1 + 3p)</span><span class="r">, at least zero when p ≤ 3/5.</span></p>
+</div>
+<p>So the best actions, and with them E(π info) and the value V(p), come in three pieces:</p>
+<div class="formula">
+  <p><span class="r"><strong>0 ≤ p ≤ 2/5:</strong> do not invest after "Good", invest after "Bad".</span> <span class="math">E(π info) = 6 − 10p &nbsp;&nbsp; V(p) = 4 − 10p</span></p>
+  <p><span class="r"><strong>2/5 ≤ p ≤ 3/5:</strong> invest after either report.</span> <span class="math">E(π info) = 2 &nbsp;&nbsp; V(p) = 0</span></p>
+  <p><span class="r"><strong>3/5 ≤ p ≤ 1:</strong> invest after "Good", do not invest after "Bad".</span> <span class="math">E(π info) = 10p − 4 &nbsp;&nbsp; V(p) = 10p − 6</span></p>
+</div>
+<p>The panel draws V(p). It shares its settings with the panel of Parts 2 to 4, so moving a slider here moves the tree above as well.</p>
+
+<section class="lab" id="lab-value" aria-label="Interactive: the value of a report as a function of its precision, with the three ranges in which the best actions differ">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="u-p">p, how often the report is right</label>
+      <input type="range" id="u-p" min="0" max="100" step="1" value="75" aria-label="Probability that the report is right, in either state">
+      <div class="hint">p = <span id="u-p-v">0.75</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="u-q">P(wet), before any report</label>
+      <input type="range" id="u-q" min="0" max="100" step="1" value="20" aria-label="Probability that the site is wet">
+      <div class="hint"><span id="u-q-v">0.20</span></div>
+    </div>
+    <div class="statusline" id="u-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="u-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The value of the report, against how often it is right</h3>
+      <canvas id="u-plot" class="hero" role="img" aria-label="The value of the report against its precision from 0 to 1: a line that falls to zero, stays at zero over a middle range, and rises again, with the expected payoff using the report drawn above it. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>V(p), the value of the report</span><span><i class="meanline"></i>E(π info)</span><span>dashed: E(π no info)</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">V(p) at this precision</div><div class="v fit small" id="us-val">–</div></div>
+        <div class="stat"><div class="k">E(π info)</div><div class="v mean small" id="us-info">–</div></div>
+        <div class="stat"><div class="k">E(π no info)</div><div class="v small" id="us-no">–</div></div>
+        <div class="stat"><div class="k">The report changes no decision between p =</div><div class="v small" id="us-thr">–</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Best actions at this precision</div><div class="v small wrap" id="us-act">–</div></div>
+        <div class="stat"><div class="k">The value at the ends and the middle</div><div class="v small wrap" id="us-ends">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. Three pieces <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>p from 0 to 1</span><button class="b link" data-lab="value" data-load='{"q":0.2,"rev":35,"cost":5,"p":0.75,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Check that the function reproduces the three reports you have already valued: p = 1, p = 0.75 and p = 0.5. Then find the two values of p where the line bends, and the best actions on each side.</p><details class="sol"><summary>Solution</summary><p>V(1) = 10(1) − 6 = $4 million; V(0.75) = 7.5 − 6 = $1.5 million; V(0.5) = $0. The line bends at p = 2/5 and p = 3/5. Above 3/5 you follow the report: invest after "Good", not after "Bad". Between 2/5 and 3/5 you invest either way, as you would with no report. Below 2/5 you do the opposite of what the report says.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Derive the middle piece: show that E(π info) = 2 whenever you invest after both reports, whatever p is.</p><details class="sol"><summary>Solution</summary><p>E(π info) = P(G) × (50p − 20)/(4 − 3p) + P(B) × (30 − 50p)/(1 + 3p) = [(4 − 3p)/5] × (50p − 20)/(4 − 3p) + [(1 + 3p)/5] × (30 − 50p)/(1 + 3p) = (50p − 20)/5 + (30 − 50p)/5 = 10/5 = 2. If you invest whatever the report says, you are drilling every site, and the report might as well not exist.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Reliably wrong <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(wet) = 1/5</span><span>p = 0, then 0.25</span><button class="b link" data-lab="value" data-load='{"q":0.2,"rev":35,"cost":5,"p":0,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings give a geologist who is never right. What is that report worth? Why? Then set p = 0.25.</p><details class="sol"><summary>Solution</summary><p>V(0) = $4 million, the same as the perfect report. A geologist who is always wrong is perfectly informative: when the report says "Bad" the site is certainly wet, so you drill after "Bad" and stay away after "Good". At p = 0.25 the value is $1.5 million, the same as at p = 0.75: a report that is wrong three times in four tells you exactly as much as one that is right three times in four, once you read it backwards.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Common sense says a more accurate report is worth more. Move p from 0 up to 1 and say where that is true, where it is false, and where it is neither.</p><details class="sol"><summary>Solution</summary><p>From 0 to 2/5 the value falls as the report gets more accurate: it is becoming less reliably wrong, so it tells you less. From 2/5 to 3/5 the value is flat at zero: improvements change no decision. Only from 3/5 to 1 does more precision mean more value. The relationship between the quality of information and its value is not always increasing. What matters is how far the report is from a coin toss, and whether that is far enough to change what you do.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. How wide is the flat part? <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>p = 0.75</span><span>P(wet) = 0.50, then 0.14</span><button class="b link" data-lab="value" data-load='{"q":0.5,"rev":35,"cost":5,"p":0.75,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With P(wet) = 0.50 the site is a much better bet. What is the 75% report worth now? Over what range of p is the report worth nothing? Read the value at p = 0.90 and p = 1.</p><details class="sol"><summary>Solution</summary><p>Nothing. With no report, investing pays (0.5)($30) + (0.5)(−$5) = $12.5 million. After a "Bad" report from the 75% geologist the chance of oil is still 0.25, above the break-even 1/7, so you invest anyway. The flat part now runs from p = 0.143 to p = 0.857. At p = 0.90 the report is worth $0.75 million and at p = 1, $2.5 million.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Now set P(wet) = 0.14, just below the break-even chance. How wide is the flat part?</p><details class="sol"><summary>Solution</summary><p>It almost disappears: from p = 0.494 to p = 0.506. When the decision is on a knife edge, almost any report better than a coin toss tips it, and every gain in precision adds value. When the case for one action is strong, as at 0.50, only a very precise report can overturn it, and a moderately good one is worth nothing. The same report has a different value to different people, depending on what they would have done without it.</p></details></div>
+</div>
+</details>
+
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2: state the three steps for valuing a piece of information, and apply them to the vendors charging $10 and $5 when each spot is equally likely. Then give the value when you already believe the cheap vendor is on route 1 with probability 0.90, and explain the difference.<details class="sol"><summary>Solution</summary><p>Step 1: the expected payoff of the best action without the information. Step 2: the expected payoff when the best action is taken after each thing the information could say. Step 3: the difference, or zero if it is negative. Vendors: E(π no info) = (1/2)(−$5) + (1/2)(−$10) = −$7.50; E(π info) = −$5; value $2.50. At 0.90 you take route 1 without being told and expect −$5.50, so the value is $0.50. Information is worth less to someone who is already nearly sure.</p></details></li>
+  <li>From experiments 3 and 4: with P(wet) = 1/5, a payoff of $30 million from a wet site and −$5 million from a dry one, find the best action with no report and its expected payoff. Find the probability of oil at which you would be indifferent, and say why a decision that loses money four times in five can be the right one.<details class="sol"><summary>Solution</summary><p>Investing pays (1/5)($30) + (4/5)(−$5) = $2 million on average, against $0 for not investing: invest, and E(π no info) = $2 million. Indifference is at P(W) = 5/35 = 1/7. The decision is judged by its expected payoff: one success pays six times what a failure costs, so a 1-in-5 chance of success is more than enough.</p></details></li>
+  <li>From experiments 5 and 6: value a geologist who is never wrong. Say which report changes your action and where the value comes from. Then say at what probability of oil a perfect report is worth the most, and why.<details class="sol"><summary>Solution</summary><p>P(G) = 1/5; after "Good" invest for $30 million; after "Bad" do not invest, $0. E(π info) = (1/5)($30) + (4/5)($0) = $6 million; value = $6 − $2 = $4 million. The "Bad" report changes the action, and the value is the $5 million saved on the four sites in five that are dry. A perfect report is worth most, about $4.29 million, at the break-even chance of 1/7, where you are least sure which action is better.</p></details></li>
+  <li>From experiments 7 and 8: for a geologist who is right 75% of the time, give the table of 100 sites, P(G), P(W | G), P(W | B), the best action after each report, E(π info) and the value of the report. Do the same for a geologist who is right 50% of the time, and explain the result.<details class="sol"><summary>Solution</summary><p>75%: "Good" 15 wet and 20 dry; "Bad" 5 wet and 60 dry. P(G) = 7/20, P(W | G) = 3/7, P(W | B) = 1/13. After "Good" investing pays $10 million: invest. After "Bad" it pays −$2.31 million: do not. E(π info) = (7/20)($10) = $3.5 million; value $1.5 million. 50%: "Good" 10 and 40; "Bad" 10 and 40. P(G) = 1/2 and P(W | G) = P(W | B) = 1/5. Investing pays $2 million after either report, so invest either way; E(π info) = $2 million and the value is $0. The report changes no decision.</p></details></li>
+  <li>From experiment 9: at what precision does the report first have value when P(wet) = 1/5, and what is true of P(W | "Bad") at that point? What does this say about paying for a more accurate report?<details class="sol"><summary>Solution</summary><p>Above p = 0.60. There P(W | B) = 8/56 = 1/7, the break-even chance: a "Bad" report is only worth acting on once it pushes the probability of oil below 1/7. Raising precision from 50% to 60% buys nothing, because no decision changes; beyond 60% each extra point is worth $0.1 million. Better information is worth paying for only if it can change what you do.</p></details></li>
+  <li><span class="tag-long">Long course</span> From experiments 11 to 13: write the value function V(p) for P(wet) = 1/5 in its three pieces, with the best actions in each. Explain why V(0) = V(1), and why the value of information is not always increasing in its precision. Say how the flat part changes when P(wet) = 0.50.<details class="sol"><summary>Solution</summary><p>V(p) = 4 − 10p for 0 ≤ p ≤ 2/5 (do the opposite of the report); V(p) = 0 for 2/5 ≤ p ≤ 3/5 (invest either way); V(p) = 10p − 6 for 3/5 ≤ p ≤ 1 (follow the report). V(0) = V(1) = $4 million because a report that is always wrong identifies the site as surely as one that is always right. Between 0 and 2/5 more precision means a less reliably wrong report, so the value falls; between 2/5 and 3/5 more precision changes no action, so the value stays at zero. With P(wet) = 0.50 the flat part widens to 0.143 ≤ p ≤ 0.857: the case for drilling is so strong that only a very precise report can change the decision.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
+  <li>For every valuation: the three steps written out, with the best action named at each decision point.</li>
+  <li>For every report: the table of 100 sites, the probability of each report, and the probability of oil after each.</li>
+  <li>One screenshot of the tree in Part 4, with a sentence on which branch the report changes.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulated sites. Gives payoffs in dollars with the sign, and probabilities between 0 and 1.</td></tr>
+    <tr><td>Reasoning</td><td>Solves the tree from right to left. Compares each expected payoff with the alternative before choosing. Measures the value against the best action without the information.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: the table of sites, the probabilities on the branches, the expected payoff at each node.</td></tr>
+    <tr><td>Communication</td><td>Says in words which decision the information changes, and what a decision-maker should be willing to pay for it.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: compute expected payoffs for the vendors and for the oil well, build the table of 100 sites for a report of any precision, work the tree backwards to the value of the report, and draw the value against the chance of oil and against the precision. Everything computed from a formula matches the page exactly; the simulated days and sites match in behavior, not digit for digit, because the random generators differ.</p>
+<p>No data file is needed.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U06_value_of_information.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 6 LAB: DECISION TREES AND THE VALUE OF INFORMATION           ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+options(scipen = 999)                                 #PRINT SMALL NUMBERS AS DECIMALS
+
+#THE EXPECTED PAYOFF OF AN ACTION: EACH PAYOFF TIMES ITS PROBABILITY, ADDED UP
+expected &lt;- function(prob, payoff) sum(prob * payoff)
+
+###########################################################################
+##STEP 1 (PART 1): THE HOT DOG VENDOR.                                   ##
+###########################################################################
+
+#EXPERIMENT 1: $10 OR $5, EACH SPOT EQUALLY LIKELY. A COST IS A NEGATIVE PAYOFF
+no_info &lt;- expected(c(1/2, 1/2), c(-5, -10)); no_info       #STEP 1: -7.5
+info &lt;- expected(c(1, 0), c(-5, -10)); info                 #STEP 2: KNOWING, YOU NEVER PAY $10: -5
+max(info - no_info, 0)                                      #STEP 3: KNOWING IS WORTH 2.5
+set.seed(123)
+cheap_on_route_1 &lt;- sample(c(TRUE, FALSE), 1000, replace = TRUE)   #1,000 DAYS, TAKING ROUTE 1 EVERY DAY
+cost &lt;- ifelse(cheap_on_route_1, 5, 10)
+mean(cost)                                                  #CLOSE TO 7.5: THE EXPECTED COST IS THE LONG-RUN AVERAGE
+plot(cumsum(cost) / seq_along(cost), type = "l", xlab = "days so far", ylab = "average cost per day"); abline(h = c(7.5, 5), lty = 2)
+
+#EXPERIMENT 2: WHAT MAKES KNOWING WORTH MORE, OR LESS. q IS THE CHANCE THAT THE CHEAP VENDOR IS ON ROUTE 1
+vendor_value &lt;- function(dear, cheap, q = 1/2) {
+  route_1 &lt;- expected(c(q, 1 - q), c(-cheap, -dear)); route_2 &lt;- expected(c(1 - q, q), c(-cheap, -dear))
+  max(-cheap - max(route_1, route_2), 0)                    #AGAINST THE BETTER ROUTE, NOT A RANDOM ONE
+}
+c(vendor_value(10, 9), vendor_value(20, 5), vendor_value(10, 5))   #0.5, 7.5, 2.5
+c(vendor_value(10, 5, 0.7), vendor_value(10, 5, 0.9), vendor_value(10, 5, 1))   #1.5, 0.5, 0
+
+###########################################################################
+##STEP 2 (PART 2): TO DRILL OR NOT.                                      ##
+###########################################################################
+
+#EXPERIMENT 3: P(WET) = 1/5. INVESTING PAYS $30 MILLION IF WET AND -$5 MILLION IF DRY
+payoff &lt;- c(wet = 30, dry = -5)
+invest &lt;- expected(c(1/5, 4/5), payoff); invest             #2
+max(invest, 0)                                              #INVESTING BEATS THE $0 OF NOT INVESTING: E(NO INFO) = 2
+wet &lt;- runif(10000) &lt; 0.2                                   #10,000 SITES, EVERY ONE DRILLED
+profit &lt;- ifelse(wet, 30, -5)
+c(sites_that_lost_money = sum(!wet), average_profit = mean(profit))   #ABOUT 8,000 LOSE; THE AVERAGE IS CLOSE TO 2
+
+#EXPERIMENT 4: THE BREAK-EVEN CHANCE
+sapply(c(0.15, 0.14), function(q) expected(c(q, 1 - q), payoff))   #0.25 AND -0.10: THE BEST ACTION SWITCHES
+5 / 35                                                      #BREAK-EVEN: COST / REVENUE = 1/7 = 0.143
+expected(c(0.2, 0.8), c(25, -10)); 10 / 35                  #A COST OF $10 MILLION: -3, SO DO NOT INVEST; BREAK-EVEN 0.286
+
+###########################################################################
+##STEP 3 (PARTS 3 TO 5): A GEOLOGIST'S REPORT.                           ##
+###########################################################################
+
+#THE WHOLE METHOD FOR A REPORT THAT IS RIGHT WITH PROBABILITY p IN EITHER STATE. q IS P(WET) BEFORE THE REPORT
+report &lt;- function(p, q = 1/5, wet = 30, dry = -5) {
+  sites &lt;- matrix(100 * c(q * p, q * (1 - p), (1 - q) * (1 - p), (1 - q) * p), nrow = 2,
+                  dimnames = list(c("Good", "Bad"), c("Wet", "Dry")))             #100 PAST SITES BY REPORT AND OUTCOME
+  p_report &lt;- rowSums(sites) / 100                          #P(GOOD) AND P(BAD)
+  p_wet &lt;- sites[, "Wet"] / rowSums(sites)                  #P(W | GOOD) AND P(W | BAD): READ ALONG EACH ROW
+  invest &lt;- p_wet * wet + (1 - p_wet) * dry                 #THE EXPECTED PAYOFF OF INVESTING AFTER EACH REPORT
+  best &lt;- pmax(invest, 0)                                   #INVEST ONLY IF THAT BEATS $0
+  info &lt;- sum(p_report * best, na.rm = TRUE)                #STEP 2
+  no_info &lt;- max(q * wet + (1 - q) * dry, 0)                #STEP 1
+  list(sites = sites, p_report = p_report, p_wet = round(p_wet, 4), invest = round(invest, 3),
+       info = round(info, 4), no_info = round(no_info, 4), value = round(max(info - no_info, 0), 4))   #STEP 3
+}
+
+#EXPERIMENT 5: NEVER WRONG
+report(1)                                                   #20/0 AND 0/80; INFO = 6; VALUE = 4
+
+#EXPERIMENT 6: WHEN IS A PERFECT REPORT WORTH MOST?
+q &lt;- seq(0, 1, by = 0.01)
+perfect &lt;- sapply(q, function(q) report(1, q)$value)
+plot(q, perfect, type = "l", xlab = "P(wet) before any report", ylab = "value of a perfect report, $ million"); abline(v = 1/7, lty = 2)
+sapply(c(0.10, 0.14, 0.15, 0.20, 0.50, 0.80), function(q) report(1, q)$value)   #3, 4.2, 4.25, 4, 2.5, 1
+report(1, 1/7)$value                                        #THE PEAK, AT THE BREAK-EVEN CHANCE: 4.2857
+
+#EXPERIMENT 7: RIGHT THREE TIMES IN FOUR
+report(0.75)                                                #15/20 AND 5/60; P(GOOD) = 0.35; P(W | GOOD) = 0.4286; INVEST 10 AND -2.308; INFO = 3.5; VALUE = 1.5
+0.75 * 0.2 / (0.75 * 0.2 + 0.25 * 0.8)                      #P(W | GOOD) BY BAYES' RULE: 0.4286, THE SAME
+
+#EXPERIMENT 8: A COIN-TOSS GEOLOGIST
+report(0.5)                                                 #10/40 AND 10/40; P(W | REPORT) = 0.2 EITHER WAY; VALUE = 0
+
+#EXPERIMENT 9: WHERE THE REPORT STARTS TO MATTER
+sapply(c(0.5, 0.6, 0.61, 0.7, 0.8, 0.9, 1), function(p) report(p)$value)   #0, 0, 0.1, 1, 2, 3, 4
+report(0.6)$p_wet["Bad"]; 1 / 7                             #AT p = 0.6, P(W | BAD) IS EXACTLY THE BREAK-EVEN CHANCE
+
+#EXPERIMENT 10: A SITE YOU WOULD NOT HAVE DRILLED
+report(0.75, q = 0.1)                                       #NO INFO = 0; INVEST AFTER GOOD FOR 3.75; INFO = VALUE = 1.125
+
+#EXPERIMENTS 11 AND 12 (LONG COURSE): THE VALUE FUNCTION
+p &lt;- seq(0, 1, by = 0.01)
+V &lt;- sapply(p, function(p) report(p)$value)
+plot(p, V, type = "l", lwd = 2, xlab = "p, how often the report is right", ylab = "value of the report, $ million"); abline(v = c(0.4, 0.6), lty = 3)
+pieces &lt;- ifelse(p &lt;= 0.4, 4 - 10 * p, ifelse(p &lt;= 0.6, 0, 10 * p - 6))
+round(max(abs(V - pieces)), 6)                              #0: THE THREE PIECES ARE THE WHOLE FUNCTION
+c(report(0)$value, report(0.25)$value, report(0.75)$value, report(1)$value)   #4, 1.5, 1.5, 4: RELIABLY WRONG IS AS GOOD AS RELIABLY RIGHT
+
+#EXPERIMENT 13 (LONG COURSE): HOW WIDE IS THE FLAT PART?
+lines(p, sapply(p, function(p) report(p, q = 0.5)$value), lty = 2)               #P(WET) = 0.5: FLAT FROM 0.143 TO 0.857
+c(report(0.75, q = 0.5)$value, report(0.9, q = 0.5)$value, report(1, q = 0.5)$value)   #0, 0.75, 2.5
+flat &lt;- function(q, wet = 30, dry = 5) sort(c((1 - q) * dry, q * wet) / (q * wet + (1 - q) * dry))   #THE TWO VALUES OF p WHERE THE LINE BENDS
+round(rbind(flat(0.2), flat(0.5), flat(0.14)), 3)           #0.4 TO 0.6; 0.143 TO 0.857; 0.494 TO 0.506
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U06_value_of_information.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 6 LAB: DECISION TREES AND THE VALUE OF INFORMATION           ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+#THE EXPECTED PAYOFF OF AN ACTION: EACH PAYOFF TIMES ITS PROBABILITY, ADDED UP
+def expected(prob, payoff):
+    return float(np.dot(prob, payoff))
+
+
+###########################################################################
+##STEP 1 (PART 1): THE HOT DOG VENDOR.                                   ##
+###########################################################################
+
+#EXPERIMENT 1: $10 OR $5, EACH SPOT EQUALLY LIKELY. A COST IS A NEGATIVE PAYOFF
+no_info = expected([1/2, 1/2], [-5, -10]); print(no_info)         #STEP 1: -7.5
+info = expected([1, 0], [-5, -10]); print(info)                   #STEP 2: KNOWING, YOU NEVER PAY $10: -5
+print(max(info - no_info, 0))                                     #STEP 3: KNOWING IS WORTH 2.5
+rng = np.random.default_rng(123)
+cheap_on_route_1 = rng.random(1000) &lt; 0.5                         #1,000 DAYS, TAKING ROUTE 1 EVERY DAY
+cost = np.where(cheap_on_route_1, 5, 10)
+print(round(float(cost.mean()), 2))                               #CLOSE TO 7.5: THE EXPECTED COST IS THE LONG-RUN AVERAGE
+plt.plot(np.arange(1, 1001), cost.cumsum() / np.arange(1, 1001)); plt.axhline(7.5, linestyle="--"); plt.axhline(5, linestyle="--")
+plt.xlabel("days so far"); plt.ylabel("average cost per day"); plt.show()
+
+
+#EXPERIMENT 2: WHAT MAKES KNOWING WORTH MORE, OR LESS. q IS THE CHANCE THAT THE CHEAP VENDOR IS ON ROUTE 1
+def vendor_value(dear, cheap, q=1/2):
+    route_1 = expected([q, 1 - q], [-cheap, -dear]); route_2 = expected([1 - q, q], [-cheap, -dear])
+    return round(max(-cheap - max(route_1, route_2), 0), 4)       #AGAINST THE BETTER ROUTE, NOT A RANDOM ONE
+
+
+print(vendor_value(10, 9), vendor_value(20, 5), vendor_value(10, 5))                 #0.5, 7.5, 2.5
+print(vendor_value(10, 5, 0.7), vendor_value(10, 5, 0.9), vendor_value(10, 5, 1))    #1.5, 0.5, 0
+
+###########################################################################
+##STEP 2 (PART 2): TO DRILL OR NOT.                                      ##
+###########################################################################
+
+#EXPERIMENT 3: P(WET) = 1/5. INVESTING PAYS $30 MILLION IF WET AND -$5 MILLION IF DRY
+payoff = [30, -5]
+invest = expected([1/5, 4/5], payoff); print(round(invest, 4))    #2
+print(round(max(invest, 0), 4))                                   #INVESTING BEATS THE $0 OF NOT INVESTING: E(NO INFO) = 2
+wet = rng.random(10000) &lt; 0.2                                     #10,000 SITES, EVERY ONE DRILLED
+profit = np.where(wet, 30, -5)
+print(int((~wet).sum()), round(float(profit.mean()), 2))          #ABOUT 8,000 LOSE; THE AVERAGE IS CLOSE TO 2
+
+#EXPERIMENT 4: THE BREAK-EVEN CHANCE
+print([round(expected([q, 1 - q], payoff), 2) for q in (0.15, 0.14)])   #0.25 AND -0.1: THE BEST ACTION SWITCHES
+print(round(5 / 35, 3))                                           #BREAK-EVEN: COST / REVENUE = 1/7 = 0.143
+print(round(expected([0.2, 0.8], [25, -10]), 2), round(10 / 35, 3))   #A COST OF $10 MILLION: -3, SO DO NOT INVEST; BREAK-EVEN 0.286
+
+###########################################################################
+##STEP 3 (PARTS 3 TO 5): A GEOLOGIST'S REPORT.                           ##
+###########################################################################
+
+
+#THE WHOLE METHOD FOR A REPORT THAT IS RIGHT WITH PROBABILITY p IN EITHER STATE. q IS P(WET) BEFORE THE REPORT
+def report(p, q=1/5, wet=30, dry=-5):
+    sites = pd.DataFrame({"Wet": [100 * q * p, 100 * q * (1 - p)], "Dry": [100 * (1 - q) * (1 - p), 100 * (1 - q) * p]},
+                         index=["Good", "Bad"])                   #100 PAST SITES BY REPORT AND OUTCOME
+    total = sites.sum(axis=1)
+    p_report = total / 100                                        #P(GOOD) AND P(BAD)
+    p_wet = (sites["Wet"] / total.where(total &gt; 0)).fillna(0)     #P(W | GOOD) AND P(W | BAD): READ ALONG EACH ROW
+    invest = p_wet * wet + (1 - p_wet) * dry                      #THE EXPECTED PAYOFF OF INVESTING AFTER EACH REPORT
+    best = invest.clip(lower=0)                                   #INVEST ONLY IF THAT BEATS $0
+    info = float((p_report * best).sum())                         #STEP 2
+    no_info = float(max(q * wet + (1 - q) * dry, 0))              #STEP 1
+    return {"sites": sites.round(2), "p_report": p_report.round(4).to_dict(), "p_wet": p_wet.round(4).to_dict(),
+            "invest": invest.round(3).to_dict(), "info": round(info, 4), "no_info": round(no_info, 4),
+            "value": round(float(max(info - no_info, 0)), 4)}     #STEP 3
+
+
+def show(r):
+    print(r["sites"].to_string()); print({k: v for k, v in r.items() if k != "sites"})
+
+
+#EXPERIMENT 5: NEVER WRONG
+show(report(1))                                                   #20/0 AND 0/80; INFO = 6; VALUE = 4
+
+#EXPERIMENT 6: WHEN IS A PERFECT REPORT WORTH MOST?
+q = np.linspace(0, 1, 101)
+plt.plot(q, [report(1, v)["value"] for v in q]); plt.axvline(1/7, linestyle="--")
+plt.xlabel("P(wet) before any report"); plt.ylabel("value of a perfect report, $ million"); plt.show()
+print([report(1, v)["value"] for v in (0.10, 0.14, 0.15, 0.20, 0.50, 0.80)])   #3, 4.2, 4.25, 4, 2.5, 1
+print(report(1, 1/7)["value"])                                    #THE PEAK, AT THE BREAK-EVEN CHANCE: 4.2857
+
+#EXPERIMENT 7: RIGHT THREE TIMES IN FOUR
+show(report(0.75))                                                #15/20 AND 5/60; P(GOOD) = 0.35; P(W | GOOD) = 0.4286; INVEST 10 AND -2.308; INFO = 3.5; VALUE = 1.5
+print(round(0.75 * 0.2 / (0.75 * 0.2 + 0.25 * 0.8), 4))           #P(W | GOOD) BY BAYES' RULE: 0.4286, THE SAME
+
+#EXPERIMENT 8: A COIN-TOSS GEOLOGIST
+show(report(0.5))                                                 #10/40 AND 10/40; P(W | REPORT) = 0.2 EITHER WAY; VALUE = 0
+
+#EXPERIMENT 9: WHERE THE REPORT STARTS TO MATTER
+print([report(v)["value"] for v in (0.5, 0.6, 0.61, 0.7, 0.8, 0.9, 1)])   #0, 0, 0.1, 1, 2, 3, 4
+print(report(0.6)["p_wet"]["Bad"], round(1 / 7, 4))               #AT p = 0.6, P(W | BAD) IS EXACTLY THE BREAK-EVEN CHANCE
+
+#EXPERIMENT 10: A SITE YOU WOULD NOT HAVE DRILLED
+show(report(0.75, q=0.1))                                         #NO INFO = 0; INVEST AFTER GOOD FOR 3.75; INFO = VALUE = 1.125
+
+#EXPERIMENTS 11 AND 12 (LONG COURSE): THE VALUE FUNCTION
+p = np.linspace(0, 1, 101)
+V = np.array([report(v)["value"] for v in p])
+plt.plot(p, V, label="P(wet) = 0.2")
+pieces = np.where(p &lt;= 0.4, 4 - 10 * p, np.where(p &lt;= 0.6, 0, 10 * p - 6))
+print(round(float(np.abs(V - pieces).max()), 6))                  #0: THE THREE PIECES ARE THE WHOLE FUNCTION
+print([report(v)["value"] for v in (0, 0.25, 0.75, 1)])           #4, 1.5, 1.5, 4: RELIABLY WRONG IS AS GOOD AS RELIABLY RIGHT
+
+#EXPERIMENT 13 (LONG COURSE): HOW WIDE IS THE FLAT PART?
+plt.plot(p, [report(v, q=0.5)["value"] for v in p], linestyle="--", label="P(wet) = 0.5")   #FLAT FROM 0.143 TO 0.857
+plt.xlabel("p, how often the report is right"); plt.ylabel("value of the report, $ million"); plt.legend(); plt.show()
+print([report(v, q=0.5)["value"] for v in (0.75, 0.9, 1)])        #0, 0.75, 2.5
+
+
+def flat(q, wet=30, dry=5):                                       #THE TWO VALUES OF p WHERE THE LINE BENDS
+    return sorted(round(x / (q * wet + (1 - q) * dry), 3) for x in ((1 - q) * dry, q * wet))
+
+
+print(flat(0.2), flat(0.5), flat(0.14))                           #0.4 TO 0.6; 0.143 TO 0.857; 0.494 TO 0.506
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions only; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Start a new workbook. Nothing needs to be imported.</p>
+    <h4>A. The hot dog vendor (Part 1)</h4>
+    <ol>
+      <li>Step 1: <code>=0.5*(-5)+0.5*(-10)</code> gives −7.5. Step 2: <code>=1*(-5)+0*(-10)</code> gives −5. Step 3: <code>=MAX(-5-(-7.5),0)</code> gives 2.5.</li>
+      <li>The long-run average: in A2 type <code>=IF(RAND()&lt;0.5,5,10)</code> and fill down to A1001; <code>=AVERAGE(A2:A1001)</code> is close to 7.5. Press F9 for another 1,000 days.</li>
+    </ol>
+    <h4>B. To drill or not (Part 2)</h4>
+    <ol>
+      <li>Type the inputs: 0.2 in B1 (P(wet)), 30 in B2 (the payoff if wet) and −5 in B3 (the payoff if dry).</li>
+      <li>Investing, in B4: <code>=B1*B2+(1-B1)*B3</code> gives 2. Step 1, in B5: <code>=MAX(B4,0)</code> gives 2: invest.</li>
+      <li>Change B1 to 0.14: B4 becomes −0.1 and B5 becomes 0. The break-even chance is <code>=-B3/(B2-B3)</code>, 0.143. Put B1 back to 0.2.</li>
+    </ol>
+    <h4>C. A geologist's report (Parts 3 and 4)</h4>
+    <ol>
+      <li>Type the precision, 0.75, in B7.</li>
+      <li>The table of 100 sites. Wet with a "Good" report, in D2: <code>=100*B1*B7</code>. Dry with "Good", in E2: <code>=100*(1-B1)*(1-B7)</code>. Wet with "Bad", in D3: <code>=100*B1*(1-B7)</code>. Dry with "Bad", in E3: <code>=100*(1-B1)*B7</code>. They give 15, 20, 5 and 60.</li>
+      <li>P("Good") in F2: <code>=(D2+E2)/100</code>, and fill down to F3: 0.35 and 0.65.</li>
+      <li>P(W | report) in G2: <code>=D2/(D2+E2)</code>, and fill down: 0.4286 and 0.0769.</li>
+      <li>Investing after each report, in H2: <code>=G2*$B$2+(1-G2)*$B$3</code>, and fill down: 10 and −2.31. The best action after each, in I2: <code>=MAX(H2,0)</code>, and fill down: 10 and 0.</li>
+      <li>Step 2, in B9: <code>=F2*I2+F3*I3</code> gives 3.5. Step 3, in B10: <code>=MAX(B9-B5,0)</code> gives 1.5.</li>
+      <li>Change B7 to 1: the table becomes 20, 0, 0 and 80, and B10 becomes 4. Change it to 0.5: B10 becomes 0. Change it to 0.6 and then 0.61: 0, then 0.1.</li>
+    </ol>
+    <h4>D. The value function (Part 5, Long course)</h4>
+    <ol>
+      <li>Type 0, 0.05, 0.10 and so on up to 1 in A14:A34. In B13 type <code>=B10</code>.</li>
+      <li>Select A13:B34 and choose Data, What-If Analysis, Data Table. Leave the row input cell empty and give B7 as the column input cell. Column B fills with the value of the report at each precision: 4 at 0, falling to 0 at 0.40, 0 up to 0.60, then rising to 4 at 1.</li>
+      <li>Select A14:B34 and insert a scatter chart with straight lines to see the value function.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 6 core: expected payoffs on a decision tree and the value of a signal (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* Part 1: two vendors, one charging hi and one lo. q is the probability that the cheap vendor is on route 1. Costs are positive numbers here */
+function vendor(hi,lo,q){const r1=q*lo+(1-q)*hi,r2=(1-q)*lo+q*hi,no=Math.min(r1,r2);return{r1,r2,no,route:r1<=r2+1e-12?1:2,info:lo,value:Math.max(no-lo,0)};}
+function vendorSim(hi,lo,q,days,seed){const u=mulberry32(seed),v=vendor(hi,lo,q),run=[];let s=0;for(let i=0;i<days;i++){const cheap1=u()<q,c=(v.route===1)===cheap1?lo:hi;s+=c;run.push(s/(i+1));}return{avgNo:s/days,avgInfo:lo,run};}
+/* Parts 2 to 5: a site is wet with probability q. Investing pays a if wet and loses b if dry; not investing pays 0. A report is right with probability p in either state (p null: no report) */
+const TOL=1e-9;
+function oil(q,a,b,p){const eInv=q*a-(1-q)*b,eNo=Math.max(eInv,0),o={eInv,eNo,actNo:eInv>=-TOL?'invest':'not',breakeven:b/(a+b)};if(p==null)return o;
+  const jWG=q*p,jDG=(1-q)*(1-p),jWB=q*(1-p),jDB=(1-q)*p,pG=jWG+jDG,pB=jWB+jDB,pWG=pG>0?jWG/pG:NaN,pWB=pB>0?jWB/pB:NaN;
+  const eG=pG>0?pWG*a-(1-pWG)*b:NaN,eB=pB>0?pWB*a-(1-pWB)*b:NaN,vG=pG>0?Math.max(eG,0):0,vB=pB>0?Math.max(eB,0):0,eInfo=pG*vG+pB*vB,den=q*a+(1-q)*b;
+  return Object.assign(o,{table:[[100*jWG,100*jDG],[100*jWB,100*jDB]],pG,pB,pWG,pWB,eG,eB,vG,vB,actG:eG>=-TOL?'invest':'not',actB:eB>=-TOL?'invest':'not',eInfo,value:Math.max(eInfo-eNo,0),
+    p1:den>0?(1-q)*b/den:NaN,p2:den>0?q*a/den:NaN});}
+/* many sites: the profit per site with no report (the best single action) and with the report (the best action after each report) */
+function oilSim(q,a,b,p,n,seed){const u=mulberry32(seed),o=oil(q,a,b,p);let sNo=0,sInfo=0,wet=0,lose=0;for(let i=0;i<n;i++){const w=u()<q,right=u()<(p==null?1:p),good=w===right;if(w)wet++;
+    const pay=w?a:-b;if(o.actNo==='invest'){sNo+=pay;if(!w)lose++;}if(p!=null&&(good?o.actG:o.actB)==='invest')sInfo+=pay;}
+  return{n,wet,lose,avgNo:sNo/n,avgInfo:p==null?NaN:sInfo/n};}
+if(typeof module!=='undefined')module.exports={mulberry32,vendor,vendorSim,oil,oilSim};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+/* dollars: −$2.31, $10, $7.50 */
+const usd=x=>{if(!Number.isFinite(x))return '–';const a=Math.abs(x),r=Math.round(a*100)/100,s=Number.isInteger(r)?String(r):r.toFixed(2);return (x<-0.005?'−':'')+'$'+s;};
+const mil=x=>Math.abs(x)<0.005?'$0':usd(x)+' million';
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function label(ctx,txt,x,y,color,align,weight,base){ctx.save();ctx.font=`${weight||400} 11px "IBM Plex Sans",sans-serif`;ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline=base||'middle';ctx.fillText(txt,x,y);ctx.restore();}
+function centerNote(ctx,txt,w,h,color){ctx.save();ctx.font='400 11px "IBM Plex Sans",sans-serif';const k=ctx.measureText(txt).width>w-12?txt.lastIndexOf(' ',Math.ceil(txt.length/2)):-1;ctx.restore();if(k>0){label(ctx,txt.slice(0,k),w/2,h/2-8,color,'center');label(ctx,txt.slice(k+1),w/2,h/2+8,color,'center');}else label(ctx,txt,w/2,h/2,color,'center');}
+function tag(F,txt,x,y,color,align,base){const ctx=F.ctx;ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;const x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const y0=base==='bottom'?y-14:y;
+  ctx.fillStyle=F.th.panel;ctx.fillRect(x0-3,y0-1,tw+6,15);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,x,y0);ctx.restore();}
+/* pieces of a decision tree: a square where you choose, a circle where chance chooses, and a branch that is either the one taken or not */
+function sq(ctx,x,y,c){ctx.save();ctx.fillStyle=c;ctx.fillRect(x-6,y-6,12,12);ctx.restore();}
+function ci(ctx,x,y,c){ctx.save();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI);ctx.fill();ctx.restore();}
+function branch(ctx,th,x0,y0,x1,y1,on,chance){seg2(ctx,x0,y0,x1,y1,chance?th.muted:on?th.fit:th.rule,chance?1.5:on?3:1.5);if(!chance&&!on){const mx=(x0+x1)/2,my=(y0+y1)/2;seg2(ctx,mx-5,my-5,mx+5,my+5,th.truth,2);seg2(ctx,mx-5,my+5,mx+5,my-5,th.truth,2);}}
+/* a block "choose to invest or not" starting at a decision square (x,y): returns nothing, draws invest -> chance -> wet/dry and not -> 0 */
+function investBlock(ctx,th,x,y,dx,dy,o){const xc=x+dx,yc=y-dy*0.45,xe=xc+dx*0.95,act=o.e>=-TOL;
+  branch(ctx,th,x,y,xc,yc,act);branch(ctx,th,x,y,xc,y+dy*0.8,!act);sq(ctx,x,y,th.ink);
+  branch(ctx,th,xc,yc,xe,yc-dy*0.5,false,true);branch(ctx,th,xc,yc,xe,yc+dy*0.5,false,true);ci(ctx,xc,yc,th.ink);
+  label(ctx,'Invest',(x+xc)/2-4,(y+yc)/2-9,act?th.fit:th.muted,'right',act?600:400);label(ctx,'Not',(x+xc)/2-4,y+dy*0.4+10,act?th.muted:th.fit,'right',act?400:600);
+  label(ctx,`E = ${usd(o.e)}`,xc,yc-13,th.ink,'center',600);
+  label(ctx,`${o.wn}: ${fix(o.pw,3)}`,(xc+xe)/2-4,yc-dy*0.25-10,th.muted,'right');label(ctx,`${o.dn}: ${fix(1-o.pw,3)}`,(xc+xe)/2-4,yc+dy*0.25+11,th.muted,'right');
+  label(ctx,usd(o.a),xe+7,yc-dy*0.5,th.fit,'left',600);label(ctx,usd(-o.b),xe+7,yc+dy*0.5,th.truth,'left',600);label(ctx,'$0',xc+7,y+dy*0.8,th.ink,'left',600);}
+
+/* ============================================================ Part 1: the hot dog vendor */
+const VD={hi:10,lo:5,q:0.5,seed:123,lock:false,sim:null};
+function vTree(){const {ctx,w,h}=setupCanvas($('v-tree')),th=theme(),v=vendor(VD.hi,VD.lo,VD.q);ctx.clearRect(0,0,w,h);const x0=w<520?48:70,x1=w*0.36,x2=w*0.66,y1=[h*0.27,h*0.73],dy=h*0.14;
+  [0,1].forEach(r=>{const on=v.route===r+1,pc=r===0?VD.q:1-VD.q,e=r===0?v.r1:v.r2;branch(ctx,th,x0,h/2,x1,y1[r],on);
+    branch(ctx,th,x1,y1[r],x2,y1[r]-dy,false,true);branch(ctx,th,x1,y1[r],x2,y1[r]+dy,false,true);ci(ctx,x1,y1[r],th.ink);
+    label(ctx,`Route ${r+1}`,(x0+x1)/2-4,(h/2+y1[r])/2+(r?10:-9),on?th.fit:th.muted,'right',on?600:400);label(ctx,`E = ${usd(-e)}`,x1,y1[r]+(r?17:-15),th.ink,'center',600);
+    label(ctx,`${w<520?'cheap':'cheap vendor'}: ${fix(pc,2)}`,(x1+x2)/2-4,y1[r]-dy/2-10,th.muted,'right');label(ctx,`${w<520?'dear':'dear vendor'}: ${fix(1-pc,2)}`,(x1+x2)/2-4,y1[r]+dy/2+11,th.muted,'right');
+    label(ctx,usd(-VD.lo),x2+7,y1[r]-dy,th.fit,'left',600);label(ctx,usd(-VD.hi),x2+7,y1[r]+dy,th.truth,'left',600);});
+  sq(ctx,x0,h/2,th.ink);label(ctx,'you',x0-10,h/2-7,th.ink,'right',600);label(ctx,'choose',x0-10,h/2+7,th.muted,'right');}
+function vPlot(){const s=VD.sim,v=vendor(VD.hi,VD.lo,VD.q);if(!s){const {ctx,w,h}=setupCanvas($('v-plot')),th=theme();ctx.clearRect(0,0,w,h);centerNote(ctx,'Press "Walk to work for 1,000 days" to see the average cost settle.',w,h,th.muted);return;}
+  const lo=Math.min(VD.lo,VD.hi),F=frame($('v-plot'),{xmin:0,xmax:1000,ymin:Math.max(0,lo-1),ymax:VD.hi+0.5,xlabel:'days so far',ylabel:'average cost per day, $',left:56,right:24,top:12});
+  seg2(F.ctx,F.L,F.Y(v.no),F.L+F.pw,F.Y(v.no),F.th.truth,1.2,[6,5]);seg2(F.ctx,F.L,F.Y(VD.lo),F.L+F.pw,F.Y(VD.lo),F.th.fit,2.5);
+  F.ctx.save();F.ctx.strokeStyle=F.th.truth;F.ctx.lineWidth=2;F.ctx.beginPath();s.run.forEach((a,i)=>{const X=F.X(i+1),Y=F.Y(a);if(i)F.ctx.lineTo(X,Y);else F.ctx.moveTo(X,Y);});F.ctx.stroke();F.ctx.restore();
+  tag(F,`not knowing: ${usd(s.avgNo)}`,F.L+F.pw-6,F.Y(s.avgNo)-6,F.th.truth,'right','bottom');tag(F,`knowing: ${usd(VD.lo)}`,F.L+F.pw-6,F.Y(VD.lo)+6,F.th.fit,'right');}
+function vDraw(){if(VD.lo>VD.hi)VD.lo=VD.hi;const v=vendor(VD.hi,VD.lo,VD.q);$('v-hi').value=VD.hi;$('v-lo').value=VD.lo;$('v-q').value=Math.round(VD.q*100);$('v-hi-v').textContent=usd(VD.hi);$('v-lo-v').textContent=usd(VD.lo);$('v-q-v').textContent=fix(VD.q,2);
+  vTree();vPlot();const q=VD.q;
+  $('vs-r1').textContent=`${fix(q,2)} × (${usd(-VD.lo)}) + ${fix(1-q,2)} × (${usd(-VD.hi)}) = ${usd(-v.r1)}`;$('vs-r2').textContent=`${fix(1-q,2)} × (${usd(-VD.lo)}) + ${fix(q,2)} × (${usd(-VD.hi)}) = ${usd(-v.r2)}`;
+  $('vs-no').textContent=usd(-v.no);$('vs-info').textContent=usd(-VD.lo);$('vs-val').textContent=`max(${usd(-VD.lo)} − (${usd(-v.no)}), 0) = ${usd(v.value)}`;
+  $('vs-sim').textContent=VD.sim?`average cost ${usd(VD.sim.avgNo)} a day without knowing, ${usd(VD.lo)} knowing: a saving of ${usd(VD.sim.avgNo-VD.lo)} a day`:'press the button';
+  const same=Math.abs(v.r1-v.r2)<1e-9;$('v-title').textContent='Which way to walk, not knowing where the cheap vendor is';
+  $('v-status').textContent=`Not knowing, ${same?'the two routes cost the same on average':'route '+v.route+' is cheaper on average'}: an expected payoff of ${usd(-v.no)}. Knowing where the cheap vendor is, you always pay ${usd(VD.lo)}. Knowing is worth ${usd(v.value)} a day.`;}
+function vApply(s){['hi','lo','q','seed'].forEach(k=>{if(s[k]!=null)VD[k]=s[k];});if(s.lock!=null)VD.lock=!!s.lock;VD.sim=s.sim?vendorSim(VD.hi,VD.lo,VD.q,1000,VD.seed):null;$('v-seed').value=VD.seed;$('v-lock').checked=VD.lock;vDraw();}
+$('v-hi').addEventListener('input',()=>{VD.hi=+$('v-hi').value;if(VD.lo>VD.hi)VD.lo=VD.hi;VD.sim=null;vDraw();});$('v-lo').addEventListener('input',()=>{VD.lo=Math.min(+$('v-lo').value,VD.hi);VD.sim=null;vDraw();});$('v-q').addEventListener('input',()=>{VD.q=+$('v-q').value/100;VD.sim=null;vDraw();});
+$('v-seed').addEventListener('change',()=>{const v=parseInt($('v-seed').value,10);if(Number.isFinite(v)){VD.seed=Math.max(0,v);$('v-seed').value=VD.seed;VD.sim=null;vDraw();}});
+$('v-lock').addEventListener('change',()=>{VD.lock=$('v-lock').checked;});
+$('v-sim').addEventListener('click',()=>{if(VD.sim&&!VD.lock){VD.seed=newSeed();$('v-seed').value=VD.seed;}VD.sim=vendorSim(VD.hi,VD.lo,VD.q,1000,VD.seed);vDraw();});
+$('v-reset').addEventListener('click',()=>vApply({hi:10,lo:5,q:0.5,seed:123,lock:false}));
+vDraw();onResize([$('v-tree'),$('v-plot')],vDraw);redrawAll.push(vDraw);
+
+/* ============================================================ Parts 2 to 5: oil drilling, with and without a geologist's report. One state, two panels */
+const OL={q:0.2,rev:35,cost:5,sig:'none',p:1,view:'tree',seed:123,lock:false,sim:null};
+const A=()=>OL.rev-OL.cost,B=()=>OL.cost,P=()=>OL.sig==='none'?null:OL.p;
+function oTree(o){const {ctx,w,h}=setupCanvas($('o-plot')),th=theme();ctx.clearRect(0,0,w,h);const a=A(),b=B();
+  if(OL.sig==='none'){const x=w<520?46:90;investBlock(ctx,th,x,h*0.5,w*0.3,h*0.42,{e:o.eInv,pw:OL.q,a,b,wn:'Wet',dn:'Dry'});label(ctx,'you',x-10,h*0.5-7,th.ink,'right',600);label(ctx,'choose',x-10,h*0.5+7,th.muted,'right');return;}
+  const x0=w<520?66:84,x1=w*0.3,dx=w*0.23,ys=[h*0.27,h*0.76];
+  [['"Good"',o.pG,o.eG,o.pWG,'W | G','D | G'],['"Bad"',o.pB,o.eB,o.pWB,'W | B','D | B']].forEach((r,i)=>{branch(ctx,th,x0,h/2,x1,ys[i],false,true);
+    label(ctx,`${r[0]}: ${fix(r[1],3)}`,(x0+x1)/2-2,(h/2+ys[i])/2+(i?12:-11),th.ink,'right',600);if(r[1]>0)investBlock(ctx,th,x1,ys[i],dx,h*0.2,{e:r[2],pw:r[3],a,b,wn:r[4],dn:r[5]});else{sq(ctx,x1,ys[i],th.muted);label(ctx,'this report never comes',x1+12,ys[i],th.muted,'left');}});
+  ci(ctx,x0,h/2,th.ink);label(ctx,'report',x0-10,h/2-7,th.muted,'right');label(ctx,`E = ${usd(o.eInfo)}`,x0-10,h/2+7,th.ink,'right',600);}
+function oChart(){const a=A(),b=B(),p=P(),f=q=>{const r=oil(q,a,b,p==null?1:p);return r.value;},F=frame($('o-plot'),{xmin:0,xmax:1,ymin:0,ymax:Math.max(1,Math.ceil(a*b/(a+b)*1.25)),xlabel:'P(wet), the chance of oil before any report',ylabel:'value of the report, $ million',left:56,right:24,top:16});
+  F.curve(f,F.th.fit,3,null,600);const be=b/(a+b);F.vline(be,F.th.muted,`break-even ${fix(be,3)}`,be>0.6?'left':'right',1);const cur=f(OL.q);F.dot(OL.q,cur,F.th.truth,6);tag(F,`P(wet) = ${fix(OL.q,2)}: ${usd(cur)}`,F.X(OL.q)+(OL.q>0.6?-9:9),F.Y(cur)-18,F.th.truth,OL.q>0.6?'right':'left');}
+function oDraw(){const a=A(),b=B(),p=P(),o=oil(OL.q,a,b,p),geo=p!=null;$('o-q').value=Math.round(OL.q*100);$('o-rev').value=OL.rev;$('o-cost').value=OL.cost;$('o-p').value=Math.round(OL.p*100);
+  $('o-q-v').textContent=fix(OL.q,2);$('o-rev-v').textContent=mil(OL.rev);$('o-cost-v').textContent=mil(OL.cost);$('o-p-v').textContent=fix(OL.p,2);$('o-pwrap').hidden=!geo;$('o-geo').hidden=!geo;$('o-geo2').hidden=!geo;$('o-tablewrap').hidden=!geo;
+  if(OL.view==='tree')oTree(o);else oChart();$('o-legend-tree').hidden=OL.view!=='tree';
+  $('os-inv').textContent=`${fix(OL.q,2)} × (${usd(a)}) + ${fix(1-OL.q,2)} × (${usd(-b)}) = ${usd(o.eInv)}`;$('os-no').textContent=`${mil(o.eNo)}: ${o.actNo==='invest'?'invest':'do not invest'}`;$('os-be').textContent=`${num(b,2)}/(${num(a,2)} + ${num(b,2)}) = ${fix(o.breakeven,3)}`;
+  if(geo){const t=o.table,c=v=>num(v,2);$('o-table').innerHTML=`<thead><tr><th>100 sites</th><th>Wet</th><th>Dry</th><th>Total</th></tr></thead><tbody><tr><td>"Good" report</td><td>${c(t[0][0])}</td><td>${c(t[0][1])}</td><td>${c(t[0][0]+t[0][1])}</td></tr><tr><td>"Bad" report</td><td>${c(t[1][0])}</td><td>${c(t[1][1])}</td><td>${c(t[1][0]+t[1][1])}</td></tr><tr class="tot"><td>Total</td><td>${c(100*OL.q)}</td><td>${c(100*(1-OL.q))}</td><td>100</td></tr></tbody>`;
+    $('os-pg').textContent=`${fix(o.pG,3)} and ${fix(o.pB,3)}`;$('os-wg').textContent=o.pG>0?`${c(t[0][0])}/${c(t[0][0]+t[0][1])} = ${fix(o.pWG,3)}`:'–';$('os-wb').textContent=o.pB>0?`${c(t[1][0])}/${c(t[1][0]+t[1][1])} = ${fix(o.pWB,3)}`:'–';
+    $('os-eg').textContent=o.pG>0?`${usd(o.eG)}: ${o.actG==='invest'?'invest':'do not invest'}`:'–';$('os-eb').textContent=o.pB>0?`${usd(o.eB)}: ${o.actB==='invest'?'invest':'do not invest'}`:'–';
+    $('os-info').textContent=`${fix(o.pG,3)} × (${usd(o.vG)}) + ${fix(o.pB,3)} × (${usd(o.vB)}) = ${mil(o.eInfo)}`;$('os-val').textContent=`max(${usd(o.eInfo)} − ${usd(o.eNo)}, 0) = ${mil(o.value)}`;}
+  const s=OL.sim;$('os-sim').textContent=!s?'press the button':`no report: ${mil(s.avgNo)} a site`+(geo?`; with the report: ${mil(s.avgInfo)} a site; difference ${mil(s.avgInfo-s.avgNo)}`:'')+`. ${fmtN(s.wet)} of the ${fmtN(s.n)} sites were wet`+(o.actNo==='invest'?`, and drilling every site lost money on ${fmtN(s.lose)} of them.`:'.');
+  $('o-title').textContent=OL.view==='tree'?(geo?`The decision with a report that is right ${num(100*OL.p,0)}% of the time`:'The decision with no report'):`What ${geo?'this report':'a report that is never wrong'} is worth, against the chance of oil`;
+  const changes=geo&&(o.actG!==o.actNo||o.actB!==o.actNo)&&o.value>TOL;
+  $('o-status').textContent=`With no report, investing has an expected payoff of ${mil(o.eInv)}, so the best action is ${o.actNo==='invest'?'to invest':'not to invest'} and the expected payoff is ${mil(o.eNo)}.`+(geo?` With the report the expected payoff is ${mil(o.eInfo)}, so the report is worth ${mil(o.value)}. `+(changes?`It has value because the best action after a "${o.actG!==o.actNo?'Good':'Bad'}" report is different from the best action without it.`:'It changes no decision, so it is worth nothing.'):'');
+  uDraw();}
+function uDraw(){const a=A(),b=B(),o=oil(OL.q,a,b,OL.p),V=p=>oil(OL.q,a,b,p).value,E=p=>oil(OL.q,a,b,p).eInfo,lo=Math.min(o.p1,o.p2),hi=Math.max(o.p1,o.p2),top=Math.max(1,Math.ceil(Math.max(E(0),E(1))*1.12));
+  $('u-p').value=Math.round(OL.p*100);$('u-q').value=Math.round(OL.q*100);$('u-p-v').textContent=fix(OL.p,2);$('u-q-v').textContent=fix(OL.q,2);
+  const F=frame($('u-plot'),{xmin:0,xmax:1,ymin:0,ymax:top,xlabel:'p, the precision of the report',ylabel:'$ million',left:50,right:24,top:26}),ctx=F.ctx;
+  const act=p=>{const r=oil(OL.q,a,b,p);return r.actG==='invest'&&r.actB==='invest'?'invest either way':r.actG==='invest'?'follow the report':r.actB==='invest'?'do the opposite':'never invest';};
+  [[0,lo,F.th.truth],[lo,hi,F.th.muted],[hi,1,F.th.fit]].forEach(([x0,x1,c])=>{if(x1-x0<1e-9)return;ctx.fillStyle=alpha(c,0.07);ctx.fillRect(F.X(x0),F.T,F.X(x1)-F.X(x0),F.ph);if(F.X(x1)-F.X(x0)>70)label(ctx,act((x0+x1)/2),(F.X(x0)+F.X(x1))/2,F.T-10,c,'center',600);});
+  [lo,hi].forEach(x=>seg2(ctx,F.X(x),F.T,F.X(x),F.T+F.ph,F.th.rule,1,[3,4]));
+  seg2(ctx,F.L,F.Y(o.eNo),F.L+F.pw,F.Y(o.eNo),F.th.muted,1.5,[6,5]);F.curve(E,F.th.mean,2,null,600);F.curve(V,F.th.fit,3.5,null,600);
+  F.vline(OL.p,F.th.muted,'',null,1);F.dot(OL.p,o.eInfo,F.th.mean,4.5);F.dot(OL.p,o.value,F.th.fit,6);tag(F,`value: ${usd(o.value)}`,F.X(OL.p)+(OL.p>0.6?-9:9),F.Y(o.value)-18,F.th.fit,OL.p>0.6?'right':'left');
+  $('us-val').textContent=mil(o.value);$('us-info').textContent=mil(o.eInfo);$('us-no').textContent=mil(o.eNo);$('us-act').textContent=`after "Good": ${o.actG==='invest'?'invest':'do not invest'}; after "Bad": ${o.actB==='invest'?'invest':'do not invest'}`;
+  $('us-thr').textContent=`${fix(lo,3)} and ${fix(hi,3)}`;$('us-ends').textContent=`${usd(V(0))} at p = 0; ${usd(V(0.5))} at p = 0.5; ${usd(V(1))} at p = 1`;
+  $('u-status').textContent=`With P(wet) = ${fix(OL.q,2)}, a wet site paying ${mil(a)} and a dry one losing ${mil(b)}, a report of precision ${fix(OL.p,2)} is worth ${mil(o.value)}. Between p = ${fix(lo,3)} and p = ${fix(hi,3)} the report changes no decision and is worth nothing. Outside that range its value rises the further p is from one half.`;}
+function oApply(s){['q','rev','cost','sig','p','view','seed'].forEach(k=>{if(s[k]!=null)OL[k]=s[k];});if(s.lock!=null)OL.lock=!!s.lock;if(OL.cost>=OL.rev)OL.cost=OL.rev-1;OL.sim=s.sim?oilSim(OL.q,A(),B(),P(),10000,OL.seed):null;
+  $('o-seed').value=OL.seed;$('o-lock').checked=OL.lock;segSet($('o-sig'),'sig',OL.sig);segSet($('o-view'),'view',OL.view);oDraw();}
+function uApply(s){oApply(Object.assign({sig:'geo',view:'tree'},s));}
+[['o-q','q',100],['o-p','p',100],['u-q','q',100],['u-p','p',100]].forEach(([id,k,d])=>$(id).addEventListener('input',()=>{OL[k]=+$(id).value/d;OL.sim=null;oDraw();}));
+$('o-rev').addEventListener('input',()=>{OL.rev=+$('o-rev').value;if(OL.cost>=OL.rev)OL.cost=OL.rev-1;OL.sim=null;oDraw();});$('o-cost').addEventListener('input',()=>{OL.cost=Math.min(+$('o-cost').value,OL.rev-1);OL.sim=null;oDraw();});
+$('o-sig').addEventListener('click',e=>{const b=e.target.closest('button[data-sig]');if(!b)return;OL.sig=b.dataset.sig;segSet($('o-sig'),'sig',OL.sig);OL.sim=null;oDraw();});
+$('o-view').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;OL.view=b.dataset.view;segSet($('o-view'),'view',OL.view);oDraw();});
+$('o-seed').addEventListener('change',()=>{const v=parseInt($('o-seed').value,10);if(Number.isFinite(v)){OL.seed=Math.max(0,v);$('o-seed').value=OL.seed;OL.sim=null;oDraw();}});
+$('o-lock').addEventListener('change',()=>{OL.lock=$('o-lock').checked;});
+$('o-sim').addEventListener('click',()=>{if(OL.sim&&!OL.lock){OL.seed=newSeed();$('o-seed').value=OL.seed;}OL.sim=oilSim(OL.q,A(),B(),P(),10000,OL.seed);oDraw();});
+$('o-reset').addEventListener('click',()=>oApply({q:0.2,rev:35,cost:5,sig:'none',p:1,view:'tree',seed:123,lock:false}));
+$('u-reset').addEventListener('click',()=>oApply({q:0.2,rev:35,cost:5,sig:'geo',p:0.75,view:'tree',seed:123,lock:false}));
+oDraw();onResize([$('o-plot'),$('u-plot')],oDraw);redrawAll.push(oDraw);
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={vendor:[vApply,'lab-vendor'],drill:[oApply,'lab-drill'],value:[uApply,'lab-value']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;const host=$(go[1]).closest('details.longpart');if(host&&!host.open)host.open=true;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const q=new URLSearchParams(location.search);
+  document.querySelectorAll('details.longpart').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)redrawAll.forEach(f=>f());}));
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('details.longpart').forEach(d=>{d.open=false;});document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;const host=$(go[1]).closest('details.longpart');if(host)host.open=true;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'):not(details.longpart){display:none!important}details.longpart>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['hi','lo','q','rev','cost','sig','p','view','sim'].forEach(p=>{if(q.get(p)!=null){const v=q.get(p);s[p]=isNaN(+v)?v:+v;}});
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>

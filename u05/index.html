@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 5: Conditional Probability and Bayes' Rule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+/* Text that changes between samples (titles, draws line, captions, status) gets reserved space so the panels never change height during a run. */
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);line-height:1.35;min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){.panel h3{white-space:normal;min-height:2.7em;}}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.panel .cap.fixed{min-height:2.8em;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);line-height:1.4;min-height:5.6em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;line-height:1.5;height:3.3em;overflow:hidden;}
+.draws .badge{font-family:var(--font);padding-top:0;padding-bottom:0;line-height:1.2;vertical-align:baseline;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;line-height:1;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.panelbar{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px;}
+.panelbar .legend{margin-top:0;flex:1 1 320px;}
+.panelctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.panelctl button.b.sm{font-size:.8rem;padding:4px 9px;border-radius:6px;white-space:nowrap;}
+.panelctl button.b.sm.run{min-width:7.4em;} /* "Run samples" and "Stop" take the same width, so the legend never rewraps */
+.panelctl .sp{display:flex;flex-direction:column;gap:0;width:118px;}
+.panelctl .sp input[type=range]{margin:0;width:100%;}
+.panelctl .sp span{font-size:.7rem;color:var(--muted);white-space:nowrap;line-height:1.2;text-align:right;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+
+/* ---------- additions for the unit lab: slides link, course bar, tags, Part 1 grid, Tables material ---------- */
+.slides-link{margin:0 0 .6rem;font-size:.95rem;}
+.coursebar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:.92rem;max-width:980px;}
+.coursebar .check{align-items:center;font-weight:600;white-space:nowrap;}
+.coursebar .check input{margin-top:0;}
+.coursebar .hint{color:var(--muted);font-size:.86rem;flex:1 1 320px;}
+.tag-core,.tag-ext,.tag-long,.tag-tables{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);vertical-align:middle;margin-left:6px;white-space:nowrap;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+h3 .tag-core,h3 .tag-ext{position:relative;top:-1px;}
+.legend i.popbar{background:var(--truth);opacity:.8;}
+.legend i.ambdot{background:var(--mean);}
+table.grid16{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+table.grid16 th{font-size:.8rem;font-weight:600;color:var(--muted);padding:4px 8px;text-align:center;}
+table.grid16 thead th:first-child{text-align:right;font-weight:400;}
+table.grid16 td{padding:3px;}
+button.cellm{display:block;width:100%;min-width:74px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:center;line-height:1.25;}
+button.cellm span{display:block;font-size:.72rem;color:var(--muted);}
+button.cellm b{font-weight:600;font-size:.98rem;}
+button.cellm.hi{background:var(--mean);border-color:var(--mean);color:#fff;}
+button.cellm.hi span{color:#fff;}
+table.cmp.freq{max-width:420px;}
+table.cmp.freq td:first-child{text-align:left;}
+table.cmp.freq tr.hi td{background:color-mix(in srgb,var(--mean) 18%,transparent);}
+table.cmp.rubric td,table.cmp.rubric th{text-align:left;vertical-align:top;}
+table.cmp.rubric td:first-child{font-weight:600;white-space:nowrap;}
+ul.chk{max-width:72ch;padding-left:22px;}
+ul.chk li{margin-bottom:6px;}
+details.tables{margin:28px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);max-width:980px;}
+details.tables>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;}
+details.tables>summary::-webkit-details-marker{display:none;}
+details.tables>summary::before{content:'+';display:inline-block;width:1.1em;font-weight:600;color:var(--accent);}
+details.tables[open]>summary::before{content:'−';}
+details.tables>.tbody{padding:12px 16px 16px;border-top:1px solid var(--rule-soft);}
+details.tables ul{max-width:72ch;padding-left:22px;margin:0 0 12px;}
+details.tables h3.tq{margin-top:22px;}
+.zlook{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px;font-size:.93rem;}
+.zlook input{width:6.5em;}
+.zlook #z-out{color:var(--muted);flex:1 1 320px;}
+table.ztable{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.8rem;}
+table.ztable th,table.ztable td{padding:2px 7px;text-align:right;border:1px solid var(--rule-soft);}
+table.ztable th{font-weight:600;color:var(--muted);background:var(--bg);}
+table.ztable td{cursor:pointer;}
+table.ztable .hirow,table.ztable .hicol{background:color-mix(in srgb,var(--accent) 12%,transparent);}
+table.ztable td.hi{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.codewrap.xl .xlbody{padding:6px 18px 14px;max-width:none;}
+.codewrap.xl h4{margin:14px 0 6px;font-size:.98rem;}
+.codewrap.xl ol{margin:0 0 6px;padding-left:22px;max-width:86ch;}
+.codewrap.xl li{margin-bottom:7px;}
+.codewrap.xl code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px;word-break:break-word;}
+.code-seg{max-width:360px;}
+[hidden]{display:none!important;}
+
+/* ---------- additions for Units 10 to 14, Units 1 to 4 and the opening case study ---------- */
+canvas.short{height:170px;}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.cellkey{width:16px;height:14px;border:1px solid var(--rule);border-radius:3px;background:var(--bg);}
+.legend i.cellkey.on{background:var(--fit);border-color:var(--fit);}
+.legend i.cellkey.both{background:var(--mean);border-color:var(--mean);}
+.controls select,.controls input[type=text]{width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;box-sizing:border-box;}
+.controls .ctl label.check{display:flex;margin:4px 0;}
+.controls input[type=range]{width:100%;}
+.seg.wrapseg{flex-wrap:wrap;}
+.seg.wrapseg button{flex:1 1 auto;}
+.stat .v.const{color:var(--const);} .stat .v.truth{color:var(--truth);} .stat .v.mean{color:var(--mean);}
+.stat .v.small{font-size:1rem;}
+.stat .v.wrap{white-space:normal;overflow:visible;text-overflow:clip;}
+.stat .k .b.inline{font-size:inherit;padding:0;margin-left:4px;}
+.status.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.status.one{grid-template-columns:minmax(0,1fr);}
+table.cmp.coef td.truth{color:var(--truth);font-weight:600;}
+table.cmp.coef td.const{color:var(--const);font-weight:600;}
+.panel p.cap{margin:6px 0 0;}
+table.cmp.freq td:first-child{white-space:nowrap;}
+details.longpart{margin:0;}
+details.longpart>summary{list-style:none;cursor:pointer;}
+details.longpart>summary::-webkit-details-marker{display:none;}
+details.longpart>summary h2{display:inline-block;}
+details.longpart>summary h2::after{content:'  hide';font-size:.78rem;font-weight:500;letter-spacing:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;margin-left:10px;}
+details.longpart:not([open])>summary h2::after{content:'  show';}
+/* a sample space as a grid of buttons */
+.ogrid{display:grid;gap:6px;margin:6px 0 10px;}
+.ogrid.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ogrid.six{grid-template-columns:repeat(6,minmax(0,1fr));}
+.ocell,.tcell{font:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 4px;cursor:pointer;}
+.ocell.on,.tcell.on{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.ocell:focus-visible,.tcell:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* a deck of cards */
+.deck{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:6px 0 10px;}
+.deck .card{display:block;text-align:center;font-size:.86rem;font-variant-numeric:tabular-nums;padding:7px 0;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);}
+.deck .card.red{color:var(--truth);}
+.deck .card.hit{background:var(--fit);border-color:var(--fit);color:#fff;font-weight:600;}
+.deck .card.hit.both{background:var(--mean);border-color:var(--mean);}
+/* a contingency table with selectable cells */
+table.cmp.ctab{max-width:760px;}
+table.cmp.ctab th,table.cmp.ctab td{text-align:center;}
+table.cmp.ctab td:first-child{text-align:left;font-weight:600;white-space:nowrap;}
+table.cmp.ctab .tcell{width:100%;padding:7px 4px;}
+table.cmp.ctab th.on,table.cmp.ctab td.on{color:var(--fit);}
+table.cmp.ctab tr.tot td,table.cmp.ctab td.tot{font-weight:600;color:var(--muted);}
+/* odds as a split bar */
+.oddsbar{display:flex;height:46px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin:6px 0 4px;font-size:.86rem;font-weight:600;}
+.oddsbar .yes{background:var(--fit);color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+.oddsbar .no{background:var(--bar);color:var(--ink);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;}
+
+/* ---------- additions for Unit 5 ---------- */
+.legend i.dotkey{width:11px;height:11px;border-radius:50%;border:0;box-sizing:border-box;}
+.legend i.dotkey.tp{background:var(--truth);}
+.legend i.dotkey.fn{background:transparent;border:2px solid var(--truth);}
+.legend i.dotkey.fp{background:var(--mean);}
+.legend i.dotkey.tn{background:var(--muted);opacity:.4;}
+.legend i.blockkey{width:16px;height:12px;border:0;border-radius:2px;}
+.legend i.blockkey.h{background:var(--fit);}
+.legend i.blockkey.n{background:var(--mean);}
+.stat .v.fit{color:var(--fit);}
+.stage .panel+.panel{margin-top:14px;}
+/* coins drawn as pairs of faces */
+.coinrow{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0 12px;}
+.coinrow p.cap{margin:0;}
+.coingrp .coins{display:flex;flex-wrap:wrap;gap:6px;}
+.coingrp .cap{font-size:.8rem;color:var(--muted);margin-top:4px;}
+.coin{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;font-weight:600;font-size:.9rem;background:var(--bg);}
+.coin span{padding:6px 11px;min-width:1.1em;text-align:center;}
+.coin span+span{border-left:1px solid var(--rule);}
+.coin span.miss{color:var(--muted);opacity:.45;}
+.coin.real span.hit{background:var(--fit);color:#fff;}
+.coin.fake span.hit{background:var(--mean);color:#fff;}
+/* the doors of the game */
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:8px 0;}
+.doors.many{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;}
+.door{font:inherit;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:6px;padding:10px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;}
+.doors.many .door{padding:5px 0;min-height:32px;font-size:.78rem;border-width:1px;}
+.door small{font-weight:500;font-size:.7rem;opacity:.85;}
+.doors.many .door small{display:none;}
+.door:disabled{cursor:default;}
+.door.pick{border-color:var(--fit);}
+.door.goat{background:var(--bar);color:var(--muted);font-weight:500;}
+.door.car{background:var(--truth);border-color:var(--truth);color:#fff;}
+.door.final{outline:3px solid var(--fit);outline-offset:2px;}
+.door:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.playrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;}
+.playmsg{margin:4px 0 8px;font-size:.95rem;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the two sites look alike.
+   Edit Style/uniform.css, then run   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link"><a href="U05%20-%20Conditional%20Probability%20and%20Bayes%20Rule.pptx" download>Download the Unit 5 slides</a></p>
+<h1>Updating beliefs: conditional probability and Bayes' rule</h1>
+<p class="lede">A test comes back positive, a forecaster says "Good", a coin lands heads, a host opens a door. Each is a piece of information, and each should change a probability you held a moment before. This lab is about how much. You will count people on a grid, move a forecaster's accuracy up and down, sort real coins from fakes, play a game show a thousand times, and decide what a correct answer on a test says about the student who gave it.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1: a diagnostic test</a></li>
+  <li><a href="#part2">Part 2: the weather forecaster</a></li>
+  <li><a href="#part3">Part 3: fake coins</a></li>
+  <li><a href="#part4">Part 4: keep or switch</a></li>
+  <li><a href="#part5">Part 5: knows or guesses</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R, Python and Excel</a></li>
+</ul>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Where a panel draws random numbers, the solutions quote the seed the settings button loads; with the seed unlocked your numbers will differ, and the solution says what should stay the same. Experiments are marked <span class="tag-core">Core</span> or <span class="tag-ext">Extension</span>; your syllabus says which are assigned.</p>
+
+<h2 id="rules">The four lines this unit rests on</h2>
+<p>Unit 4 defined the conditional probability of A given B as the share of B that is also A. Once B is known to have happened, the world is no longer the whole sample space. It has shrunk to B. Everything in this unit follows from that definition, used more than once.</p>
+<div class="formula">
+  <p><span class="r"><strong>Conditional probability:</strong></span> <span class="math">P(A | B) = P(A and B) / P(B)</span></p>
+  <p><span class="r"><strong>Multiplication rule, written both ways:</strong></span> <span class="math">P(A and B) = P(A | B) P(B) = P(B | A) P(A)</span></p>
+  <p><span class="r"><strong>Splitting an event in two:</strong> A happens with B or without it,</span> <span class="math">P(A) = P(A | B) P(B) + P(A | not B) P(not B)</span></p>
+  <p><span class="r"><strong>Bayes' rule:</strong> put the three together to turn a conditional probability around,</span> <span class="math">P(B | A) = P(A | B) P(B) / [ P(A | B) P(B) + P(A | not B) P(not B) ]</span></p>
+</div>
+<p>For a word problem, write down two lists before anything else: what you know (the probabilities you were given, each labeled as unconditional or conditional on what), and what is asked. The answer is almost always a conditional probability that points the other way from the ones you were given.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>A diagnostic test</h2>
+<p>A test for a disease gives the wrong answer 5 percent of the time, on people who have the disease and on people who do not. The disease strikes 1 person in 1,000. People are tested at random, whether or not there is any reason to suspect the disease. Someone tests positive. What is the probability that this person has the disease?</p>
+<p>Three numbers describe the situation. The <strong>prevalence</strong> is the share of people who have the disease, P(D). The test is positive for a share P(+ | D) of those who have it (true positives; the rest are false negatives) and negative for a share P(− | N) of those who do not (true negatives; the rest are false positives). The question asks for P(D | +).</p>
+<p>The panel shows 1,000 people, either as dots or on a tree. Bayes' rule and counting dots are the same calculation.</p>
+
+<section class="lab" id="lab-test" aria-label="Interactive: 1,000 people split by whether they have a disease and how they test, as dots or as a tree, with the probability of disease after a positive and after a negative test">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="d-prev">People who have the disease, P(D)</label>
+      <input type="range" id="d-prev" min="0" max="20" step="1" value="0" aria-label="Share of people who have the disease">
+      <div class="hint"><span id="d-prev-v">0.1%</span><span id="ds-tests"></span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-sens">Positive when the disease is there, P(+ | D)</label>
+      <input type="range" id="d-sens" min="0" max="15" step="1" value="8" aria-label="Share of people with the disease who test positive">
+      <div class="hint"><span id="d-sens-v">95%</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-spec">Negative when it is not, P(− | N)</label>
+      <input type="range" id="d-spec" min="0" max="15" step="1" value="8" aria-label="Share of people without the disease who test negative">
+      <div class="hint"><span id="d-spec-v">95%</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Show the people as</span>
+      <div class="seg" role="group" aria-label="Dots or a tree" id="d-view">
+        <button type="button" data-view="grid" aria-pressed="true">1,000 dots</button>
+        <button type="button" data-view="tree">A tree</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Pick out</span>
+      <div class="seg wrapseg" role="group" aria-label="Which people to pick out" id="d-hi">
+        <button type="button" data-hi="all" aria-pressed="true">Everyone</button>
+        <button type="button" data-hi="pos">Tested positive</button>
+        <button type="button" data-hi="neg">Tested negative</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Test the same person again</span>
+      <div class="btns">
+        <button class="b" type="button" id="d-again-pos">It was positive</button>
+        <button class="b" type="button" id="d-again-neg">It was negative</button>
+      </div>
+      <div class="hint">The probability after that result becomes the starting probability for the next test.</div>
+    </div>
+    <div class="statusline" id="d-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="d-title">1,000 people, one dot each</h3>
+      <canvas id="d-plot" class="mid" role="img" aria-label="Either 1,000 dots colored by whether each person has the disease and how the test came out, or a tree that splits 1,000 people first by disease and then by test result. The figures under the chart give the same information as text."></canvas>
+      <div class="legend" id="d-legend"><span><i class="dotkey tp"></i>has it, tests positive</span><span><i class="dotkey fn"></i>has it, tests negative</span><span><i class="dotkey fp"></i>does not have it, tests positive</span><span><i class="dotkey tn"></i>does not have it, tests negative</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">True positives per 1,000</div><div class="v truth" id="ds-tp">–</div></div>
+        <div class="stat"><div class="k">False positives per 1,000</div><div class="v mean" id="ds-fp">–</div></div>
+        <div class="stat"><div class="k">False negatives per 1,000</div><div class="v" id="ds-fn">–</div></div>
+        <div class="stat"><div class="k">False positives for each true positive</div><div class="v" id="ds-ratio">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">P(+): a positive test</div><div class="v small" id="ds-pos">–</div></div>
+        <div class="stat"><div class="k">P(D | +): disease, given positive</div><div class="v fit small" id="ds-post">–</div></div>
+        <div class="stat"><div class="k">P(D | −): disease, given negative</div><div class="v small" id="ds-postneg">–</div></div>
+        <div class="stat"><div class="k">By counting: true positives / all positives</div><div class="v small wrap" id="ds-count">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Bayes' rule: P(+ | D) P(D) / [ P(+ | D) P(D) + P(+ | N) P(N) ]</div><div class="v small wrap" id="ds-work">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp1">
+  <h3>1. One in a thousand <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>1 in 1,000 has the disease</span><span>the test is right 95% of the time</span><button class="b link" data-lab="test" data-load='{"prev":0.001,"sens":0.95,"spec":0.95,"view":"grid","hi":"all"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Before you look at anything: a person picked at random tests positive. Is the probability that this person has the disease closer to 1 or closer to 0? Write down a number. Then press "Tested positive" and count the dots that are left.</p><details class="sol"><summary>Solution</summary><p>In whole people: about 1 of the 1,000 has the disease and tests positive, and about 50 of the 999 who do not have it test positive anyway. So about 51 people test positive and 1 of them has the disease: roughly 1 in 51, or 2%. The exact expected numbers are 0.95 true positives and 49.95 false positives, which gives 0.95/50.90 = 0.0187. The answer is much closer to 0 than to 1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Switch to "A tree". Read the four numbers at the ends of the branches, add the two that are positive tests, and divide. Then find the same numbers in the line labeled Bayes' rule.</p><details class="sol"><summary>Solution</summary><p>Per 1,000 people: 0.95 true positives, 0.05 false negatives, 49.95 false positives and 949.05 true negatives. Positive tests: 0.95 + 49.95 = 50.90, so P(+) = 0.0509. P(D | +) = 0.95/50.90 = 0.0187. Bayes' rule does the same sum with probabilities in place of people: (0.95 × 0.001) / (0.95 × 0.001 + 0.05 × 0.999) = 0.00095/0.05090 = 0.0187. The top of the fraction is one branch of the tree. The bottom is every branch that ends in a positive test.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>P(+ | D) = 0.95 and P(D | +) = 0.019 are different questions with very different answers. The first asks how the test behaves on people who have the disease. The second asks what a positive result says about the person. Swapping one for the other is the most common mistake made with conditional probabilities, and it is made by experts too: your slides show how a group of practicing doctors answered this same question.</p></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. How common the disease is <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>0.4%, 0.5% and 0.6% have the disease</span><span>the test is right 95% of the time</span><button class="b link" data-lab="test" data-load='{"prev":0.004,"sens":0.95,"spec":0.95,"view":"grid","hi":"pos"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>A test for cancer is 95 percent accurate on those who have it and on those who do not. Find the probability of cancer after a positive test, and after a negative test, when 0.4 percent of the population has cancer. Then move the top slider to 0.5 percent and to 0.6 percent.</p><details class="sol"><summary>Solution</summary><p>At 0.4%: P(D | +) = (0.95 × 0.004) / (0.95 × 0.004 + 0.05 × 0.996) = 0.0038/0.0536 = 0.0709, about 7.1%. P(D | −) = (0.05 × 0.004) / (0.05 × 0.004 + 0.95 × 0.996) = 0.0002/0.9464 = 0.00021, about 0.021%. At 0.5%: 8.72% and 0.026%. At 0.6%: 10.29% and 0.032%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A small rise in how common the disease is does a great deal to one of the two answers and almost nothing to the other. Which is which? Now push the top slider up: 5%, 10%, 50%.</p><details class="sol"><summary>Solution</summary><p>From 0.4% to 0.6% the probability of disease after a positive test rises by half, from 7.1% to 10.3%, while the probability after a negative test stays near 0.03%. At 5% a positive test leaves the probability at exactly 50%: 47.5 true positives against 47.5 false positives per 1,000. At 10% it is 67.9%, and at 50% it is 95%. Only when half the people tested have the disease does "95% accurate" mean a positive result is 95% likely to be right.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The same test is used to screen everyone in a city, and by a specialist on patients who arrive with symptoms. Is a positive result worth the same in both places?</p><details class="sol"><summary>Solution</summary><p>No. The test is the same but the starting probability is not. Among people screened at random the disease is rare, and most positives are false. Among patients with symptoms the disease is much more common before any test is run, so a positive result is much more likely to be true. What a test result says depends on who was tested: that is the P(D) in Bayes' rule, and it is as important as the accuracy of the test.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Which mistake matters <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>1 in 1,000 has the disease</span><span>improve one side of the test at a time</span><button class="b link" data-lab="test" data-load='{"prev":0.001,"sens":0.95,"spec":0.95,"view":"grid","hi":"pos"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>You can improve the test in one of two ways. Move the second slider to 100%, so that the test never misses the disease, and read P(D | +). Put it back at 95%. Then move the third slider to 99%, to 99.9% and to 100%, so that the test gives fewer and fewer false alarms.</p><details class="sol"><summary>Solution</summary><p>A test that never misses the disease: P(D | +) rises from 1.87% to 1.96%, almost no change. A test with 1% false positives in place of 5%: 8.68%. With 0.1%: 48.7%. With none: 100%. For a rare disease, nearly all the improvement comes from cutting false positives.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Explain the result with the dots: where do the positive tests come from?</p><details class="sol"><summary>Solution</summary><p>There are 999 people without the disease and 1 with it. Five percent of a very large group is far more people than 95 percent of a very small one: about 50 false positives against about 1 true positive. Catching the last 5% of the one sick person adds 0.05 of a person to the true positives. Halving the false-positive rate removes 25 people from the positives. The size of the two groups, not the two error rates, decides the answer.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. Test again <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>1 in 1,000 has the disease</span><span>a second and a third test on the same person</span><button class="b link" data-lab="test" data-load='{"prev":0.001,"sens":0.95,"spec":0.95,"view":"tree","hi":"pos"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The person tested positive. Press "It was positive": the probability of disease after that result, 1.87%, becomes the starting probability, and the panel now shows what a second test would say. Read P(D | +), then press "It was positive" again.</p><details class="sol"><summary>Solution</summary><p>After one positive test: 0.0187. After two: 0.2654. After three: 0.8729. Each result is fed back in as the new starting probability. A single positive result barely moves a 1-in-1,000 chance; three in a row move it to 87%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Restore the defaults, then press "It was positive" followed by "It was negative". Where does the probability end up?</p><details class="sol"><summary>Solution</summary><p>Back at 0.001. With a test that is equally accurate on both groups, one positive and one negative result cancel exactly. The order does not matter either: negative then positive gives the same answer.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Feeding one result into the next assumes that the second test's mistakes have nothing to do with the first test's mistakes. If whatever caused the first false positive is still there for the second test (the same lab error, the same medication), the two results are not independent, and the second one adds less than this calculation says.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>The weather forecaster</h2>
+<p>Tomorrow is sunny with probability 3/4 and cloudy with probability 1/4. A forecaster reports "Good" when she thinks it will be sunny and "Bad" when she thinks it will be cloudy. From her record, she says "Good" before 4 sunny days in 5, and "Bad" before 2 cloudy days in 3:</p>
+<div class="formula">
+  <p><span class="math">P(Sunny) = 3/4 &nbsp;&nbsp; P(Cloudy) = 1/4 &nbsp;&nbsp; P("Good" | Sunny) = 4/5 &nbsp;&nbsp; P("Bad" | Cloudy) = 2/3</span></p>
+</div>
+<p>Those are probabilities of a report given the weather. You hear the report and want the weather: P(Sunny | "Good") and P(Cloudy | "Bad"). The probability before the report is often called the <strong>prior</strong> and the probability after it the <strong>posterior</strong>.</p>
+<p>The panel draws all days as a square. Its width is split between sunny and cloudy days. Each column is split by how often each report comes. Hearing a report keeps only the blocks with that report in them.</p>
+
+<section class="lab" id="lab-report" aria-label="Interactive: the probability of sun before a forecaster's report, how often she is right, and the probability of sun after a Good or a Bad report">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="w-prior">P(Sunny), before any report</label>
+      <input type="range" id="w-prior" min="0" max="100" step="1" value="75" aria-label="Probability of a sunny day before the report">
+      <div class="hint"><span id="w-prior-v">0.750</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="w-pg">P("Good" | Sunny)</label>
+      <input type="range" id="w-pg" min="0" max="100" step="1" value="80" aria-label="Probability of a Good report before a sunny day">
+      <div class="hint"><span id="w-pg-v">0.800</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="w-pb">P("Bad" | Cloudy)</label>
+      <input type="range" id="w-pb" min="0" max="100" step="1" value="67" aria-label="Probability of a Bad report before a cloudy day">
+      <div class="hint"><span id="w-pb-v">0.667</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">The report you hear</span>
+      <div class="seg" role="group" aria-label="The report you hear" id="w-heard">
+        <button type="button" data-heard="good" aria-pressed="true">"Good"</button>
+        <button type="button" data-heard="bad">"Bad"</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Chart</span>
+      <div class="seg" role="group" aria-label="Which chart to show" id="w-chart">
+        <button type="button" data-chart="area" aria-pressed="true">All days as a square</button>
+        <button type="button" data-chart="curve">After against before</button>
+      </div>
+    </div>
+    <div class="statusline" id="w-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="w-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="w-title">All days, with the days of a "Good" report picked out</h3>
+      <canvas id="w-plot" class="mid" role="img" aria-label="Either a square split into sunny and cloudy days and then by report, or two curves giving the probability of sun after each report against the probability before it. The figures under the chart give the same information as text."></canvas>
+      <div class="legend" id="w-legend-area"><span><i class="blockkey h"></i>sunny days</span><span><i class="blockkey n"></i>cloudy days</span><span>the number in a block is the probability of that weather and that report together</span></div>
+      <div class="legend" id="w-legend-curve" hidden><span><i class="fit"></i>after "Good"</span><span><i class="truth"></i>after "Bad"</span><span>the dashed line is a report that changes nothing</span></div>
+      <div class="status two">
+        <div class="stat"><div class="k">P("Good")</div><div class="v" id="ws-pg">–</div></div>
+        <div class="stat"><div class="k">P("Bad")</div><div class="v" id="ws-pb">–</div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">P(Sunny | "Good")</div><div class="v fit" id="ws-sg">–</div></div>
+        <div class="stat"><div class="k">P(Cloudy | "Good")</div><div class="v" id="ws-cg">–</div></div>
+        <div class="stat"><div class="k">P(Sunny | "Bad")</div><div class="v" id="ws-sb">–</div></div>
+        <div class="stat"><div class="k">P(Cloudy | "Bad")</div><div class="v truth" id="ws-cb">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Bayes' rule for the report you hear</div><div class="v small wrap" id="ws-work">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp5">
+  <h3>5. Good and Bad <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(Sunny) = 3/4</span><span>P("Good" | Sunny) = 4/5</span><span>P("Bad" | Cloudy) = 2/3</span><button class="b link" data-lab="report" data-load='{"prior":0.75,"pg":0.8,"pb":0.6666666667,"heard":"good","chart":"area"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Find the probability that it will be sunny after a report of "Good". Then press "Bad" and find the probability that it will be cloudy after a report of "Bad". Work each one from the four numbers you were given before reading it off the panel.</p><details class="sol"><summary>Solution</summary><p>P(Sunny | "Good") = (4/5 × 3/4) / (4/5 × 3/4 + 1/3 × 1/4) = 0.6000/0.6833 = 0.878. The 1/3 is P("Good" | Cloudy) = 1 − 2/3. P(Cloudy | "Bad") = (2/3 × 1/4) / (2/3 × 1/4 + 1/5 × 3/4) = 0.1667/0.3167 = 0.526. The 1/5 is P("Bad" | Sunny) = 1 − 4/5.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>What is the probability of hearing "Good"? Of hearing "Bad"? Find them in the work you have already done.</p><details class="sol"><summary>Solution</summary><p>They are the two denominators. P("Good") = 0.6000 + 0.0833 = 0.683: a "Good" report comes with a sunny day or with a cloudy one. P("Bad") = 0.1667 + 0.1500 = 0.317. The two add up to 1, because the reports are complements.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The forecaster says "Bad" before two cloudy days in three. Yet after a "Bad" report the probability of cloud is only 0.53, barely better than a coin flip. Why?</p><details class="sol"><summary>Solution</summary><p>Because sunny days are three times as common as cloudy ones. She is wrong about a sunny day only 1 time in 5, but there are so many sunny days that those mistakes (0.15 of all days) are nearly as numerous as her correct calls on cloudy days (0.167 of all days). It is the diagnostic test again: when the thing you are looking for is uncommon, false alarms from the common case crowd it out. The report still helps. Before it, the probability of cloud was 0.25; after "Bad" it is 0.53.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. A report worth nothing, and a report worth everything <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>P(Sunny) = 3/4</span><span>change how often she is right</span><button class="b link" data-lab="report" data-load='{"prior":0.75,"pg":0.5,"pb":0.5,"heard":"good","chart":"area"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings give a forecaster who is right half the time whatever the weather. Read P(Sunny | "Good") and P(Sunny | "Bad"). Then set P("Good" | Sunny) to 0.80 and P("Bad" | Cloudy) to 0.20, and read them again. Then set both to 1.</p><details class="sol"><summary>Solution</summary><p>Right half the time: 0.75 after "Good" and 0.75 after "Bad", the same as before any report. With 0.80 and 0.20: again 0.75 and 0.75. This forecaster says "Good" on 80% of days whether it will be sunny or cloudy, so her report carries no information about the weather even though she is "right 80% of the time on sunny days". With both at 1: 1.000 after "Good" and 0.000 after "Bad". A perfect report leaves no doubt.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Put the three sliders back with "Restore default values" and switch the chart to "After against before". The dashed diagonal is where a report changes nothing. Move P(Sunny) from 0 to 1 and watch the two dots.</p><details class="sol"><summary>Solution</summary><p>The "Good" curve lies above the diagonal and the "Bad" curve below it: a "Good" report always raises the probability of sun and a "Bad" one always lowers it. With P(Sunny) = 0.5 the two are 0.706 and 0.231; at 0.25 they are 0.444 and 0.091; at 0.9 they are 0.956 and 0.730. At the two ends, 0 and 1, both curves meet the diagonal: if you were already certain, no report moves you. The better the forecaster, the further the curves bow away from the diagonal.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A report is informative only if it comes more often in one state of the world than in the other. What matters is the comparison of P("Good" | Sunny) with P("Good" | Cloudy), not how large either one is. Unit 6 puts a price on this: what a report is worth depends on how far it can move a decision.</p></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Fake coins</h2>
+<p>There are two coins. One is real, with a heads side and a tails side. The other is a fake with heads on both sides. You close your eyes, take one of the two at random, and flip it. It lands heads. What is the probability that the coin you flipped is the fake?</p>
+<p>Many people say one half: there were two coins and you took one at random. But you have learned something since then. The coin showed heads, and the fake does that more often than the real coin.</p>
+<p>The panel shows every coin with both of its faces. Set how many coins of each kind there are and which face you saw.</p>
+
+<section class="lab" id="lab-coins" aria-label="Interactive: a collection of real coins, coins with two heads and coins with two tails; one is picked and flipped, and the panel gives the probability that it is a fake given the face it shows">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="n-real">Real coins (heads and tails)</label>
+      <input type="range" id="n-real" min="0" max="10" step="1" value="1" aria-label="Number of real coins">
+      <div class="hint"><span id="n-real-v">1</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="n-hh">Fake coins with two heads</label>
+      <input type="range" id="n-hh" min="0" max="10" step="1" value="1" aria-label="Number of coins with two heads">
+      <div class="hint"><span id="n-hh-v">1</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="n-tt">Fake coins with two tails</label>
+      <input type="range" id="n-tt" min="0" max="10" step="1" value="0" aria-label="Number of coins with two tails">
+      <div class="hint"><span id="n-tt-v">0</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">The flip shows</span>
+      <div class="seg" role="group" aria-label="The face the flip shows" id="n-face">
+        <button type="button" data-face="H" aria-pressed="true">Heads</button>
+        <button type="button" data-face="T">Tails</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="n-k">Flips of the same coin, all showing that face</label>
+      <input type="range" id="n-k" min="1" max="10" step="1" value="1" aria-label="Number of flips of the same coin, all showing the same face">
+      <div class="hint"><span id="n-k-v">1</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="n-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="n-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="n-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="n-sim">Pick a coin and flip it, 10,000 times</button></div>
+    <div class="statusline" id="n-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="n-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="n-title">The coins, with both faces of each</h3>
+      <div class="coinrow" id="n-coins" role="img" aria-label="Each coin drawn as a pair of faces. Faces that match the face you saw are filled in. The figures underneath give the same information as text."></div>
+      <div class="legend"><span><i class="blockkey h"></i>a face on a real coin that could be the one you see</span><span><i class="blockkey n"></i>a face on a fake coin that could be the one you see</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">P(the flip shows this)</div><div class="v" id="ns-pobs">–</div></div>
+        <div class="stat"><div class="k">P(fake | what it showed)</div><div class="v mean small" id="ns-fake">–</div></div>
+        <div class="stat"><div class="k">P(real | what it showed)</div><div class="v fit small" id="ns-real">–</div></div>
+        <div class="stat"><div class="k" id="ns-samek">P(the coin has two heads | it showed heads)</div><div class="v" id="ns-same">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Faces that could be the one you see</div><div class="v small wrap" id="ns-faces">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Bayes' rule: P(shows it | fake) P(fake) / [ P(shows it | fake) P(fake) + P(shows it | real) P(real) ], counting only fakes that can show it</div><div class="v small wrap" id="ns-work">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Simulated: 10,000 picks, one flip each</div><div class="v small wrap" id="ns-sim">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. Two coins <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>1 real coin</span><span>1 coin with two heads</span><span>the flip shows heads</span><span>seed 123</span><button class="b link" data-lab="coins" data-load='{"l":1,"m":1,"n":0,"face":"H","k":1,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Write down what you know: P(F), P(R), P(H | F) and P(H | R). Use Bayes' rule to find P(F | H). Then check it by counting the faces that are picked out on the panel.</p><details class="sol"><summary>Solution</summary><p>P(F) = P(R) = 1/2, P(H | F) = 1 and P(H | R) = 1/2. P(F | H) = (1 × 1/2) / (1 × 1/2 + 1/2 × 1/2) = (1/2)/(3/4) = 2/3. By counting: the two coins have four faces, each equally likely to be the one facing up. Three of them are heads. Seeing heads rules out the one tails face, and two of the three heads that remain belong to the fake: 2/3.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Press "Pick a coin and flip it, 10,000 times". How many flips showed heads, and what share of those were the fake coin? Then press "Tails" under "The flip shows".</p><details class="sol"><summary>Solution</summary><p>With seed 123, 7,403 of the 10,000 flips showed heads (the probability is 3/4), and 4,987 of those were the fake: 0.674, close to 2/3. If the flip shows tails the coin is certainly real, since the fake has no tails: P(F | T) = 0.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>"I took one of two coins at random, so it is 50-50" answers a different question: the probability of the fake before the flip. The flip is evidence. An answer that ignores the evidence is an unconditional probability standing in for a conditional one.</p></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Six coins <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>3 real coins</span><span>2 with two heads</span><span>1 with two tails</span><span>seed 123</span><button class="b link" data-lab="coins" data-load='{"l":3,"m":2,"n":1,"face":"H","k":1,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>One of the six coins is picked at random and flipped. It shows heads. What is the probability that it is a fake? Then suppose it shows tails: what is the probability that it is real, and that it is a fake?</p><details class="sol"><summary>Solution</summary><p>Heads: only the two-headed fakes can show it. P(fake | H) = (1 × 2/6) / (1 × 2/6 + 1/2 × 3/6) = (2/6)/(3.5/6) = 4/7 = 0.571. By faces: 7 of the 12 faces are heads, and 4 of the 7 are on fake coins. Tails: only the two-tailed fake can show it. P(real | T) = (1/2 × 3/6) / (1/2 × 3/6 + 1 × 1/6) = 1.5/2.5 = 3/5 = 0.6, and P(fake | T) = 2/5 = 0.4. By faces: 5 tails, 3 on real coins and 2 on the fake.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With l real coins, m coins with two heads and n with two tails, what is P(fake | heads)? Test your formula on the panel with a few settings, and say why n is not in it.</p><details class="sol"><summary>Solution</summary><p>P(fake | H) = m / (m + l/2) = 2m / (l + 2m). There are 2m heads faces on fake coins and l heads faces on real coins. With l = 3 and m = 2 it gives 4/7; with l = 1 and m = 1 it gives 2/3. The number of two-tailed coins changes how often heads comes up, but once heads has come up a two-tailed coin is ruled out, so n drops out of the answer.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Heads again and again <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>1 real coin, 1 with two heads</span><span>the same coin flipped 1, 2, 3 and 5 times</span><button class="b link" data-lab="coins" data-load='{"l":1,"m":1,"n":0,"face":"H","k":1,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>You flip the coin you took a second time, and it shows heads again. Move "Flips of the same coin" to 2, then 3, then 5.</p><details class="sol"><summary>Solution</summary><p>P(fake) after one head is 0.667; after two, 0.800; after three, 0.889; after five, 0.970. A real coin shows heads k times in a row with probability (1/2)<sup>k</sup>, so each further head halves the weight on the real coin: P(fake | k heads) = 1 / (1 + (1/2)<sup>k</sup>).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Now make the fake rare: 9 real coins and 1 with two heads. How convincing is one head? Five?</p><details class="sol"><summary>Solution</summary><p>One head moves the probability of the fake from 0.10 to 0.182. Five heads in a row move it to 0.780. The evidence is the same as before, but it starts from a lower probability. Strong evidence and a low starting probability pull against each other, as they did with the diagnostic test.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Keep or switch</h2>
+<p>A game show has three doors. Behind one is a car; behind the other two, goats. You choose a door. The host, who knows where the car is, opens one of the other two doors and shows you a goat. You may keep your door or switch to the other closed door. Should you switch? This is known as the Monty Hall problem, after the host of the television show it comes from.</p>
+<p>Let C be the event that your first choice was the car, with P(C) = 1/3, and G the event that it was a goat, with P(G) = 2/3. Split the event W, winning, in two:</p>
+<div class="formula">
+  <p><span class="math">P(W) = P(W | C) P(C) + P(W | G) P(G) = P(W | C) × 1/3 + P(W | G) × 2/3</span></p>
+</div>
+<p>The two conditional probabilities depend on your strategy. Play a few rounds by hand, then let the panel play a thousand.</p>
+
+<section class="lab" id="lab-monty" aria-label="Interactive: a game with several doors and one car. Play by hand, or simulate many plays, and compare how often keeping the first door and switching win">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="m-doors">Doors</label>
+      <select id="m-doors"><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="10">10</option><option value="100">100</option></select>
+      <div class="hint">The host opens every door but yours and one other.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">The host</span>
+      <div class="seg wrapseg" role="group" aria-label="What the host knows" id="m-host">
+        <button type="button" data-host="knows" aria-pressed="true">Knows where the car is</button>
+        <button type="button" data-host="random">Opens doors at random</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-plays">Plays to simulate</label>
+      <select id="m-plays"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="m-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="m-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="m-lock"> Lock seed</label>
+      </div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="m-run">Simulate</button></div>
+    <div class="statusline" id="m-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="m-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Play by hand</h3>
+      <p class="playmsg" id="m-msg" aria-live="polite">Choose one of the 3 doors.</p>
+      <div class="doors" id="m-doorsrow" role="group" aria-label="The doors. Press one to choose it."></div>
+      <div class="playrow">
+        <button class="b" type="button" id="m-stay" disabled>Keep my door</button>
+        <button class="b" type="button" id="m-switch" disabled>Switch</button>
+        <button class="b link" type="button" id="m-next">Play again</button>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Your plays so far</div><div class="v small wrap" id="ms-hand">–</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 id="m-title">3 doors: the share of plays won</h3>
+      <canvas id="m-plot" class="mid" role="img" aria-label="Two lines showing the share of simulated plays won so far by keeping the first door and by switching, against the number of plays, with dashed lines at the two probabilities. The figures under the chart give the same information as text."></canvas>
+      <div class="legend"><span><i class="fit"></i>switch</span><span><i class="truth"></i>keep the first door</span><span>dashed: the probabilities</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">Plays counted</div><div class="v small" id="ms-kept">–</div></div>
+        <div class="stat"><div class="k">Won by keeping</div><div class="v truth small" id="ms-stay">–</div></div>
+        <div class="stat"><div class="k">Won by switching</div><div class="v fit small" id="ms-sw">–</div></div>
+        <div class="stat"><div class="k">The probabilities</div><div class="v small wrap" id="ms-exact">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp10">
+  <h3>10. Three doors <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>3 doors</span><span>the host knows</span><span>1,000 plays, seed 123</span><button class="b link" data-lab="monty" data-load='{"d":3,"host":"knows","plays":1000,"seed":123,"lock":true,"sim":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Play ten rounds by hand keeping your door, and ten switching. Then read the simulation: of 1,000 plays, how many does each strategy win? Change "Plays to simulate" to 10,000 and press "Simulate".</p><details class="sol"><summary>Solution</summary><p>Twenty rounds by hand are too few to settle it, though switching will usually be ahead. With seed 123, in 1,000 plays keeping wins 314 (0.314) and switching wins 686 (0.686). In 10,000 plays: 3,315 (0.3315) and 6,685 (0.6685). The shares settle on 1/3 and 2/3.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Fill in P(W | C) and P(W | G) for each strategy and compute P(W).</p><details class="sol"><summary>Solution</summary><p>Keep the first door: if it hid the car you win for certain, and if it hid a goat you lose for certain. P(W) = 1 × 1/3 + 0 × 2/3 = 1/3. Switch: if your first door hid the car you switch away from it and lose. If it hid a goat, the host has opened the other goat's door, because he never opens the car's, so the door you switch to has the car. P(W) = 0 × 1/3 + 1 × 2/3 = 2/3. Switching doubles the probability of winning.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In every simulated play, exactly one of the two strategies wins. Why? And why is "two doors are left, so it is 50-50" wrong?</p><details class="sol"><summary>Solution</summary><p>After the host opens a door, the car is behind your door or behind the other closed one, so one strategy wins and the other loses, and their probabilities add up to 1. They are not equal, because the two doors got there differently. Yours was chosen blind, with a 1 in 3 chance. The other one was left closed by someone who knew where the car was. "50-50" uses the probabilities from before the host acted and ignores what his choice of door tells you.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. Ten doors, a hundred doors <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>10 doors, then 100</span><span>the host knows</span><span>1,000 plays, seed 123</span><button class="b link" data-lab="monty" data-load='{"d":10,"host":"knows","plays":1000,"seed":123,"lock":true,"sim":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Now there are ten doors and still one car. You choose one. The host opens eight of the other nine, all goats, leaving your door and one other. Play it once by hand. Was your first choice more likely to be right or wrong? Read the simulation, then choose 100 doors and press "Simulate".</p><details class="sol"><summary>Solution</summary><p>With ten doors your first choice is right 1 time in 10. With seed 123, keeping wins 92 of 1,000 plays (0.092) and switching wins 908 (0.908); the probabilities are 1/10 and 9/10. With 100 doors, keeping wins 6 of 1,000 (0.006) and switching 994 (0.994); the probabilities are 1/100 and 99/100.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Use the hundred doors to explain the three.</p><details class="sol"><summary>Solution</summary><p>You pick one door of 100. The host, who knows where the car is, opens 98 doors and carefully leaves one shut. Either you picked the car at the start (1 chance in 100) or the door he left shut has it (99 in 100). Nobody feels that this is 50-50. Three doors work the same way: P(W) by switching is the probability that the first choice was wrong, (d − 1)/d, which is 2/3 when d = 3.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. A host who does not know <span class="tag-ext">Extension</span></h3>
+  <div class="settings"><span>3 doors</span><span>the host opens a door at random</span><span>10,000 plays, seed 123</span><button class="b link" data-lab="monty" data-load='{"d":3,"host":"random","plays":10000,"seed":123,"lock":true,"sim":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Suppose the host does not know where the car is and opens one of the other two doors at random. Sometimes he shows the car, and that play is thrown out. Among the plays where he happens to show a goat, how often does switching win?</p><details class="sol"><summary>Solution</summary><p>With seed 123, 6,708 of the 10,000 plays count (the probability that the car is not shown is 2/3). Keeping wins 3,315 of them (0.494) and switching 3,393 (0.506). Each strategy wins half the time.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>What you see is the same in both versions of the game: you chose a door, another was opened, and it had a goat. Why are the answers different?</p><details class="sol"><summary>Solution</summary><p>Because how the door came to be opened is part of the information. A host who knows will show a goat whatever you chose, so seeing a goat tells you nothing new about your own door, and it stays at 1/3. A host who opens at random shows a goat for certain if you chose the car but only half the time if you chose a goat, so seeing a goat is evidence that you chose the car. By Bayes' rule, P(C | goat shown) = (1 × 1/3) / (1 × 1/3 + 1/2 × 2/3) = 1/2. To condition on an event you need to know the process that produced it, not only what was seen.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Knows or guesses</h2>
+<p>On a multiple-choice test each question has m answers to choose from. A student either knows the answer, and chooses it, or does not know and guesses at random among the m choices. Let p be the probability that the student knows the answer to a question. The student answers a question correctly. What is the probability that the student knew the answer?</p>
+
+<section class="lab" id="lab-guess" aria-label="Interactive: a student who knows an answer with some probability and otherwise guesses among several choices; the panel gives the probability of a correct answer and the probability that a correct answer was known">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="g-p">p, the probability that the student knows</label>
+      <input type="range" id="g-p" min="0" max="100" step="1" value="60" aria-label="Probability that the student knows the answer">
+      <div class="hint">p = <span id="g-p-v">0.60</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-m">m, the number of choices</label>
+      <input type="range" id="g-m" min="2" max="10" step="1" value="4" aria-label="Number of answers to choose from">
+      <div class="hint">m = <span id="g-m-v">4</span></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="g-n">n, the number of questions on the test</label>
+      <input type="range" id="g-n" min="5" max="100" step="5" value="20" aria-label="Number of questions on the test">
+      <div class="hint">n = <span id="g-n-v">20</span></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Chart</span>
+      <div class="seg" role="group" aria-label="Which chart to show" id="g-chart">
+        <button type="button" data-chart="area" aria-pressed="true">As a square</button>
+        <button type="button" data-chart="curve">Against p</button>
+      </div>
+    </div>
+    <div class="statusline" id="g-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="g-reset">Restore default values</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="g-title">All questions, with the correct answers picked out</h3>
+      <canvas id="g-plot" class="mid" role="img" aria-label="Either a square split into questions the student knows and does not know and then by whether the answer is correct, or a curve giving the probability that a correct answer was known against the probability of knowing. The figures under the chart give the same information as text."></canvas>
+      <div class="legend" id="g-legend-area"><span><i class="blockkey h"></i>questions the student knows</span><span><i class="blockkey n"></i>questions the student does not know</span></div>
+      <div class="legend" id="g-legend-curve" hidden><span><i class="fit"></i>with m choices; the faint curves are 2 and 10 choices</span><span>the dashed line is a correct answer that says nothing</span></div>
+      <div class="status">
+        <div class="stat"><div class="k">P(correct | does not know)</div><div class="v small" id="gs-guess">–</div></div>
+        <div class="stat"><div class="k">P(correct)</div><div class="v small wrap" id="gs-pc">–</div></div>
+        <div class="stat"><div class="k">P(knows | correct)</div><div class="v fit small" id="gs-post">–</div></div>
+        <div class="stat"><div class="k">P(knows | wrong)</div><div class="v small">0</div></div>
+      </div>
+      <div class="status two">
+        <div class="stat"><div class="k">Questions correct on average, of n</div><div class="v small wrap" id="gs-score">–</div></div>
+        <div class="stat"><div class="k">Correct on average by guessing every question</div><div class="v small" id="gs-all">–</div></div>
+      </div>
+      <div class="status one">
+        <div class="stat"><div class="k">Bayes' rule: P(correct | knows) p / [ P(correct | knows) p + P(correct | does not know) (1 − p) ]</div><div class="v small wrap" id="gs-work">–</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp13">
+  <h3>13. What a correct answer says <span class="tag-core">Core</span></h3>
+  <div class="settings"><span>p = 0.6</span><span>4 choices</span><span>20 questions</span><button class="b link" data-lab="guess" data-load='{"p":0.6,"m":4,"n":20,"chart":"area"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>What is the probability of a correct answer given that the student does not know? What is the probability that the student knew, given a correct answer? Work both with p = 0.6 and m = 4, then write the second one in terms of p and m.</p><details class="sol"><summary>Solution</summary><p>A student who does not know picks one of m answers at random: P(correct | does not know) = 1/m = 0.25. P(correct) = 0.6 × 1 + 0.4 × 0.25 = 0.70. P(knows | correct) = (1 × 0.6)/0.70 = 0.857. In general, P(knows | correct) = p / (p + (1 − p)/m) = mp / (mp + 1 − p).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Move m to 2 (true or false) and to 10. Then set m back to 4 and p to 0.2. Switch the chart to "Against p" to see all of it at once.</p><details class="sol"><summary>Solution</summary><p>With p = 0.6: 0.750 for two choices, 0.857 for four, 0.9375 for ten. The more choices, the harder it is to be right by luck, and the more a correct answer says. With m = 4 and p = 0.2 a correct answer is only 50% likely to have been known: a student who knows little gets most of their correct answers by guessing. Every curve lies above the dashed diagonal, so a correct answer always raises the probability that the student knew.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>If the test has n questions, how many would a student get right, on average, by guessing every one? How many does the student of this experiment get right on average?</p><details class="sol"><summary>Solution</summary><p>Guesses on different questions do not affect one another, and each is right with probability 1/m, so on average n/m are right: 20/4 = 5. The student who knows 60% of the answers gets 20 × 0.70 = 14 right on average: 12 known and 2 lucky. "On average" is the idea of expected value. Unit 6 uses it to value decisions and Unit 7 defines it.</p></details></div>
+</div>
+
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2: a disease strikes 1 person in 1,000 and a test is wrong 5% of the time on both groups. Find the probability of disease given a positive test twice, once by counting 1,000 people and once with Bayes' rule. Then give the probability after a positive and after a negative test when 0.4%, 0.5% and 0.6% of people have the disease, and say what changes and what does not.<details class="sol"><summary>Solution</summary><p>By counting: about 1 true positive and about 50 false positives per 1,000, so about 1/51 or 2%. By Bayes' rule: (0.95 × 0.001) / (0.95 × 0.001 + 0.05 × 0.999) = 0.0187. At 0.4%, 0.5% and 0.6%: 7.09%, 8.72% and 10.29% after a positive test, and 0.021%, 0.026% and 0.032% after a negative one. A small rise in how common the disease is raises the probability after a positive test a good deal; the probability after a negative test stays about the same.</p></details></li>
+  <li>From experiment 3: with the disease at 1 in 1,000, which improves the test more, never missing the disease or cutting false positives from 5% to 1%? Give both numbers and explain the difference with the sizes of the two groups.<details class="sol"><summary>Solution</summary><p>Never missing the disease moves P(D | +) from 1.87% to 1.96%. Cutting false positives to 1% moves it to 8.68%. Of 1,000 people, 999 do not have the disease, so even a small false-positive rate yields far more positives (about 50, then about 10) than the single person who has it. The false positives of the large group swamp the true positives of the small one.</p></details></li>
+  <li>From experiments 5 and 6: with P(Sunny) = 3/4, P("Good" | Sunny) = 4/5 and P("Bad" | Cloudy) = 2/3, find P(Sunny | "Good"), P(Cloudy | "Bad"), P("Good") and P("Bad"). Then describe a forecaster whose report is worth nothing, and say how you can tell from the two conditional probabilities.<details class="sol"><summary>Solution</summary><p>P(Sunny | "Good") = 0.6000/0.6833 = 0.878. P(Cloudy | "Bad") = 0.1667/0.3167 = 0.526. P("Good") = 0.683 and P("Bad") = 0.317. A report is worth nothing when it is as likely in one kind of weather as in the other: P("Good" | Sunny) = P("Good" | Cloudy), for example 0.5 and 0.5, or 0.8 and 0.8 (which is P("Bad" | Cloudy) = 0.2). Then the probability of sun after either report equals the probability before it, 0.75.</p></details></li>
+  <li>From experiments 7 and 8: one real coin and one coin with two heads; the flip shows heads. Find P(fake | heads) with Bayes' rule and by counting faces. Then with 3 real coins, 2 with two heads and 1 with two tails, find P(fake | heads), P(real | tails) and P(fake | tails), and give the formula for P(fake | heads) with l, m and n coins.<details class="sol"><summary>Solution</summary><p>Two coins: (1 × 1/2) / (1 × 1/2 + 1/2 × 1/2) = 2/3. Of the three heads faces, two are on the fake. Six coins: P(fake | H) = (2/6) / (2/6 + 1/2 × 3/6) = 4/7 = 0.571; P(real | T) = (1/2 × 3/6) / (1/2 × 3/6 + 1/6) = 3/5 = 0.6; P(fake | T) = 2/5 = 0.4. In general P(fake | H) = 2m / (l + 2m).</p></details></li>
+  <li>From experiments 10 and 11: write P(W) = P(W | C) P(C) + P(W | G) P(G) for keeping and for switching with three doors, and report the simulated shares. Then give both probabilities for 10 and for 100 doors.<details class="sol"><summary>Solution</summary><p>Keep: 1 × 1/3 + 0 × 2/3 = 1/3. Switch: 0 × 1/3 + 1 × 2/3 = 2/3. Simulated with seed 123 over 1,000 plays: 0.314 and 0.686. With 10 doors: 1/10 and 9/10 (simulated 0.092 and 0.908). With 100 doors: 1/100 and 99/100 (simulated 0.006 and 0.994). Switching wins whenever the first choice was wrong, and the first choice is usually wrong.</p></details></li>
+  <li>From experiment 13: with p = 0.6 and four choices, find P(correct | does not know), P(correct) and P(knows | correct). Give P(knows | correct) in terms of p and m, and the average number correct out of n for a student who guesses every question.<details class="sol"><summary>Solution</summary><p>P(correct | does not know) = 1/4. P(correct) = 0.6 + 0.4 × 0.25 = 0.70. P(knows | correct) = 0.6/0.70 = 0.857. In general mp / (mp + 1 − p). A student who guesses every question gets n/m right on average: 5 of 20.</p></details></li>
+</ol>
+
+<h3 id="checklist">Submission checklist</h3>
+<ul class="chk">
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
+  <li>For every problem: the list of what is known, each probability marked as unconditional or as conditional on what, and the probability that is asked for.</li>
+  <li>For every use of Bayes' rule: the top of the fraction, the two terms underneath, and the result.</li>
+  <li>One screenshot of the Part 1 panel with "Tested positive" picked out, and a sentence on what the dots show.</li>
+  <li>If you worked from the scripts or the Excel steps instead of the page, the script or workbook itself.</li>
+</ul>
+<div class="cmp-wrap"><table class="cmp rubric">
+  <thead><tr><th>Criterion</th><th>What a strong submission does</th></tr></thead>
+  <tbody>
+    <tr><td>Correct numbers</td><td>Matches the checkpoints, or reports its own seed for the simulated plays. Gives each probability between 0 and 1 with enough decimals to tell small ones apart.</td></tr>
+    <tr><td>Reasoning</td><td>Keeps P(A | B) and P(B | A) apart. Starts from the probability before the evidence. Counts every way the evidence could have arisen in the denominator.</td></tr>
+    <tr><td>Use of the panels</td><td>Quotes what was read from the page: the people on the grid or tree, the blocks of the square, the faces of the coins, the share of plays won.</td></tr>
+    <tr><td>Communication</td><td>Says in words what each probability is the probability of, given what, and what a decision-maker should take from it.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="scripts">Replicate this activity: R, Python and Excel</h2>
+<p>The R and Python scripts do what this page does: apply Bayes' rule to the diagnostic test, the forecaster, the coins and the student who knows or guesses; count the test results in 1,000 people; and simulate the coins and the game with the doors. Everything that is computed from a formula matches the page exactly; the simulations match in behavior, not digit for digit, because the random generators differ.</p>
+<p>No data file is needed.</p>
+<div class="seg code-seg" role="group" aria-label="Choose R, Python or Excel">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+  <button type="button" data-lang="xl" aria-pressed="false">Excel</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>U05_bayes_rule.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  UNIT 5 LAB: CONDITIONAL PROBABILITY AND BAYES' RULE               ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+options(scipen = 999)                                 #PRINT SMALL NUMBERS AS DECIMALS
+
+#BAYES' RULE FOR TWO HYPOTHESES, H AND NOT H, AND A SIGNAL.
+#prior = P(H); hit = P(signal | H); fa = P(signal | not H).
+#RETURNS P(signal) AND P(H | signal).
+bayes &lt;- function(prior, hit, fa) {
+  p_signal &lt;- hit * prior + fa * (1 - prior)          #THE SIGNAL COMES WITH H OR WITHOUT IT
+  c(p_signal = p_signal, posterior = hit * prior / p_signal)
+}
+
+###########################################################################
+##STEP 1 (PART 1): A DIAGNOSTIC TEST.                                    ##
+###########################################################################
+
+#EXPERIMENT 1: ONE IN A THOUSAND, BY COUNTING 1,000 PEOPLE AND BY BAYES' RULE
+people &lt;- 1000
+sick &lt;- people * 0.001; well &lt;- people - sick
+true_pos &lt;- sick * 0.95; false_pos &lt;- well * 0.05
+c(true_pos = true_pos, false_pos = false_pos, share = true_pos / (true_pos + false_pos))   #0.95, 49.95, 0.0187
+bayes(0.001, 0.95, 0.05)                              #P(+) = 0.0509 AND P(D | +) = 0.0187
+
+#EXPERIMENT 2: HOW COMMON THE DISEASE IS
+prev &lt;- c(0.004, 0.005, 0.006)
+after_pos &lt;- sapply(prev, function(p) bayes(p, 0.95, 0.05)[["posterior"]])
+after_neg &lt;- sapply(prev, function(p) bayes(p, 0.05, 0.95)[["posterior"]])   #A NEGATIVE TEST IS THE SIGNAL: P(- | D) = 0.05, P(- | N) = 0.95
+round(rbind(prev, after_pos, after_neg), 5)           #0.0709, 0.0872, 0.1029 AND 0.00021, 0.00026, 0.00032
+sapply(c(0.05, 0.10, 0.50), function(p) bayes(p, 0.95, 0.05)[["posterior"]])   #0.50, 0.679, 0.95
+p &lt;- seq(0.001, 0.5, by = 0.001)
+plot(p, 0.95 * p / (0.95 * p + 0.05 * (1 - p)), type = "l", xlab = "share of people who have the disease", ylab = "P(disease | positive test)")
+
+#EXPERIMENT 3: WHICH MISTAKE MATTERS
+bayes(0.001, 1.00, 0.05)[["posterior"]]               #A TEST THAT NEVER MISSES THE DISEASE: 0.0196
+bayes(0.001, 0.95, 0.01)[["posterior"]]               #1% FALSE POSITIVES: 0.0868
+bayes(0.001, 0.95, 0.001)[["posterior"]]              #0.1% FALSE POSITIVES: 0.4874
+
+#EXPERIMENT 4: TEST AGAIN. EACH RESULT BECOMES THE NEXT STARTING PROBABILITY
+prob &lt;- 0.001
+for (test in 1:3) { prob &lt;- bayes(prob, 0.95, 0.05)[["posterior"]]; print(round(prob, 4)) }   #0.0187, 0.2654, 0.8729
+bayes(bayes(0.001, 0.95, 0.05)[["posterior"]], 0.05, 0.95)[["posterior"]]   #POSITIVE THEN NEGATIVE: BACK TO 0.001
+
+###########################################################################
+##STEP 2 (PART 2): THE WEATHER FORECASTER.                               ##
+###########################################################################
+
+#EXPERIMENT 5: P(Sunny) = 3/4, P("Good" | Sunny) = 4/5, P("Bad" | Cloudy) = 2/3
+bayes(3/4, 4/5, 1 - 2/3)                              #P("Good") = 0.6833 AND P(Sunny | "Good") = 0.8780
+bayes(1/4, 2/3, 1 - 4/5)                              #P("Bad") = 0.3167 AND P(Cloudy | "Bad") = 0.5263
+
+#EXPERIMENT 6: A REPORT WORTH NOTHING, AND A REPORT WORTH EVERYTHING
+bayes(0.75, 0.5, 0.5)[["posterior"]]                  #RIGHT HALF THE TIME: 0.75, THE SAME AS BEFORE THE REPORT
+bayes(0.75, 0.8, 0.8)[["posterior"]]                  #"GOOD" ON 80% OF DAYS WHATEVER THE WEATHER: 0.75 AGAIN
+bayes(0.75, 1, 0)[["posterior"]]                      #NEVER WRONG: 1
+before &lt;- seq(0, 1, by = 0.01)
+plot(before, 0.8 * before / (0.8 * before + (1/3) * (1 - before)), type = "l", xlab = "P(Sunny) before the report", ylab = "P(Sunny) after the report")
+lines(before, 0.2 * before / (0.2 * before + (2/3) * (1 - before)), lty = 2)   #AFTER "BAD"
+abline(0, 1, lty = 3)                                 #A REPORT THAT CHANGES NOTHING
+
+###########################################################################
+##STEP 3 (PART 3): FAKE COINS.                                           ##
+###########################################################################
+
+#EXPERIMENT 7: ONE REAL COIN AND ONE WITH TWO HEADS. THE FLIP SHOWS HEADS
+bayes(1/2, 1, 1/2)                                    #P(H) = 0.75 AND P(fake | H) = 0.6667
+set.seed(123)
+coin &lt;- sample(c("real", "fake"), 10000, replace = TRUE)
+face &lt;- ifelse(coin == "fake", "H", sample(c("H", "T"), 10000, replace = TRUE))
+table(coin, face)
+mean(coin[face == "H"] == "fake")                     #CLOSE TO 2/3
+
+#EXPERIMENT 8: THREE REAL COINS, TWO WITH TWO HEADS, ONE WITH TWO TAILS. COUNT THE FACES
+coins &lt;- data.frame(kind = c("real", "real", "real", "fake", "fake", "fake"),
+                    side1 = c("H", "H", "H", "H", "H", "T"), side2 = c("T", "T", "T", "H", "H", "T"))
+faces &lt;- data.frame(kind = rep(coins$kind, 2), face = c(coins$side1, coins$side2))   #12 FACES, EACH EQUALLY LIKELY TO BE THE ONE FACING UP
+table(faces$kind, faces$face)
+prop.table(table(faces$kind[faces$face == "H"]))      #GIVEN HEADS: FAKE 4/7 = 0.571, REAL 3/7
+prop.table(table(faces$kind[faces$face == "T"]))      #GIVEN TAILS: FAKE 2/5 = 0.4, REAL 3/5 = 0.6
+fake_given_heads &lt;- function(l, m) 2 * m / (l + 2 * m)   #l REAL COINS AND m WITH TWO HEADS
+c(fake_given_heads(3, 2), fake_given_heads(1, 1))     #0.571 AND 0.667
+
+#EXPERIMENT 9: HEADS AGAIN AND AGAIN
+k &lt;- c(1, 2, 3, 5)
+round(sapply(k, function(k) bayes(1/2, 1, 0.5^k)[["posterior"]]), 3)    #0.667, 0.800, 0.889, 0.970
+round(sapply(k, function(k) bayes(1/10, 1, 0.5^k)[["posterior"]]), 3)   #NINE REAL COINS AND ONE FAKE: 0.182, 0.308, 0.471, 0.780
+
+###########################################################################
+##STEP 4 (PART 4): KEEP OR SWITCH.                                       ##
+###########################################################################
+
+#THE GAME, PLAYED MANY TIMES. THE HOST OPENS EVERY DOOR BUT YOURS AND ONE OTHER.
+monty &lt;- function(plays, doors = 3, host_knows = TRUE) {
+  car &lt;- sample(doors, plays, replace = TRUE)
+  pick &lt;- sample(doors, plays, replace = TRUE)
+  other &lt;- (pick - 1 + sample(doors - 1, plays, replace = TRUE)) %% doors + 1   #A DOOR THAT IS NOT YOURS, AT RANDOM
+  if (host_knows) other[pick != car] &lt;- car[pick != car]                       #A HOST WHO KNOWS LEAVES THE CAR'S DOOR SHUT
+  counted &lt;- car == pick | car == other               #PLAYS IN WHICH THE HOST DID NOT SHOW THE CAR
+  round(c(counted = sum(counted), keep = mean(pick[counted] == car[counted]), switch = mean(other[counted] == car[counted])), 4)
+}
+
+#EXPERIMENT 10: THREE DOORS
+set.seed(123)
+monty(10000)                                          #KEEP CLOSE TO 1/3, SWITCH CLOSE TO 2/3
+c(keep = 1 * 1/3 + 0 * 2/3, switch = 0 * 1/3 + 1 * 2/3)   #P(W) = P(W | C) P(C) + P(W | G) P(G)
+
+#EXPERIMENT 11: TEN DOORS, A HUNDRED DOORS
+monty(10000, doors = 10)                              #CLOSE TO 0.1 AND 0.9
+monty(10000, doors = 100)                             #CLOSE TO 0.01 AND 0.99
+
+#EXPERIMENT 12: A HOST WHO DOES NOT KNOW
+monty(10000, host_knows = FALSE)                      #ABOUT 6,667 PLAYS COUNT; KEEP AND SWITCH BOTH CLOSE TO 1/2
+bayes(1/3, 1, 1/2)                                    #P(GOAT SHOWN) = 2/3 AND P(FIRST CHOICE WAS THE CAR | GOAT SHOWN) = 1/2
+
+###########################################################################
+##STEP 5 (PART 5): KNOWS OR GUESSES.                                     ##
+###########################################################################
+
+#EXPERIMENT 13: p = 0.6, FOUR CHOICES, 20 QUESTIONS
+p &lt;- 0.6; m &lt;- 4; n &lt;- 20
+bayes(p, 1, 1 / m)                                    #P(correct) = 0.70 AND P(knows | correct) = 0.857
+m * p / (m * p + 1 - p)                               #THE SAME, FROM THE FORMULA
+sapply(c(2, 4, 10), function(m) bayes(0.6, 1, 1 / m)[["posterior"]])   #0.750, 0.857, 0.9375
+bayes(0.2, 1, 1 / 4)[["posterior"]]                   #A STUDENT WHO KNOWS LITTLE: 0.5
+c(all_guessing = n / m, this_student = n * (p + (1 - p) / m))   #5 AND 14 CORRECT ON AVERAGE
+</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>U05_bayes_rule.py <em>numpy, pandas, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  UNIT 5 LAB: CONDITIONAL PROBABILITY AND BAYES' RULE               ####
+####  Needs numpy, pandas and matplotlib. Run it section by section.   ####
+###########################################################################
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+#BAYES' RULE FOR TWO HYPOTHESES, H AND NOT H, AND A SIGNAL.
+#prior = P(H); hit = P(signal | H); fa = P(signal | not H).
+#RETURNS P(signal) AND P(H | signal).
+def bayes(prior, hit, fa):
+    p_signal = hit * prior + fa * (1 - prior)                     #THE SIGNAL COMES WITH H OR WITHOUT IT
+    return float(p_signal), float(hit * prior / p_signal)
+
+
+###########################################################################
+##STEP 1 (PART 1): A DIAGNOSTIC TEST.                                    ##
+###########################################################################
+
+#EXPERIMENT 1: ONE IN A THOUSAND, BY COUNTING 1,000 PEOPLE AND BY BAYES' RULE
+people = 1000
+sick = people * 0.001; well = people - sick
+true_pos = sick * 0.95; false_pos = well * 0.05
+print(round(true_pos, 2), round(false_pos, 2), round(true_pos / (true_pos + false_pos), 4))   #0.95, 49.95, 0.0187
+print([round(v, 4) for v in bayes(0.001, 0.95, 0.05)])            #P(+) = 0.0509 AND P(D | +) = 0.0187
+
+#EXPERIMENT 2: HOW COMMON THE DISEASE IS
+for prev in (0.004, 0.005, 0.006):
+    #A NEGATIVE TEST IS A SIGNAL TOO: P(- | D) = 0.05, P(- | N) = 0.95
+    print(prev, round(bayes(prev, 0.95, 0.05)[1], 5), round(bayes(prev, 0.05, 0.95)[1], 5))   #0.0709, 0.0872, 0.1029 AND 0.00021, 0.00026, 0.00032
+print([round(bayes(p, 0.95, 0.05)[1], 3) for p in (0.05, 0.10, 0.50)])   #0.5, 0.679, 0.95
+p = np.arange(0.001, 0.5005, 0.001)
+plt.plot(p, 0.95 * p / (0.95 * p + 0.05 * (1 - p)))
+plt.xlabel("share of people who have the disease"); plt.ylabel("P(disease | positive test)"); plt.show()
+
+#EXPERIMENT 3: WHICH MISTAKE MATTERS
+print(round(bayes(0.001, 1.00, 0.05)[1], 4))                      #A TEST THAT NEVER MISSES THE DISEASE: 0.0196
+print(round(bayes(0.001, 0.95, 0.01)[1], 4))                      #1% FALSE POSITIVES: 0.0868
+print(round(bayes(0.001, 0.95, 0.001)[1], 4))                     #0.1% FALSE POSITIVES: 0.4874
+
+#EXPERIMENT 4: TEST AGAIN. EACH RESULT BECOMES THE NEXT STARTING PROBABILITY
+prob = 0.001
+for test in range(3):
+    prob = bayes(prob, 0.95, 0.05)[1]
+    print(round(prob, 4))                                         #0.0187, 0.2654, 0.8729
+print(round(bayes(bayes(0.001, 0.95, 0.05)[1], 0.05, 0.95)[1], 6))   #POSITIVE THEN NEGATIVE: BACK TO 0.001
+
+###########################################################################
+##STEP 2 (PART 2): THE WEATHER FORECASTER.                               ##
+###########################################################################
+
+#EXPERIMENT 5: P(Sunny) = 3/4, P("Good" | Sunny) = 4/5, P("Bad" | Cloudy) = 2/3
+print([round(v, 4) for v in bayes(3/4, 4/5, 1 - 2/3)])            #P("Good") = 0.6833 AND P(Sunny | "Good") = 0.8780
+print([round(v, 4) for v in bayes(1/4, 2/3, 1 - 4/5)])            #P("Bad") = 0.3167 AND P(Cloudy | "Bad") = 0.5263
+
+#EXPERIMENT 6: A REPORT WORTH NOTHING, AND A REPORT WORTH EVERYTHING
+print(round(bayes(0.75, 0.5, 0.5)[1], 4))                         #RIGHT HALF THE TIME: 0.75, THE SAME AS BEFORE THE REPORT
+print(round(bayes(0.75, 0.8, 0.8)[1], 4))                         #"GOOD" ON 80% OF DAYS WHATEVER THE WEATHER: 0.75 AGAIN
+print(round(bayes(0.75, 1, 0)[1], 4))                             #NEVER WRONG: 1
+before = np.linspace(0, 1, 101)
+plt.plot(before, 0.8 * before / (0.8 * before + (1/3) * (1 - before)), label='after "Good"')
+plt.plot(before[1:], 0.2 * before[1:] / (0.2 * before[1:] + (2/3) * (1 - before[1:])), linestyle="--", label='after "Bad"')
+plt.plot([0, 1], [0, 1], linestyle=":", label="a report that changes nothing")
+plt.xlabel("P(Sunny) before the report"); plt.ylabel("P(Sunny) after the report"); plt.legend(); plt.show()
+
+###########################################################################
+##STEP 3 (PART 3): FAKE COINS.                                           ##
+###########################################################################
+
+#EXPERIMENT 7: ONE REAL COIN AND ONE WITH TWO HEADS. THE FLIP SHOWS HEADS
+print([round(v, 4) for v in bayes(1/2, 1, 1/2)])                  #P(H) = 0.75 AND P(fake | H) = 0.6667
+rng = np.random.default_rng(123)
+coin = rng.choice(["real", "fake"], 10000)
+face = np.where(coin == "fake", "H", rng.choice(["H", "T"], 10000))
+print(pd.crosstab(pd.Series(coin, name="coin"), pd.Series(face, name="face")))
+print(round(float((coin[face == "H"] == "fake").mean()), 3))      #CLOSE TO 2/3
+
+#EXPERIMENT 8: THREE REAL COINS, TWO WITH TWO HEADS, ONE WITH TWO TAILS. COUNT THE FACES
+coins = pd.DataFrame({"kind": ["real", "real", "real", "fake", "fake", "fake"],
+                      "side1": ["H", "H", "H", "H", "H", "T"], "side2": ["T", "T", "T", "H", "H", "T"]})
+faces = pd.DataFrame({"kind": list(coins["kind"]) * 2, "face": list(coins["side1"]) + list(coins["side2"])})   #12 FACES, EACH EQUALLY LIKELY TO BE THE ONE FACING UP
+print(pd.crosstab(faces["kind"], faces["face"]))
+print(faces.loc[faces["face"] == "H", "kind"].value_counts(normalize=True).round(3).to_dict())   #GIVEN HEADS: FAKE 4/7 = 0.571, REAL 3/7
+print(faces.loc[faces["face"] == "T", "kind"].value_counts(normalize=True).round(3).to_dict())   #GIVEN TAILS: REAL 3/5 = 0.6, FAKE 2/5 = 0.4
+
+
+def fake_given_heads(l, m):                                       #l REAL COINS AND m WITH TWO HEADS
+    return 2 * m / (l + 2 * m)
+
+
+print(round(fake_given_heads(3, 2), 3), round(fake_given_heads(1, 1), 3))   #0.571 AND 0.667
+
+#EXPERIMENT 9: HEADS AGAIN AND AGAIN
+print([round(bayes(1/2, 1, 0.5 ** k)[1], 3) for k in (1, 2, 3, 5)])    #0.667, 0.8, 0.889, 0.97
+print([round(bayes(1/10, 1, 0.5 ** k)[1], 3) for k in (1, 2, 3, 5)])   #NINE REAL COINS AND ONE FAKE: 0.182, 0.308, 0.471, 0.78
+
+###########################################################################
+##STEP 4 (PART 4): KEEP OR SWITCH.                                       ##
+###########################################################################
+
+
+#THE GAME, PLAYED MANY TIMES. THE HOST OPENS EVERY DOOR BUT YOURS AND ONE OTHER.
+def monty(plays, doors=3, host_knows=True, seed=123):
+    rng = np.random.default_rng(seed)
+    car = rng.integers(0, doors, plays)
+    pick = rng.integers(0, doors, plays)
+    other = (pick + rng.integers(1, doors, plays)) % doors            #A DOOR THAT IS NOT YOURS, AT RANDOM
+    if host_knows:
+        other = np.where(pick != car, car, other)                     #A HOST WHO KNOWS LEAVES THE CAR'S DOOR SHUT
+    counted = (car == pick) | (car == other)                          #PLAYS IN WHICH THE HOST DID NOT SHOW THE CAR
+    return int(counted.sum()), round(float((pick == car)[counted].mean()), 4), round(float((other == car)[counted].mean()), 4)
+
+
+#EXPERIMENT 10: THREE DOORS
+print(monty(10000))                                               #KEEP CLOSE TO 1/3, SWITCH CLOSE TO 2/3
+print(1 * 1/3 + 0 * 2/3, 0 * 1/3 + 1 * 2/3)                       #P(W) = P(W | C) P(C) + P(W | G) P(G)
+
+#EXPERIMENT 11: TEN DOORS, A HUNDRED DOORS
+print(monty(10000, doors=10))                                     #CLOSE TO 0.1 AND 0.9
+print(monty(10000, doors=100))                                    #CLOSE TO 0.01 AND 0.99
+
+#EXPERIMENT 12: A HOST WHO DOES NOT KNOW
+print(monty(10000, host_knows=False))                             #ABOUT 6,667 PLAYS COUNT; KEEP AND SWITCH BOTH CLOSE TO 1/2
+print([round(v, 4) for v in bayes(1/3, 1, 1/2)])                  #P(GOAT SHOWN) = 2/3 AND P(FIRST CHOICE WAS THE CAR | GOAT SHOWN) = 1/2
+
+###########################################################################
+##STEP 5 (PART 5): KNOWS OR GUESSES.                                     ##
+###########################################################################
+
+#EXPERIMENT 13: p = 0.6, FOUR CHOICES, 20 QUESTIONS
+p, m, n = 0.6, 4, 20
+print([round(v, 4) for v in bayes(p, 1, 1 / m)])                  #P(correct) = 0.70 AND P(knows | correct) = 0.857
+print(round(m * p / (m * p + 1 - p), 4))                          #THE SAME, FROM THE FORMULA
+print([round(bayes(0.6, 1, 1 / k)[1], 4) for k in (2, 4, 10)])    #0.75, 0.857, 0.9375
+print(round(bayes(0.2, 1, 1 / 4)[1], 4))                          #A STUDENT WHO KNOWS LITTLE: 0.5
+print(n / m, round(n * (p + (1 - p) / m), 2))                     #5 AND 14 CORRECT ON AVERAGE
+</code></pre>
+</div>
+<div class="codewrap xl" id="code-xl" hidden>
+  <div class="codebar"><span>Excel steps <em>worksheet functions only; no add-ins</em></span></div>
+  <div class="xlbody">
+    <p>Start a new workbook. Nothing needs to be imported.</p>
+    <h4>A. A diagnostic test (Part 1)</h4>
+    <ol>
+      <li>Type the three inputs: 0.001 in B1 (the share who have the disease), 0.95 in B2 (positive when the disease is there) and 0.95 in B3 (negative when it is not).</li>
+      <li>Count 1,000 people. True positives in B5: <code>=1000*B1*B2</code>. False positives in B6: <code>=1000*(1-B1)*(1-B3)</code>. False negatives in B7: <code>=1000*B1*(1-B2)</code>. True negatives in B8: <code>=1000*(1-B1)*B3</code>. They give 0.95, 49.95, 0.05 and 949.05.</li>
+      <li>Disease given a positive test: <code>=B5/(B5+B6)</code> gives 0.0187. Disease given a negative test: <code>=B7/(B7+B8)</code> gives 0.0000527.</li>
+      <li>Change B1 to 0.004, 0.005 and 0.006: the first answer becomes 0.0709, 0.0872 and 0.1029; the second stays near 0.0002 to 0.0003. Put B1 back to 0.001 and change B3 to 0.99: 0.0868. Then put B3 back to 0.95.</li>
+      <li>Test again, with B1 at 0.001 and B3 at 0.95: copy the value of the answer into B1 (Paste Special, Values) and read the new answer, 0.2654. Do it once more: 0.8729.</li>
+    </ol>
+    <h4>B. The weather forecaster (Part 2)</h4>
+    <ol>
+      <li>P(Sunny | "Good"): <code>=(4/5)*(3/4)/((4/5)*(3/4)+(1/3)*(1/4))</code> gives 0.878. The bottom of the fraction on its own, <code>=(4/5)*(3/4)+(1/3)*(1/4)</code>, is P("Good") = 0.683.</li>
+      <li>P(Cloudy | "Bad"): <code>=(2/3)*(1/4)/((2/3)*(1/4)+(1/5)*(3/4))</code> gives 0.526, and its bottom is P("Bad") = 0.317.</li>
+      <li>A report worth nothing: <code>=0.8*0.75/(0.8*0.75+0.8*0.25)</code> gives 0.75, the probability before the report.</li>
+    </ol>
+    <h4>C. Fake coins (Part 3)</h4>
+    <ol>
+      <li>Two coins: <code>=(1*1/2)/(1*1/2+(1/2)*(1/2))</code> gives 0.667.</li>
+      <li>Six coins, heads: <code>=(2/6)/((2/6)+(1/2)*(3/6))</code> gives 0.571. Tails, the coin is real: <code>=((1/2)*(3/6))/((1/2)*(3/6)+(1/6))</code> gives 0.6.</li>
+      <li>With l in A1 and m in B1: <code>=2*B1/(A1+2*B1)</code>.</li>
+    </ol>
+    <h4>D. Keep or switch (Part 4)</h4>
+    <ol>
+      <li>In A2 type <code>=RANDBETWEEN(1,3)</code> for the door with the car and in B2 <code>=RANDBETWEEN(1,3)</code> for your first choice. In C2 type <code>=IF(A2=B2,1,0)</code>: keeping wins when the first choice was right. In D2 type <code>=1-C2</code>: with a host who knows, switching wins whenever the first choice was wrong.</li>
+      <li>Fill the four cells down to row 1001. <code>=AVERAGE(C2:C1001)</code> is close to 0.333 and <code>=AVERAGE(D2:D1001)</code> close to 0.667. Press F9 to play another 1,000.</li>
+      <li>For ten doors, change both formulas to <code>=RANDBETWEEN(1,10)</code>: close to 0.1 and 0.9.</li>
+    </ol>
+    <h4>E. Knows or guesses (Part 5)</h4>
+    <ol>
+      <li>With p in A1 and m in B1: P(correct) is <code>=A1+(1-A1)/B1</code> and P(knows | correct) is <code>=A1/(A1+(1-A1)/B1)</code>. For 0.6 and 4 they give 0.70 and 0.857.</li>
+      <li>Correct on average out of 20 by guessing every question: <code>=20/4</code> gives 5.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+/* ============================================================ Unit 5 core: Bayes' rule for two hypotheses, people out of 1,000, fake coins, the three-door game and knows-or-guesses (also run in Node to produce the solution numbers) */
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erfSeries(x){let sum=x,term=x;for(let k=1;k<250;k++){term*=-x*x/k;const add=term/(2*k+1);sum+=add;if(Math.abs(add)<1e-17*Math.abs(sum))break;}return 2/Math.sqrt(Math.PI)*sum;}
+function Phi(z){const a=Math.abs(z);let up;if(a<4.2)up=0.5*(1-erfSeries(a/Math.SQRT2));else{const q=1/(a*a);up=Math.exp(-0.5*a*a)/(a*Math.sqrt(2*Math.PI))*(1-q+3*q*q-15*q*q*q);}return z>=0?1-up:up;}
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+/* Student's t: P(T <= t) with df degrees of freedom, and the value that leaves p in the upper tail */
+function tcdf(t,df){const x=df/(df+t*t);const tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail;}
+function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(1-tcdf(m,df)>p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* Two hypotheses, H and not H, and a signal. prior = P(H), hit = P(signal | H), fa = P(signal | not H) */
+function bayes(prior,hit,fa){const jH=prior*hit,jN=(1-prior)*fa,jHn=prior*(1-hit),jNn=(1-prior)*(1-fa),pS=jH+jN,pNo=jHn+jNn;
+  return{jH,jN,jHn,jNn,pS,pNo,postS:pS>0?jH/pS:NaN,postNo:pNo>0?jHn/pNo:NaN};}
+/* Part 1: values the sliders step through */
+const PREV=[0.001,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.075,0.1,0.15,0.2,0.25,0.3,0.4,0.5];
+const ACC=[0.5,0.6,0.7,0.75,0.8,0.85,0.9,0.925,0.95,0.96,0.97,0.98,0.99,0.995,0.999,1];
+/* N people split into true positives, false negatives, false positives and true negatives: the exact expected numbers, and whole people that add up to N */
+function people(prev,sens,spec,N){const ex=[prev*sens*N,prev*(1-sens)*N,(1-prev)*(1-spec)*N,(1-prev)*spec*N],fl=ex.map(v=>Math.floor(v+1e-9));const left=N-fl.reduce((a,b)=>a+b,0);
+  const order=ex.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);for(let k=0;k<left;k++)fl[order[k][1]]++;return{exact:ex,round:fl};}
+/* the same test repeated: each result turns the probability into the next starting probability. results is a string of + and - */
+function retest(prev,sens,spec,results){let p=prev;const path=[p];for(const r of results){const b=bayes(p,sens,1-spec);p=r==='+'?b.postS:b.postNo;path.push(p);}return path;}
+/* Part 3: l real coins, m with two heads, n with two tails. One is picked at random and flipped k times, showing the same face every time */
+function coins(l,m,n,face,k){const tot=l+m+n;if(!tot)return null;const wR=l*Math.pow(0.5,k),wH=face==='H'?m:0,wT=face==='T'?n:0,w=wR+wH+wT;
+  return{pObs:w/tot,postReal:w?wR/w:NaN,postHH:w?wH/w:NaN,postTT:w?wT/w:NaN,postFake:w?(wH+wT)/w:NaN,facesReal:l,facesFake:face==='H'?2*m:2*n,faces:2*tot};}
+function coinSim(l,m,n,trials,seed){const u=mulberry32(seed),tot=l+m+n,c={H:{real:0,fake:0},T:{real:0,fake:0}};
+  for(let i=0;i<trials;i++){const j=Math.floor(u()*tot),v=u();if(j<l)c[v<0.5?'H':'T'].real++;else if(j<l+m)c.H.fake++;else c.T.fake++;}return c;}
+/* Part 4: d doors and one car. The player picks a door. The host opens every other door but one. A host who knows never opens the car's door; a host who does not know may */
+function montyPlay(d,host,u){const car=Math.floor(u()*d),pick=Math.floor(u()*d);let other=Math.floor(u()*(d-1));if(other>=pick)other++;if(host==='knows'&&pick!==car)other=car;
+  return{car,pick,other,valid:car===pick||car===other,stay:pick===car,sw:other===car};}
+function montySim(d,host,plays,seed){const u=mulberry32(seed);let kept=0,stay=0,sw=0;const rs=[],rw=[];for(let i=0;i<plays;i++){const r=montyPlay(d,host,u);if(!r.valid)continue;kept++;if(r.stay)stay++;if(r.sw)sw++;rs.push(stay/kept);rw.push(sw/kept);}
+  return{plays,kept,stay,sw,rs,rw};}
+function montyExact(d,host){return host==='knows'?{stay:1/d,sw:(d-1)/d,kept:1}:{stay:0.5,sw:0.5,kept:2/d};}
+/* Part 5: a student knows the answer with probability p, and otherwise guesses among m choices */
+function guess(p,m){const b=bayes(p,1,1/m);return{right:1/m,pC:b.pS,postKnow:b.postS};}
+if(typeof module!=='undefined')module.exports={mulberry32,bayes,PREV,ACC,people,retest,coins,coinSim,montyPlay,montySim,montyExact,guess};
+if(typeof document==='undefined')return;
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const pct1=v=>Number.isFinite(v)?(100*v).toFixed(1)+'%':'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  {let last=-1e9;for(const v of xt){const s=tickFmt(v),hw=ctx.measureText(s).width/2;if(X(v)-hw<last+3)continue;ctx.fillText(s,X(v),T+ph+4);last=X(v)+hw;}}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  const tops=[];
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';const t=String(o.xlabel);let fs=11;while(fs>9&&ctx.measureText(t).width>w-8){fs-=0.5;ctx.font=fs+'px "IBM Plex Sans",sans-serif';}const cx=q=>Math.min(Math.max(L+pw/2,q/2+4),w-q/2-4),tw=ctx.measureText(t).width,k=tw>w-8?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){const a=t.slice(0,k),b=t.slice(k+1);ctx.fillText(a,cx(ctx.measureText(a).width),h-12);ctx.fillText(b,cx(ctx.measureText(b).width),h-1);}else ctx.fillText(t,cx(tw),h-2);ctx.font='11px "IBM Plex Sans",sans-serif';}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side,width)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';const tw=ctx.measureText(label).width;let lf=side==='left';if(lf&&X(x)-4-tw<L&&X(x)+4+tw<=w-1)lf=false;else if(!lf&&X(x)+4+tw>w-1&&X(x)-4-tw>=1)lf=true;const a=lf?X(x)-4-tw:X(x)+4;let row=0;while(row<3&&tops.some(q=>q[2]===row&&a<q[1]+3&&a+tw>q[0]-3))row++;tops.push([a,a+tw,row]);ctx.textAlign=lf?'right':'left';ctx.fillText(label,X(x)+(lf?-4:4),T+2+13*row);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  const note=(txt)=>{ctx.fillStyle=th.muted;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=String(txt),k=ctx.measureText(t).width>w-12?t.lastIndexOf(' ',Math.ceil(t.length/2)):-1;if(k>0){ctx.fillText(t.slice(0,k),w/2,T+ph/2-8);ctx.fillText(t.slice(k+1),w/2,T+ph/2+8);}else ctx.fillText(t,L+pw/2,T+ph/2);};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,dot,note};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+const num=(x,d)=>Number.isFinite(x)?(+x.toFixed(d==null?3:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?3:d}):'–';
+const fix=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+/* a percentage with enough decimals to tell small probabilities apart */
+const pc=x=>!Number.isFinite(x)?'–':parseFloat((100*x).toFixed(x<0.001||x>0.999?3:x<0.2?2:1))+'%';
+const nearest=(arr,v)=>{let b=0;arr.forEach((a,i)=>{if(Math.abs(a-v)<Math.abs(arr[b]-v))b=i;});return b;};
+function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function label(ctx,txt,x,y,color,align,weight,base){ctx.save();ctx.font=`${weight||400} 11px "IBM Plex Sans",sans-serif`;ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline=base||'middle';ctx.fillText(txt,x,y);ctx.restore();}
+function centerNote(ctx,txt,w,h,color){ctx.save();ctx.font='400 11px "IBM Plex Sans",sans-serif';const k=ctx.measureText(txt).width>w-12?txt.lastIndexOf(' ',Math.ceil(txt.length/2)):-1;ctx.restore();if(k>0){label(ctx,txt.slice(0,k),w/2,h/2-8,color,'center');label(ctx,txt.slice(k+1),w/2,h/2+8,color,'center');}else label(ctx,txt,w/2,h/2,color,'center');}
+function tag(F,txt,x,y,color,align,base){const ctx=F.ctx;ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;const x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const y0=base==='bottom'?y-14:y;
+  ctx.fillStyle=F.th.panel;ctx.fillRect(x0-3,y0-1,tw+6,15);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(txt,x,y0);ctx.restore();}
+/* A unit square. Its width is split by the prior into H and not H; each column is split by how often the signal comes. heard: 'S', 'N' or 'all' */
+function areaDiagram(canvas,o){const {ctx,w,h}=setupCanvas(canvas),th=theme();ctx.clearRect(0,0,w,h);const L=14,R=14,T=38,B=30,pw=w-L-R,ph=h-T-B,xs=L+o.prior*pw,b=bayes(o.prior,o.hit,o.fa);
+  const cells=[[L,xs-L,o.hit,th.fit,b.jH,true],[L,xs-L,1-o.hit,th.fit,b.jHn,false],[xs,L+pw-xs,o.fa,th.mean,b.jN,true],[xs,L+pw-xs,1-o.fa,th.mean,b.jNn,false]];
+  cells.forEach(c=>{const [x,cw,share,color,joint,isS]=c,ch=share*ph,y=isS?T+ph-ch:T,strong=o.heard==='all'?null:(o.heard==='S')===isS;if(cw<=0||ch<=0)return;
+    ctx.fillStyle=strong===null?alpha(color,isS?0.75:0.22):strong?color:alpha(color,0.08);ctx.fillRect(x,y,cw,ch);ctx.strokeStyle=th.panel;ctx.lineWidth=1;ctx.strokeRect(x,y,cw,ch);
+    if(cw>44&&ch>30){const dark=strong===true||(strong===null&&isS);label(ctx,isS?o.sig[0]:o.sig[1],x+cw/2,y+ch/2-7,dark?'#fff':th.ink,'center',600);label(ctx,fix(joint,4),x+cw/2,y+ch/2+7,dark?'#fff':th.ink,'center');}
+    else if(cw>36&&ch>13)label(ctx,fix(joint,4),x+cw/2,y+ch/2,(strong===true||(strong===null&&isS))?'#fff':th.ink,'center');});
+  ctx.strokeStyle=th.rule;ctx.lineWidth=1;ctx.strokeRect(L,T,pw,ph);
+  const cl=(txt,x0,x1,color)=>{const mid=(x0+x1)/2;ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const tw=ctx.measureText(txt).width;ctx.restore();const x=Math.max(L+tw/2,Math.min(L+pw-tw/2,mid));label(ctx,txt,x,T-8,color,'center',600);};
+  if(o.prior>0)cl(`${o.cols[0]}: ${fix(o.prior,3)}`,L,xs,th.fit);if(o.prior<1){ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const t0=`${o.cols[0]}: ${fix(o.prior,3)}`,t1=`${o.cols[1]}: ${fix(1-o.prior,3)}`,w0=ctx.measureText(t0).width,w1=ctx.measureText(t1).width;ctx.restore();
+    const x0=Math.max(L+w0/2,Math.min(L+pw-w0/2,(L+xs)/2)),x1=Math.max(L+w1/2,Math.min(L+pw-w1/2,(xs+L+pw)/2));label(ctx,t1,x1,(x1-w1/2<x0+w0/2+8&&o.prior>0)?T-22:T-8,th.mean,'center',600);}
+  if(o.note&&w>=560)label(ctx,o.note,L+pw/2,h-10,th.muted,'center');}
+
+/* ============================================================ Part 1: a diagnostic test, on 1,000 people and on a tree */
+const DG={prev:0.001,sens:0.95,spec:0.95,view:'grid',hi:'all',hist:''};
+function dGrid(){const {ctx,w,h}=setupCanvas($('d-plot')),th=theme();ctx.clearRect(0,0,w,h);const P=people(DG.prev,DG.sens,DG.spec,1000).round,cols=w>=520?50:40,rows=1000/cols,cw=w/cols,ch=Math.min((h-4)/rows,cw),r=Math.max(1.5,Math.min(cw,ch)*0.36);
+  const fade=k=>DG.hi==='all'?1:(DG.hi==='pos')===(k===0||k===2)?1:0.13;let i=0;
+  P.forEach((cnt,k)=>{for(let j=0;j<cnt;j++,i++){const x=(i%cols+0.5)*cw,y=(Math.floor(i/cols)+0.5)*ch+2;ctx.globalAlpha=fade(k);ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+    if(k===0){ctx.fillStyle=th.truth;ctx.fill();}else if(k===1){ctx.strokeStyle=th.truth;ctx.lineWidth=1.6;ctx.stroke();}else if(k===2){ctx.fillStyle=th.mean;ctx.fill();}else{ctx.fillStyle=alpha(th.muted,0.4);ctx.fill();}}});ctx.globalAlpha=1;}
+function dTree(){const {ctx,w,h}=setupCanvas($('d-plot')),th=theme();ctx.clearRect(0,0,w,h);const E=people(DG.prev,DG.sens,DG.spec,1000).exact,x0=w<520?46:70,x1=w*0.36,x2=w*0.62,ym=h/2,y1=[h*0.27,h*0.73],y2=[h*0.11,h*0.42,h*0.58,h*0.89];
+  const on=k=>DG.hi==='all'||(DG.hi==='pos')===(k===0||k===2);
+  [0,1].forEach(a=>{seg2(ctx,x0,ym,x1,y1[a],th.rule,1.5);[0,1].forEach(s=>{const k=a*2+s;seg2(ctx,x1,y1[a],x2,y2[k],on(k)?(a===0?th.truth:th.mean):th.rule,on(k)?2:1.2);});});
+  ctx.fillStyle=th.ink;[[x0,ym],[x1,y1[0]],[x1,y1[1]]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,2*Math.PI);ctx.fill();});
+  label(ctx,'1,000',x0-8,ym-8,th.ink,'right',600);label(ctx,'people',x0-8,ym+6,th.muted,'right');
+  {const lx=t=>{ctx.save();ctx.font='600 11px "IBM Plex Sans",sans-serif';const m=ctx.measureText(t).width;ctx.restore();return Math.max((x0+x1)/2-4,m+3);},t1=`disease ${pc(DG.prev)}`,t2=`no disease ${pc(1-DG.prev)}`;label(ctx,t1,lx(t1),(ym+y1[0])/2-9,th.truth,'right',600);label(ctx,t2,lx(t2),(ym+y1[1])/2+10,th.mean,'right',600);}
+  label(ctx,num(E[0]+E[1],2),x1,y1[0]-12,th.ink,'center',600);label(ctx,num(E[2]+E[3],2),x1,y1[1]+13,th.ink,'center',600);
+  const br=[`+ ${pc(DG.sens)}`,`− ${pc(1-DG.sens)}`,`+ ${pc(1-DG.spec)}`,`− ${pc(DG.spec)}`],nm=['true positives','false negatives','false positives','true negatives'];
+  y2.forEach((y,k)=>{const a=k>>1,c=on(k)?(a===0?th.truth:th.mean):th.muted;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x2,y,3.5,0,2*Math.PI);ctx.fill();
+    label(ctx,br[k],(x1+x2)/2,(y1[a]+y)/2+(k%2?10:-9),th.muted,'center');label(ctx,num(E[k],2),x2+9,y-7,on(k)?th.ink:th.muted,'left',600);label(ctx,nm[k],x2+9,y+7,c,'left',on(k)?600:400);});}
+function dDraw(){const b=bayes(DG.prev,DG.sens,1-DG.spec),E=people(DG.prev,DG.sens,DG.spec,1000),ex=E.exact;
+  $('d-prev').value=nearest(PREV,DG.prev);$('d-sens').value=nearest(ACC,DG.sens);$('d-spec').value=nearest(ACC,DG.spec);$('d-prev-v').textContent=pc(DG.prev);$('d-sens-v').textContent=pc(DG.sens);$('d-spec-v').textContent=pc(DG.spec);
+  if(DG.view==='grid')dGrid();else dTree();$('d-legend').hidden=DG.view!=='grid';
+  $('ds-pos').textContent=`${fix(b.pS,4)} = ${pc(b.pS)}`;$('ds-post').textContent=`${fix(b.postS,4)} = ${pc(b.postS)}`;$('ds-postneg').textContent=`${b.postNo<0.001&&b.postNo>0?b.postNo.toFixed(6):fix(b.postNo,4)} = ${pc(b.postNo)}`;
+  $('ds-tp').textContent=num(ex[0],2);$('ds-fp').textContent=num(ex[2],2);$('ds-fn').textContent=num(ex[1],2);$('ds-ratio').textContent=ex[0]>0?num(ex[2]/ex[0],1):'–';
+  $('ds-work').textContent=`${fix(DG.sens,3)} × ${fix(DG.prev,4)} / (${fix(DG.sens,3)} × ${fix(DG.prev,4)} + ${fix(1-DG.spec,3)} × ${fix(1-DG.prev,4)}) = ${fix(b.jH,5)} / ${fix(b.pS,5)} = ${fix(b.postS,4)}`;
+  $('ds-count').textContent=`${num(ex[0],2)} / (${num(ex[0],2)} + ${num(ex[2],2)}) = ${fix(b.postS,4)}`;
+  const n=DG.hist.length;$('ds-tests').textContent=n?`, after ${n} earlier result${n>1?'s':''} (${DG.hist.split('').map(c=>c==='+'?'positive':'negative').join(', ')})`:'';
+  $('d-title').textContent=DG.view==='grid'?'1,000 people, one dot each, in whole people':'1,000 people on a tree, in expected numbers';
+  $('d-status').textContent=`Of 1,000 people, ${num(ex[0]+ex[1],2)} ${Math.abs(ex[0]+ex[1]-1)<1e-9?'has':'have'} the disease and ${num(ex[0],2)} of them test positive. Of the ${num(ex[2]+ex[3],2)} who do not, ${num(ex[2],2)} test positive anyway. So ${num(ex[0]+ex[2],2)} test positive, and the share of them who have the disease is ${pc(b.postS)}. After a negative result the probability of disease is ${pc(b.postNo)}.`;}
+function dApply(s){['prev','sens','spec','view','hi'].forEach(k=>{if(s[k]!=null)DG[k]=s[k];});DG.hist=s.hist||'';if(DG.hist){const path=retest(DG.prev,DG.sens,DG.spec,DG.hist);DG.prev=path[path.length-1];}segSet($('d-view'),'view',DG.view);segSet($('d-hi'),'hi',DG.hi);dDraw();}
+$('d-prev').addEventListener('input',()=>{DG.prev=PREV[+$('d-prev').value];DG.hist='';dDraw();});$('d-sens').addEventListener('input',()=>{DG.sens=ACC[+$('d-sens').value];dDraw();});$('d-spec').addEventListener('input',()=>{DG.spec=ACC[+$('d-spec').value];dDraw();});
+$('d-view').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;DG.view=b.dataset.view;segSet($('d-view'),'view',DG.view);dDraw();});
+$('d-hi').addEventListener('click',e=>{const b=e.target.closest('button[data-hi]');if(!b)return;DG.hi=b.dataset.hi;segSet($('d-hi'),'hi',DG.hi);dDraw();});
+$('d-again-pos').addEventListener('click',()=>{const b=bayes(DG.prev,DG.sens,1-DG.spec);if(Number.isFinite(b.postS)){DG.prev=b.postS;DG.hist+='+';dDraw();}});
+$('d-again-neg').addEventListener('click',()=>{const b=bayes(DG.prev,DG.sens,1-DG.spec);if(Number.isFinite(b.postNo)){DG.prev=b.postNo;DG.hist+='-';dDraw();}});
+$('d-reset').addEventListener('click',()=>dApply({prev:0.001,sens:0.95,spec:0.95,view:'grid',hi:'all'}));
+dDraw();onResize([$('d-plot')],dDraw);redrawAll.push(dDraw);
+
+/* ============================================================ Part 2: the weather forecaster */
+const WX={prior:0.75,pg:0.8,pb:2/3,heard:'good',chart:'area'};
+function wDraw(){const b=bayes(WX.prior,WX.pg,1-WX.pb),good=WX.heard==='good';$('w-prior').value=Math.round(WX.prior*100);$('w-pg').value=Math.round(WX.pg*100);$('w-pb').value=Math.round(WX.pb*100);
+  $('w-prior-v').textContent=fix(WX.prior,3);$('w-pg-v').textContent=fix(WX.pg,3);$('w-pb-v').textContent=fix(WX.pb,3);
+  if(WX.chart==='area')areaDiagram($('w-plot'),{prior:WX.prior,hit:WX.pg,fa:1-WX.pb,cols:['Sunny','Cloudy'],sig:['"Good"','"Bad"'],heard:good?'S':'N',note:'Column width: the probability before the report. Block height: how often each report comes.'});
+  else{const F=frame($('w-plot'),{xmin:0,xmax:1,ymin:0,ymax:1,xlabel:'P(Sunny) before the report',ylabel:'P(Sunny) after the report',left:56,right:24,top:16});
+    seg2(F.ctx,F.X(0),F.Y(0),F.X(1),F.Y(1),F.th.muted,1.5,[5,5]);F.curve(x=>bayes(x,WX.pg,1-WX.pb).postS,F.th.fit,good?3:1.5);F.curve(x=>bayes(x,WX.pg,1-WX.pb).postNo,F.th.truth,good?1.5:3);
+    F.vline(WX.prior,F.th.muted,'',null,1);F.dot(WX.prior,b.postS,F.th.fit,good?6:4);F.dot(WX.prior,b.postNo,F.th.truth,good?4:6);
+    if(Number.isFinite(b.postS))tag(F,`after "Good": ${fix(b.postS,3)}`,F.X(WX.prior)+(WX.prior>0.6?-9:9),F.Y(b.postS)-(b.postS>0.9?-6:18),F.th.fit,WX.prior>0.6?'right':'left');
+    if(Number.isFinite(b.postNo))tag(F,`after "Bad": ${fix(b.postNo,3)}`,F.X(WX.prior)+(WX.prior>0.6?-9:9),F.Y(b.postNo)+(b.postNo<0.1?-18:6),F.th.truth,WX.prior>0.6?'right':'left');}
+  $('w-legend-area').hidden=WX.chart!=='area';$('w-legend-curve').hidden=WX.chart==='area';
+  $('ws-pg').textContent=fix(b.pS,4);$('ws-pb').textContent=fix(b.pNo,4);$('ws-sg').textContent=fix(b.postS,4);$('ws-cg').textContent=fix(1-b.postS,4);$('ws-sb').textContent=fix(b.postNo,4);$('ws-cb').textContent=fix(1-b.postNo,4);
+  $('ws-work').textContent=good?`P(Sunny | "Good") = ${fix(WX.pg,3)} × ${fix(WX.prior,3)} / (${fix(WX.pg,3)} × ${fix(WX.prior,3)} + ${fix(1-WX.pb,3)} × ${fix(1-WX.prior,3)}) = ${fix(b.jH,4)} / ${fix(b.pS,4)} = ${fix(b.postS,4)}`
+    :`P(Cloudy | "Bad") = ${fix(WX.pb,3)} × ${fix(1-WX.prior,3)} / (${fix(WX.pb,3)} × ${fix(1-WX.prior,3)} + ${fix(1-WX.pg,3)} × ${fix(WX.prior,3)}) = ${fix(b.jNn,4)} / ${fix(b.pNo,4)} = ${fix(1-b.postNo,4)}`;
+  $('w-title').textContent=WX.chart==='area'?`All days, with the days of a "${good?'Good':'Bad'}" report picked out`:'The probability of sun after the report, against the probability before it';
+  const flat=Math.abs(WX.pg+WX.pb-1)<1e-9;
+  $('w-status').textContent=`Before the report the probability of sun is ${fix(WX.prior,3)}. A "Good" report comes on ${pc(b.pS)} of days, and on those days the probability of sun is ${fix(b.postS,3)}. A "Bad" report comes on ${pc(b.pNo)} of days, and on those the probability of cloud is ${fix(1-b.postNo,3)}.`+(flat?' The forecaster says "Good" just as often when it will be cloudy as when it will be sunny, so the report changes nothing.':'');}
+function wApply(s){['prior','pg','pb','heard','chart'].forEach(k=>{if(s[k]!=null)WX[k]=s[k];});segSet($('w-heard'),'heard',WX.heard);segSet($('w-chart'),'chart',WX.chart);wDraw();}
+[['w-prior','prior'],['w-pg','pg'],['w-pb','pb']].forEach(([id,k])=>$(id).addEventListener('input',()=>{WX[k]=+$(id).value/100;wDraw();}));
+$('w-heard').addEventListener('click',e=>{const b=e.target.closest('button[data-heard]');if(!b)return;WX.heard=b.dataset.heard;segSet($('w-heard'),'heard',WX.heard);wDraw();});
+$('w-chart').addEventListener('click',e=>{const b=e.target.closest('button[data-chart]');if(!b)return;WX.chart=b.dataset.chart;segSet($('w-chart'),'chart',WX.chart);wDraw();});
+$('w-reset').addEventListener('click',()=>wApply({prior:0.75,pg:0.8,pb:2/3,heard:'good',chart:'area'}));
+wDraw();onResize([$('w-plot')],wDraw);redrawAll.push(wDraw);
+
+/* ============================================================ Part 3: fake coins */
+const CN={l:1,m:1,n:0,face:'H',k:1,seed:123,lock:false,sim:null};
+function nDraw(){const c=coins(CN.l,CN.m,CN.n,CN.face,CN.k),H=CN.face==='H',fn=H?'heads':'tails';$('n-real').value=CN.l;$('n-hh').value=CN.m;$('n-tt').value=CN.n;$('n-k').value=CN.k;$('n-real-v').textContent=CN.l;$('n-hh-v').textContent=CN.m;$('n-tt-v').textContent=CN.n;$('n-k-v').textContent=CN.k;
+  const coin=(a,b,kind)=>`<span class="coin ${kind}" title="${kind==='real'?'a real coin':'a fake coin'}"><span class="${a===CN.face?'hit':'miss'}">${a}</span><span class="${b===CN.face?'hit':'miss'}">${b}</span></span>`;
+  const grp=(cnt,a,b,kind,name)=>cnt?`<div class="coingrp"><div class="coins">${Array.from({length:cnt},()=>coin(a,b,kind)).join('')}</div><div class="cap">${cnt} ${name}</div></div>`:'';
+  $('n-coins').innerHTML=(grp(CN.l,'H','T','real',CN.l===1?'real coin':'real coins')+grp(CN.m,'H','H','fake',CN.m===1?'coin with two heads':'coins with two heads')+grp(CN.n,'T','T','fake',CN.n===1?'coin with two tails':'coins with two tails'))||'<p class="cap">There are no coins. Add at least one.</p>';
+  const ids=['ns-pobs','ns-fake','ns-real','ns-same','ns-faces','ns-work'];
+  if(!c||!(c.pObs>0)){ids.forEach(id=>{$(id).textContent='–';});$('n-title').textContent='The coins, with both faces of each';$('n-status').textContent=c?`None of these coins can show ${fn}.`:'Add at least one coin.';$('ns-sim').textContent='–';return;}
+  const tot=CN.l+CN.m+CN.n,fakeShow=H?CN.m:CN.n,sameName=H?'two heads':'two tails';
+  $('ns-pobs').textContent=fix(c.pObs,4);$('ns-fake').textContent=`${fix(c.postFake,4)} = ${pc(c.postFake)}`;$('ns-real').textContent=`${fix(c.postReal,4)} = ${pc(c.postReal)}`;$('ns-samek').textContent=`P(the coin has ${sameName} | it showed ${fn})`;$('ns-same').textContent=fix(H?c.postHH:c.postTT,4);
+  $('ns-faces').textContent=CN.k===1?`${c.facesReal+c.facesFake} of the ${c.faces} faces: ${c.facesReal} on real coins, ${c.facesFake} on fake coins`:'counting faces works for one flip only';
+  $('ns-work').textContent=`${fakeShow}/${tot} × 1 / (${fakeShow}/${tot} × 1 + ${CN.l}/${tot} × ${CN.k===1?'1/2':'(1/2)^'+CN.k}) = ${fix(fakeShow/tot,4)} / ${fix(c.pObs,4)} = ${fix(c.postFake,4)}`;
+  const s=CN.sim;$('ns-sim').textContent=!s?'press the button':(s[CN.face].real+s[CN.face].fake)?`${fmtN(s[CN.face].real+s[CN.face].fake)} of 10,000 flips showed ${fn}; ${fmtN(s[CN.face].fake)} of those were fake coins: ${fix(s[CN.face].fake/(s[CN.face].real+s[CN.face].fake),4)}`:`none of the 10,000 flips showed ${fn}`;
+  $('n-title').textContent=CN.k===1?`The coins, with the faces that could be the ${fn} you see picked out`:`The coins: one of them has shown ${fn} ${CN.k} times in a row`;
+  $('n-status').textContent=`${tot===1?'The one coin is':'One of the '+tot+' coins is picked at random and'} flipped${CN.k>1?` ${CN.k} times`:''}. It shows ${fn}${CN.k>1?' every time':''}. The probability that it is a fake coin is ${fix(c.postFake,4)}; before the flip it was ${fix((CN.m+CN.n)/tot,4)}.`+(CN.k===1?'':' A real coin does this with probability '+fix(Math.pow(0.5,CN.k),4)+'.');}
+function nApply(s){['l','m','n','face','k','seed'].forEach(k=>{if(s[k]!=null)CN[k]=s[k];});if(s.lock!=null)CN.lock=!!s.lock;CN.sim=s.sim?coinSim(CN.l,CN.m,CN.n,10000,CN.seed):null;$('n-seed').value=CN.seed;$('n-lock').checked=CN.lock;segSet($('n-face'),'face',CN.face);nDraw();}
+[['n-real','l'],['n-hh','m'],['n-tt','n'],['n-k','k']].forEach(([id,k])=>$(id).addEventListener('input',()=>{CN[k]=+$(id).value;CN.sim=null;nDraw();}));
+$('n-face').addEventListener('click',e=>{const b=e.target.closest('button[data-face]');if(!b)return;CN.face=b.dataset.face;segSet($('n-face'),'face',CN.face);nDraw();});
+$('n-seed').addEventListener('change',()=>{const v=parseInt($('n-seed').value,10);if(Number.isFinite(v)){CN.seed=Math.max(0,v);$('n-seed').value=CN.seed;CN.sim=null;nDraw();}});
+$('n-lock').addEventListener('change',()=>{CN.lock=$('n-lock').checked;});
+$('n-sim').addEventListener('click',()=>{if(!(CN.l+CN.m+CN.n))return;if(CN.sim&&!CN.lock){CN.seed=newSeed();$('n-seed').value=CN.seed;}CN.sim=coinSim(CN.l,CN.m,CN.n,10000,CN.seed);nDraw();});
+$('n-reset').addEventListener('click',()=>nApply({l:1,m:1,n:0,face:'H',k:1,seed:123,lock:false}));
+nDraw();
+
+/* ============================================================ Part 4: the three-door game */
+const MH={d:3,host:'knows',plays:1000,seed:123,lock:false,sim:null,hand:{stay:[0,0],sw:[0,0],void:0},g:null};
+function mNew(){MH.g={car:Math.floor(Math.random()*MH.d),pick:null,other:null,phase:'pick',final:null,bad:false};}
+function mDoors(){const g=MH.g,d=MH.d;$('m-doorsrow').className='doors'+(d>10?' many':'');
+  $('m-doorsrow').innerHTML=Array.from({length:d},(_,i)=>{let cls='door',txt=String(i+1),what='closed';const open=g.phase!=='pick'&&i!==g.pick&&i!==g.other,shown=g.phase==='done'||g.phase==='void';
+    if(open||shown){if(i===g.car){cls+=' car';txt='car';what='the car';}else if(open||shown){cls+=' goat';txt=d>10?'·':'goat';what='a goat';}}
+    if(i===g.pick)cls+=' pick';if(g.phase==='done'&&i===g.final)cls+=' final';
+    return `<button type="button" class="${cls}" data-door="${i}" ${g.phase==='pick'?'':'disabled'} aria-label="Door ${i+1}: ${open||shown?'open, '+what:'closed'}${i===g.pick?', your first choice':''}">${txt}${i===g.pick&&!(shown&&i===g.car)?'<small>yours</small>':''}</button>`;}).join('');
+  $('m-stay').disabled=$('m-switch').disabled=g.phase!=='decide';
+  $('m-msg').textContent=g.phase==='pick'?`Choose one of the ${d} doors.`:g.phase==='decide'?`You chose door ${g.pick+1}. The host has opened ${d===3?'door '+([0,1,2].find(i=>i!==g.pick&&i!==g.other)+1):'every other door but door '+(g.other+1)}: ${d===3?'a goat':'goats'}. Keep door ${g.pick+1}, or switch to door ${g.other+1}?`
+    :g.phase==='void'?`You chose door ${g.pick+1}. The host, opening at random, has shown the car. This play does not count.`:`You ${g.final===g.pick?'kept door '+(g.pick+1):'switched to door '+(g.other+1)}. The car was behind door ${g.car+1}: you ${g.final===g.car?'win':'lose'}.`;
+  const t=MH.hand,one=(a,nm)=>`${nm} ${a[0]} of ${a[1]}`+(a[1]?` (${pc(a[0]/a[1])})`:'');$('ms-hand').textContent=`${one(t.stay,'kept the door: won')}; ${one(t.sw,'switched: won')}`+(t.void?`; ${t.void} not counted`:'');}
+function mDraw(){const s=MH.sim,ex=montyExact(MH.d,MH.host);mDoors();
+  if(!s||!s.kept){const {ctx,w,h}=setupCanvas($('m-plot')),th=theme();ctx.clearRect(0,0,w,h);centerNote(ctx,'Press "Simulate" to play the game many times with each strategy.',w,h,th.muted);}
+  else{const lg=Math.max(1,Math.log10(s.kept)),F=frame($('m-plot'),{xmin:0,xmax:lg,ymin:0,ymax:1,xlabel:'plays so far',ylabel:'share of plays won',left:56,right:24,top:16,xticks:[]}),ctx=F.ctx;
+    ctx.fillStyle=F.th.muted;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';for(let k=0;k<=lg+1e-9;k++){seg2(ctx,F.X(k),F.T,F.X(k),F.T+F.ph,F.th.ruleSoft,1);ctx.fillText(fmtN(Math.pow(10,k)),F.X(k),F.T+F.ph+4);}
+    seg2(ctx,F.L,F.Y(ex.sw),F.L+F.pw,F.Y(ex.sw),F.th.fit,1.2,[6,5]);if(Math.abs(ex.sw-ex.stay)>1e-9)seg2(ctx,F.L,F.Y(ex.stay),F.L+F.pw,F.Y(ex.stay),F.th.truth,1.2,[6,5]);
+    [[s.rw,F.th.fit],[s.rs,F.th.truth]].forEach(([a,c])=>{ctx.save();ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();a.forEach((v,i)=>{const X=F.X(Math.log10(i+1)),Y=F.Y(v);if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});ctx.stroke();ctx.restore();});
+    const ps=s.sw/s.kept,pk=s.stay/s.kept;tag(F,`switch: ${fix(ps,3)}`,F.L+F.pw-6,F.Y(ps)+(ps>0.85?7:-7),F.th.fit,'right',ps>0.85?'top':'bottom');tag(F,`keep: ${fix(pk,3)}`,F.L+F.pw-6,F.Y(pk)+(pk<0.15?-7:7),F.th.truth,'right',pk<0.15?'bottom':'top');}
+  $('ms-kept').textContent=s?(MH.host==='knows'?fmtN(s.kept):`${fmtN(s.kept)} of ${fmtN(s.plays)}`):'–';$('ms-stay').textContent=s&&s.kept?`${fmtN(s.stay)} = ${fix(s.stay/s.kept,4)}`:'–';$('ms-sw').textContent=s&&s.kept?`${fmtN(s.sw)} = ${fix(s.sw/s.kept,4)}`:'–';
+  const fr=(a,b)=>`${a}/${b} = ${fix(a/b,4)}`;$('ms-exact').textContent=MH.host==='knows'?`keep ${fr(1,MH.d)}; switch ${fr(MH.d-1,MH.d)}`:'keep 1/2; switch 1/2, among the plays that count';
+  $('m-title').textContent=`${MH.d} doors, a host who ${MH.host==='knows'?'knows where the car is':'opens doors at random'}: the share of plays won`;
+  $('m-status').textContent=(MH.host==='knows'?`The host knows where the car is and never opens its door. Keeping the first door wins when the first choice was right: ${fr(1,MH.d)}. Switching wins when it was wrong: ${fr(MH.d-1,MH.d)}.`
+    :`The host opens ${MH.d-2} of the other doors at random. In ${MH.d-2} of every ${MH.d} plays the car is shown and the play is thrown out. In the plays that are left, keeping and switching each win half the time.`)+(s?` Simulated: ${fmtN(s.kept)} plays counted, seed ${fmtN(MH.seed)} (${MH.lock?'locked':'unlocked'}).`:'');}
+function mApply(s){['d','host','plays','seed'].forEach(k=>{if(s[k]!=null)MH[k]=s[k];});if(s.lock!=null)MH.lock=!!s.lock;MH.sim=s.sim?montySim(MH.d,MH.host,MH.plays,MH.seed):null;MH.hand={stay:[0,0],sw:[0,0],void:0};mNew();
+  $('m-doors').value=MH.d;$('m-plays').value=MH.plays;$('m-seed').value=MH.seed;$('m-lock').checked=MH.lock;segSet($('m-host'),'host',MH.host);mDraw();}
+$('m-doors').addEventListener('change',()=>{MH.d=+$('m-doors').value;MH.sim=null;MH.hand={stay:[0,0],sw:[0,0],void:0};mNew();mDraw();});
+$('m-host').addEventListener('click',e=>{const b=e.target.closest('button[data-host]');if(!b)return;MH.host=b.dataset.host;segSet($('m-host'),'host',MH.host);MH.sim=null;MH.hand={stay:[0,0],sw:[0,0],void:0};mNew();mDraw();});
+$('m-plays').addEventListener('change',()=>{MH.plays=+$('m-plays').value;MH.sim=null;mDraw();});
+$('m-seed').addEventListener('change',()=>{const v=parseInt($('m-seed').value,10);if(Number.isFinite(v)){MH.seed=Math.max(0,v);$('m-seed').value=MH.seed;MH.sim=null;mDraw();}});
+$('m-lock').addEventListener('change',()=>{MH.lock=$('m-lock').checked;mDraw();});
+$('m-run').addEventListener('click',()=>{if(MH.sim&&!MH.lock){MH.seed=newSeed();$('m-seed').value=MH.seed;}MH.sim=montySim(MH.d,MH.host,MH.plays,MH.seed);mDraw();});
+$('m-doorsrow').addEventListener('click',e=>{const b=e.target.closest('button[data-door]');if(!b||MH.g.phase!=='pick')return;const g=MH.g,d=MH.d;g.pick=+b.dataset.door;let o=Math.floor(Math.random()*(d-1));if(o>=g.pick)o++;if(MH.host==='knows'&&g.pick!==g.car)o=g.car;g.other=o;
+  if(g.car!==g.pick&&g.car!==g.other){g.phase='void';MH.hand.void++;}else g.phase='decide';mDoors();});
+function mEnd(sw){const g=MH.g;if(g.phase!=='decide')return;g.final=sw?g.other:g.pick;g.phase='done';const t=MH.hand[sw?'sw':'stay'];t[1]++;if(g.final===g.car)t[0]++;mDoors();}
+$('m-stay').addEventListener('click',()=>mEnd(false));$('m-switch').addEventListener('click',()=>mEnd(true));$('m-next').addEventListener('click',()=>{mNew();mDoors();});
+$('m-reset').addEventListener('click',()=>mApply({d:3,host:'knows',plays:1000,seed:123,lock:false}));
+mNew();mDraw();onResize([$('m-plot')],mDraw);redrawAll.push(mDraw);
+
+/* ============================================================ Part 5: knows or guesses */
+const GS={p:0.6,m:4,n:20,chart:'area'};
+function gDraw(){const g=guess(GS.p,GS.m);$('g-p').value=Math.round(GS.p*100);$('g-m').value=GS.m;$('g-n').value=GS.n;$('g-p-v').textContent=fix(GS.p,2);$('g-m-v').textContent=GS.m;$('g-n-v').textContent=GS.n;
+  if(GS.chart==='area')areaDiagram($('g-plot'),{prior:GS.p,hit:1,fa:1/GS.m,cols:['Knows','Does not know'],sig:['correct','wrong'],heard:'S',note:'Column width: how often the student knows. Block height: how often the answer is correct.'});
+  else{const F=frame($('g-plot'),{xmin:0,xmax:1,ymin:0,ymax:1,xlabel:'p, the probability that the student knows the answer',ylabel:'P(knows | answered correctly)',left:56,right:24,top:16});
+    seg2(F.ctx,F.X(0),F.Y(0),F.X(1),F.Y(1),F.th.muted,1.5,[5,5]);[2,10].forEach(m=>{if(m!==GS.m)F.curve(x=>guess(x,m).postKnow,alpha(F.th.fit,0.35),1.5);});F.curve(x=>guess(x,GS.m).postKnow,F.th.fit,3);
+    F.vline(GS.p,F.th.muted,'',null,1);F.dot(GS.p,g.postKnow,F.th.fit,6);if(Number.isFinite(g.postKnow))tag(F,`${GS.m} choices: ${fix(g.postKnow,3)}`,F.X(GS.p)+(GS.p>0.6?-9:9),F.Y(g.postKnow)+(g.postKnow>0.85?8:-18),F.th.fit,GS.p>0.6?'right':'left');}
+  $('g-legend-area').hidden=GS.chart!=='area';$('g-legend-curve').hidden=GS.chart==='area';
+  $('gs-guess').textContent=`1/${GS.m} = ${fix(g.right,4)}`;$('gs-pc').textContent=`${fix(GS.p,2)} + ${fix(1-GS.p,2)} × 1/${GS.m} = ${fix(g.pC,4)}`;$('gs-post').textContent=`${fix(g.postKnow,4)} = ${pc(g.postKnow)}`;
+  $('gs-work').textContent=`1 × ${fix(GS.p,2)} / (1 × ${fix(GS.p,2)} + 1/${GS.m} × ${fix(1-GS.p,2)}) = ${fix(GS.p,4)} / ${fix(g.pC,4)} = ${fix(g.postKnow,4)}`;
+  $('gs-score').textContent=`${GS.n} × ${fix(g.pC,4)} = ${num(GS.n*g.pC,2)}`;$('gs-all').textContent=`${GS.n}/${GS.m} = ${num(GS.n/GS.m,2)}`;
+  $('g-title').textContent=GS.chart==='area'?'All questions, with the correct answers picked out':'How much a correct answer says, against how often the student knows';
+  $('g-status').textContent=`The student knows the answer to a question with probability ${fix(GS.p,2)} and otherwise guesses among ${GS.m} choices. A correct answer comes with probability ${fix(g.pC,4)}, and when it does the probability that the student knew is ${fix(g.postKnow,4)}. A wrong answer means the student did not know.`;}
+function gApply(s){['p','m','n','chart'].forEach(k=>{if(s[k]!=null)GS[k]=s[k];});segSet($('g-chart'),'chart',GS.chart);gDraw();}
+$('g-p').addEventListener('input',()=>{GS.p=+$('g-p').value/100;gDraw();});$('g-m').addEventListener('input',()=>{GS.m=+$('g-m').value;gDraw();});$('g-n').addEventListener('input',()=>{GS.n=+$('g-n').value;gDraw();});
+$('g-chart').addEventListener('click',e=>{const b=e.target.closest('button[data-chart]');if(!b)return;GS.chart=b.dataset.chart;segSet($('g-chart'),'chart',GS.chart);gDraw();});
+$('g-reset').addEventListener('click',()=>gApply({p:0.6,m:4,n:20,chart:'area'}));
+gDraw();onResize([$('g-plot')],gDraw);redrawAll.push(gDraw);
+
+/* ============================================================ settings loaders, code toggle, copy, links */
+const LABS={test:[dApply,'lab-test'],report:[wApply,'lab-report'],coins:[nApply,'lab-coins'],monty:[mApply,'lab-monty'],guess:[gApply,'lab-guess']};
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const go=LABS[b.dataset.lab];if(!go)return;go[0](s);const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;$(go[1]).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';$('code-xl').hidden=lang!=='xl';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('course')==='short'){document.documentElement.dataset.course='short';document.querySelectorAll('.short-only').forEach(e=>{e.hidden=false;});}
+  const th=q.get('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  const k=q.get('exp');if(!k)return;const btn=document.querySelector('#exp'+k+' button[data-load]');if(!btn)return;let s;try{s=JSON.parse(btn.dataset.load);}catch(e){return;}
+  const go=LABS[btn.dataset.lab];if(!go)return;
+  if(q.get('shot')==='1'){const st=document.createElement('style');st.textContent='main>*:not(#'+go[1]+'){display:none!important}main{padding-top:12px!important}.lab{margin-top:0!important}.controls{position:static!important}';document.head.appendChild(st);}
+  ['prev','sens','spec','view','hi','hist','prior','pg','pb','heard','chart','l','m','n','face','k','d','host','plays','sim','p'].forEach(p=>{if(q.get(p)!=null){const v=q.get(p);s[p]=isNaN(+v)?v:+v;}});
+  go[0](s);requestAnimationFrame(()=>$(go[1]).scrollIntoView({block:'start'}));})();
+})();
+</script>
+</body>
+</html>
