@@ -418,11 +418,11 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 <h2 id="part1"><span class="partno">Part 1</span>The hot dog vendor</h2>
 <p>You buy a hot dog from a street vendor on your way to work. There are two routes, each passing one vendor's spot. One vendor charges $10 and the other $5, the hot dogs are identical, and the routes are equally long, so the price is all you care about. You do not know which vendor has set up at which spot today: each is equally likely. How much would it be worth to know, before you set out, where the cheaper vendor is?</p>
 
-<section class="lab" id="lab-vendor" aria-label="Interactive: two routes to work, a cheap vendor on one and a dear vendor on the other; the expected cost of each route, and what it is worth to know where the cheap vendor is">
+<section class="lab" id="lab-vendor" aria-label="Interactive: two routes to work, a cheap vendor on one and a expensive vendor on the other; the expected cost of each route, and what it is worth to know where the cheap vendor is">
   <div class="controls">
     <div class="ctl">
-      <label class="t" for="v-hi">The dear vendor's price</label>
-      <input type="range" id="v-hi" min="1" max="30" step="1" value="10" aria-label="Price charged by the dear vendor, in dollars">
+      <label class="t" for="v-hi">The expensive vendor's price</label>
+      <input type="range" id="v-hi" min="1" max="30" step="1" value="10" aria-label="Price charged by the expensive vendor, in dollars">
       <div class="hint"><span id="v-hi-v">$10</span></div>
     </div>
     <div class="ctl">
@@ -449,7 +449,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div class="stage">
     <div class="panel">
       <h3 id="v-title">Which way to walk, not knowing where the cheap vendor is</h3>
-      <canvas id="v-tree" class="mid" role="img" aria-label="A decision tree. A square where you choose route 1 or route 2 leads to two circles where chance decides whether that route has the cheap vendor or the dear one, with the price paid at the end of each branch. The figures under the chart give the same information as text."></canvas>
+      <canvas id="v-tree" class="mid" role="img" aria-label="A decision tree. A square where you choose route 1 or route 2 leads to two circles where chance decides whether that route has the cheap vendor or the expensive one, with the price paid at the end of each branch. The figures under the chart give the same information as text."></canvas>
       <div class="legend"><span><i class="fit"></i>the route with the higher expected payoff</span><span>a square: you choose</span><span>a circle: chance chooses</span></div>
       <div class="status two">
         <div class="stat"><div class="k">Expected payoff of route 1</div><div class="v small wrap" id="vs-r1">–</div></div>
@@ -471,7 +471,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 <div class="exp" id="exp1">
   <h3>1. Ten dollars or five <span class="tag-core">Core</span></h3>
   <div class="settings"><span>$10 and $5</span><span>each spot equally likely</span><span>seed 123</span><button class="b link" data-lab="vendor" data-load='{"hi":10,"lo":5,"q":0.5,"seed":123,"lock":true}' type="button">Load these settings</button></div>
-  <div class="block try"><p class="tag">Do this</p><p>Work the three steps. What is your expected payoff if you do not know where the cheap vendor is? What is it if you do know? What is knowing worth?</p><details class="sol"><summary>Solution</summary><p>Step 1: whichever route you take, you pay $5 with probability 1/2 and $10 with probability 1/2: (1/2)(−$5) + (1/2)(−$10) = −$7.50. Step 2: if you know, you never walk past the dear vendor, so you pay $5 for certain: (1)(−$5) + (0)(−$10) = −$5. Step 3: max(−$5 − (−$7.50), 0) = $2.50. Knowing is worth $2.50 a day.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Work the three steps. What is your expected payoff if you do not know where the cheap vendor is? What is it if you do know? What is knowing worth?</p><details class="sol"><summary>Solution</summary><p>Step 1: whichever route you take, you pay $5 with probability 1/2 and $10 with probability 1/2: (1/2)(−$5) + (1/2)(−$10) = −$7.50. Step 2: if you know, you never walk past the expensive vendor, so you pay $5 for certain: (1)(−$5) + (0)(−$10) = −$5. Step 3: max(−$5 − (−$7.50), 0) = $2.50. Knowing is worth $2.50 a day.</p></details></div>
   <div class="block check"><p class="tag">Checkpoint</p><p>Press "Walk to work for 1,000 days". What does the average cost per day settle on, and what does that say about what "expected" means?</p><details class="sol"><summary>Solution</summary><p>With seed 123 the average cost over 1,000 days is $7.55 without knowing, against $5 knowing: a saving of $2.55 a day, close to the $2.50 of step 3. On no single day do you pay $7.50; you pay $5 or $10. The expected payoff is the long-run average, the same idea as a relative frequency settling on a probability in Unit 4.</p></details></div>
   <div class="block think"><p class="tag">Think about it</p><p>Someone offers to text you the cheap vendor's spot each morning for $3 a day. Should you pay? For $2?</p><details class="sol"><summary>Solution</summary><p>Not for $3: the information saves $2.50 a day on average, less than its price. For $2, yes: you come out $0.50 a day ahead on average. The value of information is the most you should be willing to pay for it.</p></details></div>
 </div>
@@ -479,7 +479,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 <div class="exp" id="exp2">
   <h3>2. What makes knowing worth more, or less <span class="tag-core">Core</span></h3>
   <div class="settings"><span>change the prices</span><span>then change how sure you are</span><button class="b link" data-lab="vendor" data-load='{"hi":10,"lo":9,"q":0.5,"seed":123,"lock":true}' type="button">Load these settings</button></div>
-  <div class="block try"><p class="tag">Do this</p><p>The settings give vendors charging $10 and $9. What is knowing worth now? Set the dear vendor's price to $20 and the cheap vendor's to $5.</p><details class="sol"><summary>Solution</summary><p>With $10 and $9: E(π no info) = −$9.50 and E(π info) = −$9, so knowing is worth $0.50. With $20 and $5: −$12.50 against −$5, worth $7.50. In general the value is half the difference between the two prices. The more that is at stake in the choice, the more the information is worth.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings give vendors charging $10 and $9. What is knowing worth now? Set the expensive vendor's price to $20 and the cheap vendor's to $5.</p><details class="sol"><summary>Solution</summary><p>With $10 and $9: E(π no info) = −$9.50 and E(π info) = −$9, so knowing is worth $0.50. With $20 and $5: −$12.50 against −$5, worth $7.50. In general the value is half the difference between the two prices. The more that is at stake in the choice, the more the information is worth.</p></details></div>
   <div class="block check"><p class="tag">Checkpoint</p><p>Go back to $10 and $5. Now suppose you already have a good idea: the cheap vendor is on route 1 nine days in ten. Move the third slider to 0.90.</p><details class="sol"><summary>Solution</summary><p>Without being told, you take route 1: (0.9)(−$5) + (0.1)(−$10) = −$5.50. Route 2 would be −$9.50. Being told for certain gives −$5, so knowing is worth only $0.50, down from $2.50. At 0.70 it is worth $1.50; at 1.00, nothing. The more you already know, the less further information is worth.</p></details></div>
   <div class="block gotcha"><p class="tag">Gotcha</p><p>Step 1 is not "pick at random". It is the best you can do without the information. At 0.90 a sensible person takes route 1 every day, and the value of information is measured against that, not against a coin flip between routes.</p></div>
 </div>
@@ -772,8 +772,8 @@ mean(cost)                                                  #CLOSE TO 7.5: THE E
 plot(cumsum(cost) / seq_along(cost), type = "l", xlab = "days so far", ylab = "average cost per day"); abline(h = c(7.5, 5), lty = 2)
 
 #EXPERIMENT 2: WHAT MAKES KNOWING WORTH MORE, OR LESS. q IS THE CHANCE THAT THE CHEAP VENDOR IS ON ROUTE 1
-vendor_value &lt;- function(dear, cheap, q = 1/2) {
-  route_1 &lt;- expected(c(q, 1 - q), c(-cheap, -dear)); route_2 &lt;- expected(c(1 - q, q), c(-cheap, -dear))
+vendor_value &lt;- function(expensive, cheap, q = 1/2) {
+  route_1 &lt;- expected(c(q, 1 - q), c(-cheap, -expensive)); route_2 &lt;- expected(c(1 - q, q), c(-cheap, -expensive))
   max(-cheap - max(route_1, route_2), 0)                    #AGAINST THE BETTER ROUTE, NOT A RANDOM ONE
 }
 c(vendor_value(10, 9), vendor_value(20, 5), vendor_value(10, 5))   #0.5, 7.5, 2.5
@@ -887,8 +887,8 @@ plt.xlabel("days so far"); plt.ylabel("average cost per day"); plt.show()
 
 
 #EXPERIMENT 2: WHAT MAKES KNOWING WORTH MORE, OR LESS. q IS THE CHANCE THAT THE CHEAP VENDOR IS ON ROUTE 1
-def vendor_value(dear, cheap, q=1/2):
-    route_1 = expected([q, 1 - q], [-cheap, -dear]); route_2 = expected([1 - q, q], [-cheap, -dear])
+def vendor_value(expensive, cheap, q=1/2):
+    route_1 = expected([q, 1 - q], [-cheap, -expensive]); route_2 = expected([1 - q, q], [-cheap, -expensive])
     return round(max(-cheap - max(route_1, route_2), 0), 4)       #AGAINST THE BETTER ROUTE, NOT A RANDOM ONE
 
 
@@ -1130,7 +1130,7 @@ function vTree(){const {ctx,w,h}=setupCanvas($('v-tree')),th=theme(),v=vendor(VD
   [0,1].forEach(r=>{const on=v.route===r+1,pc=r===0?VD.q:1-VD.q,e=r===0?v.r1:v.r2;branch(ctx,th,x0,h/2,x1,y1[r],on);
     branch(ctx,th,x1,y1[r],x2,y1[r]-dy,false,true);branch(ctx,th,x1,y1[r],x2,y1[r]+dy,false,true);ci(ctx,x1,y1[r],th.ink);
     label(ctx,`Route ${r+1}`,(x0+x1)/2-4,(h/2+y1[r])/2+(r?10:-9),on?th.fit:th.muted,'right',on?600:400);label(ctx,`E = ${usd(-e)}`,x1,y1[r]+(r?17:-15),th.ink,'center',600);
-    label(ctx,`${w<520?'cheap':'cheap vendor'}: ${fix(pc,2)}`,(x1+x2)/2-4,y1[r]-dy/2-10,th.muted,'right');label(ctx,`${w<520?'dear':'dear vendor'}: ${fix(1-pc,2)}`,(x1+x2)/2-4,y1[r]+dy/2+11,th.muted,'right');
+    label(ctx,`${w<520?'cheap':'cheap vendor'}: ${fix(pc,2)}`,(x1+x2)/2-4,y1[r]-dy/2-10,th.muted,'right');label(ctx,`${w<520?'costly':'expensive vendor'}: ${fix(1-pc,2)}`,(x1+x2)/2-4,y1[r]+dy/2+11,th.muted,'right');
     label(ctx,usd(-VD.lo),x2+7,y1[r]-dy,th.fit,'left',600);label(ctx,usd(-VD.hi),x2+7,y1[r]+dy,th.truth,'left',600);});
   sq(ctx,x0,h/2,th.ink);label(ctx,'you',x0-10,h/2-7,th.ink,'right',600);label(ctx,'choose',x0-10,h/2+7,th.muted,'right');}
 function vPlot(){const s=VD.sim,v=vendor(VD.hi,VD.lo,VD.q);if(!s){const {ctx,w,h}=setupCanvas($('v-plot')),th=theme();ctx.clearRect(0,0,w,h);centerNote(ctx,'Press "Walk to work for 1,000 days" to see the average cost settle.',w,h,th.muted);return;}

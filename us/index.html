@@ -1055,7 +1055,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 
 <h3 id="checklist">Submission checklist</h3>
 <ul class="chk">
-  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labelled by the experiment it came from.</li>
+  <li>Answers to the write-up questions your syllabus assigns, in your own words, with each number labeled by the experiment it came from.</li>
   <li>For the 100 samples of experiment 10: the sample size and the seed.</li>
   <li>For every interval: the multiplier used, and for every test: the claimed value.</li>
   <li>One screenshot of the lower panel of Part 4, "Eight estimates from the course, one yardstick".</li>
@@ -1482,7 +1482,7 @@ function tcrit(p,df){if(!Number.isFinite(df))return invPhi(1-p);let lo=0,hi=1000
 /* P(F > f) with d1 and d2 degrees of freedom */
 function fpval(f,d1,d2){if(!(f>0))return 1;return ibeta(d2/2,d1/2,d2/(d2+d1*f));}
 function tp2(t,df){return 2*(1-tcdf(Math.abs(t),df));}
-/* least squares of y on the columns in xs (an array of arrays), with an intercept. The inputs are centred first, which keeps the arithmetic well conditioned.
+/* least squares of y on the columns in xs (an array of arrays), with an intercept. The inputs are centered first, which keeps the arithmetic well conditioned.
    If one column is an exact combination of the others (the dummy variable trap), there is no unique answer and the function says so */
 function ols(xs,y){const n=y.length,k=xs.length;const mean=a=>{let s=0;for(const v of a)s+=v;return s/a.length;};const my=mean(y),mx=xs.map(mean);
   const A=[];for(let i=0;i<k;i++){A.push(new Array(2*k).fill(0));for(let j=0;j<k;j++){let s=0;for(let r=0;r<n;r++)s+=(xs[i][r]-mx[i])*(xs[j][r]-mx[j]);A[i][j]=s;}A[i][k+i]=1;}
@@ -1575,7 +1575,7 @@ function seg2(ctx,x0,y0,x1,y1,color,width,dash){ctx.save();if(dash)ctx.setLineDa
 const FL=DATA.florida,FL66=FL.filter(c=>c[0]!=='PalmBeach');
 const avg=a=>{let s=0;for(const v of a)s+=v;return s/a.length;};
 function sdev(a){const m=avg(a);let s=0;for(const v of a)s+=(v-m)*(v-m);return Math.sqrt(s/(a.length-1));}
-/* the location rule of Unit 2: position L = p/100 × (n − 1) + 1 in the sorted values, interpolating between neighbours */
+/* the location rule of Unit 2: position L = p/100 × (n − 1) + 1 in the sorted values, interpolating between neighbors */
 function percentile(sorted,p){const n=sorted.length,L=p/100*(n-1)+1,i=Math.floor(L+1e-9),frac=L-i;const lo=sorted[Math.min(n,Math.max(1,i))-1],hi=sorted[Math.min(n,i+1)-1];return{L,i,frac:Math.abs(frac)<1e-9?0:frac,lo,hi,value:lo+(Math.abs(frac)<1e-9?0:frac)*(hi-lo)};}
 function describe(a){const n=a.length,m=avg(a),s=sdev(a),so=[...a].sort((x,y)=>x-y);const within=k=>a.filter(v=>Math.abs(v-m)<k*s).length/n;let sk=0;for(const v of a)sk+=Math.pow((v-m)/s,3);
   return{n,mean:m,sd:s,median:percentile(so,50).value,q1:percentile(so,25).value,q3:percentile(so,75).value,min:so[0],max:so[n-1],w1:within(1),w2:within(2),w3:within(3),skew:sk/n,cv:s/m};}
@@ -1859,7 +1859,7 @@ const CARDS=[
  ['The correlation coefficient','r is the covariance of x and y divided by the product of their two standard deviations. It has no units, lies between −1 and 1, and measures straight-line association only. Unit 3.'],
  ['Mutually exclusive events and independent events','Mutually exclusive: they cannot happen together, so P(A and B) = 0. Independent: one does not change the probability of the other, so P(A and B) = P(A) P(B). Unit 4.'],
  ['A conditional probability','P(A | B) = P(A and B) / P(B): among the cases where B happens, the share in which A happens too. Units 4 and 5.'],
- ['A prior and a posterior probability','The prior is the probability before the evidence, P(A). The posterior is the probability after the evidence B, P(A | B). Bayes’ rule goes from one to the other. Unit 5, which uses the letters the other way round: there A is the evidence, and the rule goes from P(B) to P(B | A).'],
+ ['A prior and a posterior probability','The prior is the probability before the evidence, P(A). The posterior is the probability after the evidence B, P(A | B). Bayes’ rule goes from one to the other. Unit 5, which uses the letters the other way around: there A is the evidence, and the rule goes from P(B) to P(B | A).'],
  ['The expected value of a random variable','For a discrete random variable, E(X) = μ = Σ x P(x): each value times its probability, added up. It is the long-run average, and need not be a value that can occur. Formal in Unit 7; Unit 6 uses it in words, as the expected payoff.'],
  ['The value of perfect information','The expected payoff when the outcome is known before the action is chosen, minus the expected payoff of the best action without that knowledge. Unit 6.'],
  ['A z value','z = (x − μ) / σ: how many standard deviations a value is above or below the mean. Unit 8.'],
