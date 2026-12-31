@@ -57,6 +57,17 @@
   .mat { white-space: nowrap; }
   .n, .pending { color: var(--muted); font-variant-numeric: tabular-nums; }
   .unote, .wnote { font-size: .9rem; color: var(--muted); }
+  .videos { margin-top: 4px; font-size: .9rem; }
+  .videos summary { cursor: pointer; color: var(--c); width: fit-content; }
+  .videos summary:hover, .videos summary:focus-visible { text-decoration: underline; }
+  .videos .vh { display: block; margin-top: 10px; font-weight: 500; }
+  .videos .vopt { display: block; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: .74rem; letter-spacing: .07em;
+                  text-transform: uppercase; color: var(--muted); }
+  .videos ul { margin: 2px 0 0; }
+  .videos li { padding: 2px 0 2px 4.6rem; text-indent: -4.6rem; }
+  .videos li a { display: inline-block; width: 4.6rem; text-indent: 0; color: var(--c); text-decoration: underline; text-underline-offset: 3px;
+                 font-variant-numeric: tabular-nums; }
+  .videos li a:hover, .videos li a:focus-visible { text-decoration-thickness: 2px; }
   .wnote { font-weight: 500; color: var(--ink); }
   /* landing page */
   .cals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
